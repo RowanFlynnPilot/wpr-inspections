@@ -260,6 +260,12 @@ When one raises, look at the page it names. Extend the known lists in
 
 The weekly cron is in the file, commented out.
 
+If an archive run fails, the workflow opens an issue titled `Inspections run
+failed` with a link to the run, or adds a comment to that issue if it is
+already open. GitHub emails everyone watching the repository, so the people
+who should hear about it need to watch it (the **Watch** button, `All
+activity` or `Issues`). The live lookup keeps its last good data.
+
 ## Embedding in WordPress
 
 In a Custom HTML block, one line:

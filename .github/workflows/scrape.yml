@@ -21,6 +21,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write   # only for the failure alert at the end
 
 # One run at a time. A second run waits; it never overlaps an archive commit.
 concurrency:
@@ -121,3 +122,31 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # A failed archive run changes nothing on the live lookup, so nobody would
+  # notice. Open an issue (or add to the open one): GitHub emails everyone
+  # watching the repository. Demo runs are left out.
+  alert:
+    needs: [build, deploy]
+    if: ${{ failure() && (github.event_name == 'schedule' || inputs.data == 'archive') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tell the newsroom the run failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Inspections run failed"
+          body="The inspections run on $(date -u +%Y-%m-%d) stopped before publishing. The live lookup still shows the last good data.
+
+          What stopped it: $RUN_URL
+
+          README, \"What makes a run fail\", lists the causes. Close this issue once a run succeeds."
+          body="$(printf '%s\n' "$body" | sed 's/^ *//')"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

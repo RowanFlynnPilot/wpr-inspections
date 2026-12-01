@@ -3,7 +3,10 @@ import { useEffect } from 'react'
 const DATA = `${import.meta.env.BASE_URL}data/`
 
 export async function getJson(path) {
-  const response = await fetch(DATA + path)
+  // index.html starts the lookup's two files early; use each of those once.
+  const early = window.__wprEarly && window.__wprEarly[path]
+  if (early) delete window.__wprEarly[path]
+  const response = await (early || fetch(DATA + path))
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
   return response.json()
 }

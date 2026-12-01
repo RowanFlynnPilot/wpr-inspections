@@ -24,6 +24,18 @@
         <a href="https://www.healthspace.com/Clients/WI/Marathon/Web.nsf/module_facilities.xsp?module=Food">Marathon County Health Department portal</a>.
       </p>
     </noscript>
+    <script>
+      // The full lookup always needs these two files. Start them now, while the
+      // script is still downloading; shared.js picks the responses up.
+      (function () {
+        var q = new URLSearchParams(location.search)
+        if (q.get("card") || q.get("mode") === "search") return
+        window.__wprEarly = {}
+        ;["index.json", "meta.json"].forEach(function (name) {
+          window.__wprEarly[name] = fetch("data/" + name)
+        })
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
