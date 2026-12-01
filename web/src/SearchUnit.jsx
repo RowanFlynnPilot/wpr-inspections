@@ -21,7 +21,7 @@ export default function SearchUnit() {
       <label htmlFor="unit-q">{SEARCH_UNIT.label}</label>
       <div className="unit-row">
         <input id="unit-q" name={LOOKUP_PAGE_URL ? 'wpr_q' : 'q'} type="search" required
-          placeholder="Restaurant name" autoComplete="off" spellCheck={false} />
+          placeholder="Restaurant name" autocomplete="off" spellcheck={false} />
         <button type="submit">Look up</button>
       </div>
       <p className="muted">{SEARCH_UNIT.note}</p>

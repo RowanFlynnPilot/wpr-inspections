@@ -14,7 +14,7 @@ wording): https://claude.ai/artifact/V3HFwP3G7QHXRSnQFg6KB8
 A scraper archives every food inspection the Marathon County Health Department
 posts on its HealthSpace portal. From that archive the repo builds:
 
-1. a searchable lookup embed (React/Vite, WordPress iframe), and
+1. a searchable lookup embed (Preact/Vite, WordPress iframe), and
 2. a monthly summary JSON that the monthly story is written from.
 
 WPR stopped running inspections in June 2025 because a flat list of violations
@@ -105,7 +105,10 @@ convenience) is out of scope.
 ## Stack
 
 Python + Playwright scraper -> JSON in this repo -> GitHub Actions ->
-React/Vite -> GitHub Pages -> WordPress iframe embed. No database.
+Preact/Vite -> GitHub Pages -> WordPress iframe embed. No database.
+
+The embed is JSX on Preact (swapped from React on 2026-12-01 for script size).
+Hooks come from `preact/hooks`; text inputs use `onInput`. Do not add React.
 
 Dev environment: Windows, PowerShell 5.1. Use `python -m pip`. Chain commands
 with `;`, not `&&`.
@@ -125,7 +128,7 @@ build/
   status.py            # inspection -> status enum (pure)
   build_public.py      # archive -> web/public/data/*.json
   build_month.py       # archive -> monthly summary JSON
-web/                   # React/Vite embed
+web/                   # Preact/Vite embed
 tests/
   fixtures/            # saved HTML from the portal
 .github/workflows/scrape.yml

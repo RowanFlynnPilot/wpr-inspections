@@ -40,7 +40,7 @@ county portal -> scraper/ -> archive/facilities/<facility_id>.json   (committed,
                                   |                            web/public/data/meta.json
                                   +-> build/build_month.py  -> web/public/data/month/<YYYY-MM>.json
                                                                      |
-                                                web/ (React/Vite) ---+-> GitHub Pages -> WordPress iframe
+                                                web/ (Preact/Vite) --+-> GitHub Pages -> WordPress iframe
 ```
 
 ```

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'preact/hooks'
 import { GLANCE_TOP_RULES, GLANCE_TREND_MONTHS } from './config.js'
 import { explainRule } from './glossary.js'
 import { apMonthYear, monthName, typeBreakdown } from './wording.js'

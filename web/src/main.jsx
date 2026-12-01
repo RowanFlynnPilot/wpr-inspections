@@ -1,5 +1,4 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { render } from 'preact'
 import App from './App.jsx'
 import Card from './Card.jsx'
 import SearchUnit from './SearchUnit.jsx'
@@ -25,4 +24,4 @@ function Root() {
   return <App />
 }
 
-createRoot(document.getElementById('root')).render(<StrictMode><Root /></StrictMode>)
+render(<Root />, document.getElementById('root'))

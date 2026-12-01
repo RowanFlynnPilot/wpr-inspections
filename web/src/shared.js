@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect } from 'preact/hooks'
 
 const DATA = `${import.meta.env.BASE_URL}data/`
 

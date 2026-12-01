@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'preact/hooks'
 import badgeUrl from './assets/wpr-typewriter-badge.png'
 import { LOOKUP_PAGE_URL } from './config.js'
 import { CAUTION } from './copy.js'

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import badgeUrl from './assets/wpr-typewriter-badge.png'
 import wordmarkUrl from './assets/wpr-wordmark.png'
 import {
@@ -158,8 +158,8 @@ export default function App() {
           <div className="search-col">
             <label htmlFor="q">Search by restaurant name</label>
             <input id="q" ref={inputRef} type="search" value={query} placeholder="Start typing a name"
-              autoComplete="off" spellCheck={false} aria-describedby="q-hint"
-              onChange={(e) => setQuery(e.target.value)} onKeyDown={onInputKey} />
+              autocomplete="off" spellcheck={false} aria-describedby="q-hint"
+              onInput={(e) => setQuery(e.target.value)} onKeyDown={onInputKey} />
             <div id="q-hint" className="hint">{SEARCH_HINT}</div>
             {SHOW_PLACE_FILTER && places.length > 1 && (
               <>

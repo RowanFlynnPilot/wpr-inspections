@@ -388,6 +388,10 @@ def test_search_box_unit_opens_the_lookup_with_the_search(browser, site):
     form = page.get_by_role("search")
     form.wait_for()
     assert page.locator(".result").count() == 0          # it carries no data
+    # Restaurant names are not dictionary words: no red underlines, no autofill.
+    box = form.get_by_role("searchbox")
+    assert box.get_attribute("spellcheck") == "false"
+    assert box.get_attribute("autocomplete") == "off"
     assert "No scores, no rankings" in form.inner_text()
     form.get_by_role("searchbox").fill("halvorsen")
     form.get_by_role("button", name="Look up").click()
@@ -444,11 +448,12 @@ def test_town_menu_narrows_the_list_and_stays_a_to_z(page):
     page.get_by_role("button", name="Wausau", exact=True).click()
     shown = names(page)
     assert len(shown) == 3 and shown == sorted(shown, key=str.casefold)
-    assert "place=Wausau" in page.url
+    page.wait_for_function("location.search === '?place=Wausau'")   # the address follows a frame later
     assert page.locator(".count").inner_text().startswith("3 of 8")
     page.fill("#q", "zzz")
     page.get_by_role("button", name="Clear the search").click()
-    assert "place=" not in page.url and len(names(page)) == 8
+    page.wait_for_function("location.search === ''")
+    assert len(names(page)) == 8
 
 
 def test_editors_note_is_labelled_dated_and_only_on_its_record(page, site):
