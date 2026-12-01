@@ -16,7 +16,8 @@
       "reinspection_required": false,
       "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0202",
       "corrected_violations": [],
-      "violations": []
+      "violations": [],
+      "archived_on": "2026-11-23"
     },
     {
       "date": "2025-09-30",
@@ -37,7 +38,8 @@
           "correction": "Repair or clean as needed.",
           "correct_by": null
         }
-      ]
+      ],
+      "archived_on": "2026-11-23"
     },
     {
       "date": "2026-10-14",
@@ -46,7 +48,8 @@
       "reinspection_required": false,
       "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0200",
       "corrected_violations": [],
-      "violations": []
+      "violations": [],
+      "archived_on": "2026-11-23"
     }
   ]
 }

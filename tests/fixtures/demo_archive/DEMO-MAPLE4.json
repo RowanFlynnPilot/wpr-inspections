@@ -28,7 +28,8 @@
           "correction": "Repair or clean as needed.",
           "correct_by": null
         }
-      ]
+      ],
+      "archived_on": "2026-11-23"
     },
     {
       "date": "2026-09-22",
@@ -71,7 +72,8 @@
           "correction": "Repair or clean as needed.",
           "correct_by": null
         }
-      ]
+      ],
+      "archived_on": "2026-11-23"
     }
   ]
 }

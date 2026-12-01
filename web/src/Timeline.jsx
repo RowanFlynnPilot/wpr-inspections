@@ -1,4 +1,6 @@
-import { apDate, apMonthYear, typeLabel } from './wording.js'
+import { apDate, typeLabel } from './wording.js'
+
+const markerClass = (type) => `marker marker-${type.replace(/\s+/g, '-').toLowerCase()}`
 
 /**
  * Every inspection on this license, oldest to newest, as evenly spaced
@@ -14,17 +16,18 @@ export default function Timeline({ inspections, onOpen }) {
       <ol>
         {oldestFirst.map((i) => (
           <li key={`${i.date}-${i.type}`}>
-            <button type="button" onClick={() => onOpen(i)}
-              aria-label={`${apDate(i.date)}, ${typeLabel(i.type)}. Go to this visit.`}>
-              <span className={`marker marker-${i.type.replace(/\s+/g, '-').toLowerCase()}`} aria-hidden="true" />
-              <span className="timeline-date">{apMonthYear(i.date)}</span>
+            <button type="button" onClick={() => onOpen(i)}>
+              <span className={markerClass(i.type)} aria-hidden="true" />
+              <span className="timeline-date">{apDate(i.date)}</span>
+              {/* Read out with the date, so the spoken name matches what is on screen. */}
+              <span className="sr-only">, {typeLabel(i.type)}. Go to this visit.</span>
             </button>
           </li>
         ))}
       </ol>
       <div className="timeline-key" aria-hidden="true">
         {kinds.map((k) => (
-          <span key={k}><span className={`marker marker-${k.replace(/\s+/g, '-').toLowerCase()}`} />{typeLabel(k)}</span>
+          <span key={k}><span className={markerClass(k)} />{typeLabel(k)}</span>
         ))}
       </div>
     </section>

@@ -117,6 +117,8 @@ def main():
     for n, (fid, name, address, ftype, inspections) in enumerate(FACILITIES):
         for i, inspection in enumerate(inspections):
             inspection["source_id"] = f"{n:02d}{i:02d}".rjust(32, "D")
+            # Pretend November's reports arrived in a later run than the backfill.
+            inspection["archived_on"] = "2026-11-30" if inspection["date"] >= "2026-11-01" else "2026-11-23"
         facility = {
             "facility_id": fid, "name": name, "address": address, "type": ftype,
             "status": "Permitted", "phone": "", "source_id": f"{n:02d}".rjust(32, "F"),

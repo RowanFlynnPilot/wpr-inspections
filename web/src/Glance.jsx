@@ -1,7 +1,40 @@
 import { useEffect, useState } from 'react'
-import { GLANCE_TOP_RULES } from './config.js'
+import { GLANCE_TOP_RULES, GLANCE_TREND_MONTHS } from './config.js'
 import { explainRule } from './glossary.js'
-import { monthName, typeBreakdown } from './wording.js'
+import { apMonthYear, monthName, typeBreakdown } from './wording.js'
+
+/**
+ * The same countywide share, month by month, for the months up to the one
+ * shown. One column per month; choosing a column shows that month.
+ */
+function Trend({ trend, month, onPick }) {
+  const upTo = trend.findIndex((t) => t.month === month)
+  const shown = trend.slice(Math.max(0, upTo - GLANCE_TREND_MONTHS + 1), upTo + 1)
+    .filter((t) => t.inspections > 0)
+  if (shown.length < 3) return null
+  return (
+    <div className="trend">
+      <h3>Month by month</h3>
+      <div className="trend-plot" role="group" aria-label="Share of inspections with no priority violation, by month">
+        {shown.map((t) => {
+          const percent = Math.round(t.no_priority_share * 100)
+          return (
+            <button type="button" key={t.month} aria-pressed={t.month === month}
+              onClick={() => onPick(t.month)} title={`${monthName(t.month)}: ${percent}% of ${t.inspections}`}>
+              <span className="sr-only">{monthName(t.month)}: {percent}% of {t.inspections} inspections</span>
+              <span className="trend-bar" aria-hidden="true"><span style={{ height: `${percent}%` }} /></span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="trend-axis" aria-hidden="true">
+        <span>{apMonthYear(`${shown[0].month}-01`)}</span>
+        <span>{apMonthYear(`${shown[shown.length - 1].month}-01`)}</span>
+      </div>
+      <p className="muted">Each column is the share of that month's inspections with no priority violation. A full-height column is 100%. Months with few inspections swing more, and months with none are left out.</p>
+    </div>
+  )
+}
 
 /**
  * The county's month in context, from the monthly summary. It shows totals
@@ -9,12 +42,13 @@ import { monthName, typeBreakdown } from './wording.js'
  */
 export default function Glance({ getJson }) {
   const [months, setMonths] = useState(null)
+  const [trend, setTrend] = useState([])
   const [month, setMonth] = useState(null)
   const [summary, setSummary] = useState(null)
 
   useEffect(() => {
     getJson('month/index.json')
-      .then((d) => { setMonths(d.months); setMonth(d.months[d.months.length - 1]) })
+      .then((d) => { setMonths(d.months); setTrend(d.trend || []); setMonth(d.months[d.months.length - 1]) })
       .catch(() => setMonths([]))   // no summaries built: show nothing
   }, [])
 
@@ -62,6 +96,8 @@ export default function Glance({ getJson }) {
             <span style={{ width: `${percent}%` }} />
           </div>
           <p className="muted">{total} {total === 1 ? 'inspection' : 'inspections'} that month: {typeBreakdown(summary.inspections_by_type)}.</p>
+
+          <Trend trend={trend} month={summary.month} onPick={setMonth} />
 
           <h3>Rules inspectors cited most often</h3>
           {cited.length === 0 ? <p className="muted">No priority violations were recorded this month.</p> : (

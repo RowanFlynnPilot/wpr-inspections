@@ -58,7 +58,9 @@ def page(browser, site):
     pg = context.new_page()
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    # net::ERR_FAILED is the request one test aborts on purpose; real script errors still fail.
+    pg.on("console", lambda m: errors.append(m.text)
+          if m.type == "error" and "net::ERR_FAILED" not in m.text else None)
     pg.goto(site)
     pg.wait_for_selector(".result")
     yield pg
@@ -276,9 +278,9 @@ def test_timeline_marks_every_visit_and_opens_one(page, site):
     page.goto(site + "#DEMO-RIVER5")
     page.reload()
     page.wait_for_selector(".timeline")
-    assert page.locator(".timeline-date").all_inner_texts() == ["Sept. 2025", "Oct. 2026", "Oct. 2026"]
+    assert page.locator(".timeline-date").all_inner_texts() == ["Sept. 3, 2025", "Oct. 6, 2026", "Oct. 27, 2026"]
     assert page.locator(".timeline li .marker-follow-up").count() == 1
-    page.get_by_role("button", name="Oct. 27, 2026, Follow-up. Go to this visit.").click()
+    page.get_by_role("button", name="Oct. 27, 2026 , Follow-up. Go to this visit.").click()
     page.wait_for_selector(".history-detail")
     assert "Earlier items the inspector found corrected at this visit" in \
         page.locator(".history-detail").inner_text()
@@ -326,6 +328,42 @@ def test_story_card_shows_status_date_and_caution(browser, site):
     page.wait_for_selector(".card a")
     assert "not in the lookup" in page.locator(".card").inner_text()
     context.close()
+
+
+def test_trend_chart_needs_three_months_and_picks_a_month(page):
+    # The demo archive's recent months: enough to draw the chart.
+    page.locator(".trend-plot").wait_for()
+    columns = page.locator(".trend-plot button")
+    assert columns.count() >= 3
+    assert page.locator(".trend-plot [aria-pressed=true] .sr-only").inner_text() == \
+        "November 2026: 40% of 5 inspections"
+    columns.nth(columns.count() - 2).click()
+    page.wait_for_function("document.querySelector('.glance h2').innerText === 'October 2026'")
+
+
+def test_a_record_that_fails_to_load_can_be_retried(page):
+    blocked = {"on": True}
+
+    def handle(route):
+        route.abort() if blocked["on"] else route.continue_()
+
+    page.route("**/data/facility/DEMO-MAPLE4.json", handle)
+    page.get_by_role("button", name="Maple Fork Diner").click()
+    alert = page.get_by_role("alert")
+    alert.wait_for()
+    assert "could not be loaded" in alert.inner_text()
+    assert page.locator(".result").count() == 8            # the list still works
+
+    blocked["on"] = False
+    alert.get_by_role("button", name="Try again").click()
+    page.wait_for_selector(".head h2")
+    assert page.locator(".status-sentence").inner_text().startswith("One priority violation")
+
+
+def test_reader_guide_explains_visits_and_complexity(page):
+    guide = page.locator(".categories").inner_text()
+    assert "Pre-inspection. An inspection before a license is issued" in guide
+    assert "not a judgment of how the restaurant did" in guide
 
 
 def test_one_line_embed_fits_its_content_both_ways(browser, site):

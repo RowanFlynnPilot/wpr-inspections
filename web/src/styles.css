@@ -153,6 +153,7 @@ mark {
 
 .categories { background: var(--cream); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; }
 .categories h3 { font-size: 14px; }
+.categories h3:not(:first-child) { margin-top: 8px; }
 
 footer {
   display: flex; gap: 14px; align-items: flex-start;
@@ -192,6 +193,17 @@ footer a { overflow-wrap: anywhere; }
 .meter { height: 10px; border-radius: 999px; background: var(--hairline); overflow: hidden; }
 .meter span { display: block; height: 100%; border-radius: 999px; background: var(--teal); }
 .glance h3 { margin-top: 6px; }
+.trend { display: flex; flex-direction: column; gap: 8px; }
+.trend-plot { display: flex; align-items: stretch; gap: 3px; height: 96px; border-bottom: 1px solid var(--line); }
+.trend-plot button {
+  flex: 1 1 0; min-width: 0; padding: 0; cursor: pointer; background: none; border: 0; border-radius: 3px 3px 0 0;
+  display: flex; position: relative;
+}
+.trend-bar { flex: 1; display: flex; align-items: flex-end; }
+.trend-bar span { display: block; width: 100%; border-radius: 3px 3px 0 0; background: var(--line); min-height: 2px; }
+.trend-plot button:hover .trend-bar span { background: var(--muted); }
+.trend-plot button[aria-pressed='true'] .trend-bar span { background: var(--teal-dark); }
+.trend-axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .cited { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .cited-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .cited-name { font-weight: 600; font-size: 16px; }
@@ -203,7 +215,8 @@ footer a { overflow-wrap: anywhere; }
 /* Timeline: one marker per visit. Shape = kind of visit, nothing else. */
 .timeline { overflow-x: auto; padding: 4px 2px 2px; }
 .timeline ol { list-style: none; margin: 0; padding: 0; display: flex; min-width: min-content; }
-.timeline li { flex: 1 0 84px; position: relative; display: flex; justify-content: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.timeline li { flex: 1 0 112px; position: relative; display: flex; justify-content: center; }
 .timeline li::before { content: ''; position: absolute; top: 15px; left: 0; right: 0; height: 2px; background: var(--line); }
 .timeline li:first-child::before { left: 50%; }
 .timeline li:last-child::before { right: 50%; }
@@ -289,6 +302,7 @@ body:has(.card-page) { background: transparent; }
   .detail { padding: 20px 16px; }
   .has-selection .search-col { display: none; }
   .page:not(.has-selection) .empty { display: none; }
+  .empty .toggle { align-self: flex-start; }
   .has-selection .back { display: block; }
   .status-sentence { font-size: 21px; }
   .empty h2, .head h2 { font-size: 24px; }

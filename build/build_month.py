@@ -103,15 +103,19 @@ def main(argv=None):
         months = months_in(archived)
     else:
         months = [previous_month(date.today()) if args.previous else args.month]
+    trend = []
     for month in months:
         date.fromisoformat(month + "-01")  # raises on a malformed month
         summary = build_month(archived, month)
         path = args.out / "month" / f"{month}.json"
         write_json(path, summary)
         print(f"wrote {path} ({summary['inspections']} inspections)")
+        trend.append({"month": month, "inspections": summary["inspections"],
+                      "no_priority_share": summary["no_priority_share"]})
     if args.all:
-        # The embed's "at a glance" panel reads this to know which months exist.
-        write_json(args.out / "month" / "index.json", {"months": months})
+        # The embed's "at a glance" panel reads this: which months exist, and
+        # the countywide share for each, for its month-by-month chart.
+        write_json(args.out / "month" / "index.json", {"months": months, "trend": trend})
 
 
 if __name__ == "__main__":

@@ -28,7 +28,8 @@
           "correction": "Provide a test kit for the sanitizer in use.",
           "correct_by": null
         }
-      ]
+      ],
+      "archived_on": "2026-11-23"
     },
     {
       "date": "2026-11-05",
@@ -60,7 +61,8 @@
           "correction": "Repair or clean as needed.",
           "correct_by": null
         }
-      ]
+      ],
+      "archived_on": "2026-11-30"
     }
   ]
 }

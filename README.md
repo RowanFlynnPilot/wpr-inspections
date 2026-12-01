@@ -53,6 +53,7 @@ scraper/
   import_saved.py      archive pages a person saved from their own browser
 build/
   story_notes.py       monthly summary -> reporting notes
+  digest.py            what the latest run added, for the newsroom
   config.py            editorial defaults: allow-list, streak threshold, Follow Up mode
   status.py            inspection -> status (pure)
   build_public.py      archive -> lookup data
@@ -89,6 +90,12 @@ npm --prefix web install
 ```powershell
 python -m pytest tests -q
 ```
+
+With the demo build in `web/dist` (see the next section, then
+`npm --prefix web run build`), this also drives the embed in a real browser:
+behaviour at desktop and phone width, an axe-core accessibility audit of
+every state, and a run at county scale on 400 synthetic restaurants.
+Without that build those tests are skipped.
 
 ```powershell
 npm --prefix web test
@@ -174,6 +181,17 @@ python -m build.story_notes 2026-11
 Prints a fact sheet for one month: totals, the most-cited priority sections
 (no names attached), and the two lists that may name a restaurant. Add
 `-o notes.md` to save it.
+
+### What's new since the last run
+
+```powershell
+python -m build.digest
+```
+
+Lists every inspection the latest run added to the archive, A to Z, with the
+county's style of summary line. It is for the newsroom, not for publication.
+`--since 2026-12-01` widens the window. On a scheduled or manual scrape the
+same digest appears on the run's summary page in GitHub Actions.
 
 ### What makes a run fail
 

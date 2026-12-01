@@ -44,7 +44,7 @@ def test_first_merge_creates_the_file_shape(facility, record):
                             "source_id", "first_seen", "last_seen", "inspections"]
     assert merged["facility_id"] == "RMEH-CANN2L"
     assert merged["first_seen"] == merged["last_seen"] == "2026-11-30"
-    assert merged["inspections"] == [record]
+    assert merged["inspections"] == [dict(record, archived_on="2026-11-30")]
 
 
 def test_merge_only_adds_absent_keys(facility, record):
@@ -60,7 +60,7 @@ def test_merge_only_adds_absent_keys(facility, record):
 def test_merge_never_drops_an_inspection_the_county_removed(facility, record):
     first = archive.merge_facility(None, facility, [record], "2026-11-30")
     second = archive.merge_facility(first, facility, [], "2026-12-07")
-    assert second["inspections"] == [record]
+    assert second["inspections"] == [dict(record, archived_on="2026-11-30")]
 
 
 def test_changed_content_for_a_stored_key_raises(facility, record):
@@ -69,7 +69,17 @@ def test_changed_content_for_a_stored_key_raises(facility, record):
     changed["violations"][0]["observation"] = "Edited by the county."
     with pytest.raises(ArchiveConflict, match="differs from the archived one"):
         archive.merge_facility(first, facility, [changed], "2026-12-07")
-    assert first["inspections"] == [record]
+    assert first["inspections"] == [dict(record, archived_on="2026-11-30")]
+
+
+def test_archived_on_records_the_first_run_and_never_moves(facility, record):
+    first = archive.merge_facility(None, facility, [record], "2026-11-30")
+    older = dict(copy.deepcopy(record), date="2025-03-11", source_id="A" * 32)
+    # The same report fetched again, plus one new to the archive.
+    second = archive.merge_facility(first, facility, [record, older], "2026-12-07")
+    assert {i["date"]: i["archived_on"] for i in second["inspections"]} == {
+        "2026-03-03": "2026-11-30", "2025-03-11": "2026-12-07"}
+    assert "archived_on" not in record   # the caller's record is not altered
 
 
 def test_facility_fields_update_in_place(facility, record):

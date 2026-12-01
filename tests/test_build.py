@@ -267,6 +267,36 @@ def test_build_month_all_writes_an_index_of_months(tmp_path):
     assert index["months"][-1] == "2026-11"
     for month in index["months"]:
         assert (tmp_path / "month" / f"{month}.json").exists()
+    assert [t["month"] for t in index["trend"]] == index["months"]
+    assert index["trend"][-1] == {"month": "2026-11", "inspections": 5, "no_priority_share": 0.4}
+    assert set(index["trend"][0]) == {"month", "inspections", "no_priority_share"}  # no names
+
+
+def test_digest_lists_what_the_latest_run_added(demo_archive):
+    from build.digest import digest, latest_run
+    assert latest_run(demo_archive) == "2026-11-30"
+    text = digest(demo_archive, "2026-11-30")
+    assert text.startswith("# New inspection records since Nov. 30, 2026")
+    assert "5 inspections at 4 facilities." in text
+    listed = [line.split("**")[1] for line in text.splitlines() if line.startswith("- **")]
+    assert listed == sorted(listed, key=str.casefold)
+    assert ("- **Halvorsen's Supper Club**, 9100 Sample Rd, Marathon. Routine Nov. 12, 2026: "
+            "1 priority, 1 priority foundation, 1 core, 1 repeat. "
+            "County labels: priority item marked REPEAT.") in text
+    assert "Follow Up Nov. 17, 2026: 1 priority. County labels: re-inspection required; " \
+           "priority item observed at follow-up." in text
+    assert "Juniper Street Bakery**, 9 Sample Ln, Wausau. Pre-inspection Nov. 20, 2026: No items found." in text
+    assert "Larkspur" not in text   # archived by the earlier run
+
+
+def test_digest_marks_out_of_scope_types_and_handles_quiet_weeks(demo_archive):
+    from build.digest import digest
+    everything = digest(demo_archive, "2026-11-23")
+    assert ("Sample County Fair Corn Stand**, Fairgrounds, Wausau "
+            "_(not in the public lookup: Retail Food - Serving Meals, Transient)_.") in everything
+    assert "Nothing new was archived." in digest(demo_archive, "2026-12-01")
+    for word in ("worst", "rank", "score", "grade"):
+        assert word not in everything.lower()
 
 
 def test_previous_month_wraps_the_year():

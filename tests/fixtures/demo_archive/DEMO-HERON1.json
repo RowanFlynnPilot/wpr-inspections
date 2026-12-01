@@ -16,7 +16,8 @@
       "reinspection_required": false,
       "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0001",
       "corrected_violations": [],
-      "violations": []
+      "violations": [],
+      "archived_on": "2026-11-23"
     },
     {
       "date": "2026-08-18",
@@ -37,7 +38,8 @@
           "correction": "Provide a test kit for the sanitizer in use.",
           "correct_by": "2026-09-01"
         }
-      ]
+      ],
+      "archived_on": "2026-11-23"
     }
   ]
 }

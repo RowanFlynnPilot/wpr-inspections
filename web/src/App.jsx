@@ -27,6 +27,8 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [pickedId, setPickedId] = useState(idFromHash)
   const [detail, setDetail] = useState(null)
+  const [detailFailed, setDetailFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [letter, setLetter] = useState('')
   const [limit, setLimit] = useState(MAX_RESULTS)
   const detailRef = useRef(null)
@@ -52,13 +54,15 @@ export default function App() {
 
   useEffect(() => {
     setDetail(null)
+    setDetailFailed(false)
     if (!picked) return undefined
     let current = true
     getJson(`facility/${picked.id}.json`)
       .then((d) => { if (current) setDetail(d) })
-      .catch(() => { if (current) setFailed(true) })
+      // One record failing to load leaves the list and search working.
+      .catch(() => { if (current) setDetailFailed(true) })
     return () => { current = false }
-  }, [picked && picked.id])
+  }, [picked && picked.id, attempt])
 
   const letters = useMemo(() => (index ? lettersIn(index) : []), [index])
   const matches = useMemo(
@@ -201,7 +205,14 @@ export default function App() {
             )}
             {!picked && <EmptyDetail unknown={Boolean(index && pickedId)} />}
             {!picked && SHOW_GLANCE && <Glance getJson={getJson} />}
-            {picked && !detail && <p className="muted">Loading…</p>}
+            {picked && !detail && !detailFailed && <p className="muted">Loading…</p>}
+            {picked && detailFailed && (
+              <div className="empty" role="alert">
+                <h2>{picked.name}</h2>
+                <p>This record could not be loaded. Check your connection and try again.</p>
+                <button type="button" className="toggle" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+              </div>
+            )}
             {picked && detail && <Detail key={detail.id} facility={detail} threshold={meta.streak_threshold} />}
             <Categories />
           </article>
@@ -445,10 +456,16 @@ function Tags({ tags }) {
 function Categories() {
   return (
     <section className="categories">
-      <h3>The county's three categories</h3>
+      <h3>The county's three categories of violation</h3>
       <div><strong>Priority.</strong> A practice that directly prevents foodborne illness, such as cooking and holding temperatures or handwashing.</div>
       <div><strong>Priority foundation.</strong> Something that supports a priority practice, such as soap at the handwashing sink, a sanitizer test kit or trained staff.</div>
       <div><strong>Core.</strong> General sanitation, upkeep and the condition of the building and equipment.</div>
+      <h3>Kinds of visit</h3>
+      <div><strong>Routine.</strong> The county's regular inspection of the whole operation. The status shown for a restaurant comes from its most recent one.</div>
+      <div><strong>Follow-up.</strong> A return visit to check on items from an earlier inspection.</div>
+      <div><strong>Pre-inspection.</strong> An inspection before a license is issued, such as for a new restaurant or a new owner.</div>
+      <h3>Complexity</h3>
+      <div>Simple, moderate or complex describes how much food preparation a kitchen does. It is part of the license, not a judgment of how the restaurant did.</div>
     </section>
   )
 }

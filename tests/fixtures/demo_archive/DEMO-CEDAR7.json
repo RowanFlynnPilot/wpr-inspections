@@ -39,7 +39,8 @@
           "correction": "Repair or clean as needed.",
           "correct_by": null
         }
-      ]
+      ],
+      "archived_on": "2026-11-30"
     },
     {
       "date": "2026-11-17",
@@ -60,7 +61,8 @@
           "correction": "Wash hands between raw and ready-to-eat tasks.",
           "correct_by": "2026-11-10"
         }
-      ]
+      ],
+      "archived_on": "2026-11-30"
     }
   ]
 }

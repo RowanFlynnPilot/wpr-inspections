@@ -28,6 +28,11 @@ def inspection_key(inspection):
     return (inspection["date"], inspection["type"])
 
 
+def county_content(inspection):
+    """The inspection as the county published it, without our bookkeeping."""
+    return {k: v for k, v in inspection.items() if k != "archived_on"}
+
+
 def facility_path(archive_dir, facility_id):
     if not FACILITY_ID.fullmatch(facility_id):
         raise ValueError(f"not a Facility ID: {facility_id!r}")
@@ -111,13 +116,15 @@ def merge_facility(existing, facility, new_inspections, run_date):
     for new in new_inspections:
         key = inspection_key(new)
         if key in stored:
-            if stored[key] != new:
+            if county_content(stored[key]) != county_content(new):
                 raise ArchiveConflict(
                     f"{facility['facility_id']} {key[0]} {key[1]}: fetched report "
                     f"differs from the archived one")
             continue
-        stored[key] = new
-        inspections.append(new)
+        # archived_on is ours, not the county's: the run that first stored it.
+        added = dict(new, archived_on=run_date)
+        stored[key] = added
+        inspections.append(added)
     inspections.sort(key=inspection_key)
 
     merged = {"facility_id": facility["facility_id"]}

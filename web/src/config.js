@@ -24,6 +24,7 @@ export const MAX_RESULTS = 60
 // shown where a record will appear, before one is chosen. Names no restaurant.
 export const SHOW_GLANCE = true
 export const GLANCE_TOP_RULES = 5
+export const GLANCE_TREND_MONTHS = 24   // columns in the month-by-month chart
 
 // WPR's one-line note on what a cited rule covers (web/src/glossary.js),
 // shown under the county's own title. Needs an editor's read before launch.
