@@ -22,9 +22,15 @@
   window.addEventListener('message', function (event) {
     if (event.source !== frame.contentWindow) return
     var data = event.data
-    if (data && data.type === 'wpr-inspections:height' && data.height > 0) {
+    if (!data) return
+    if (data.type === 'wpr-inspections:height' && data.height > 0) {
       frame.style.height = Math.ceil(data.height) + 'px'
       frame.style.minHeight = '0'
+    }
+    // The lookup swapped its list for a record (or back). If the reader had
+    // scrolled down the list, bring the top of the lookup back into view.
+    if (data.type === 'wpr-inspections:top' && frame.getBoundingClientRect().top < 0) {
+      frame.scrollIntoView({ block: 'start' })
     }
   })
 })()

@@ -13,6 +13,10 @@ export const PF_ONLY_WORDING = {
 // The mock-up's rows show name and address only; CLAUDE.md asks for all four.
 export const SHOW_STATUS_IN_RESULTS = true
 
+// A row of first-letter buttons above the list, for browsing without typing.
+// It narrows the A-to-Z list to one letter; it is not a sort.
+export const SHOW_LETTER_BAR = true
+
 // Most result rows drawn at once. Search narrows the list; order never changes.
 export const MAX_RESULTS = 60
 

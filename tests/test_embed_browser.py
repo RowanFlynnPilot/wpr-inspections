@@ -111,9 +111,23 @@ def test_selecting_a_record_shows_status_with_its_date(page):
     assert page.url.endswith("#DEMO-MAPLE4")
     # Core items stay collapsed until asked for.
     toggle = page.get_by_role("button", name="Show facilities and maintenance (2 items)")
-    assert page.locator(".core ul").count() == 0
+    assert not page.locator(".core ul").is_visible()
     toggle.click()
+    assert page.locator(".core ul").is_visible()
     assert page.locator(".core li").count() == 2
+
+
+def test_printed_record_is_complete_without_the_controls(page, site):
+    page.goto(site + "#DEMO-MAPLE4")
+    page.reload()
+    page.wait_for_selector(".head h2")
+    page.emulate_media(media="print")
+    assert page.locator(".core ul").is_visible()          # collapsed on screen, printed in full
+    assert page.locator(".core li").count() == 2
+    for hidden in (".search-col", ".actions", ".core .toggle", ".history-toggle"):
+        assert not page.locator(hidden).first.is_visible()
+    assert page.locator(".status-sentence").is_visible()
+    assert page.locator("footer").is_visible()
 
 
 def test_deep_link_and_history_details(page, site):
@@ -166,6 +180,62 @@ def test_phone_width_shows_list_or_record_and_never_scrolls_sideways(browser, si
     page.get_by_role("button", name="Back to search").click()
     assert page.locator(".search-col").is_visible()
     page.wait_for_function("document.activeElement.id === 'q'", timeout=3000)
+    context.close()
+
+
+def test_letter_bar_narrows_and_combines_with_search(page):
+    bar = page.get_by_role("group", name="Jump to names starting with")
+    assert bar.get_by_role("button").all_inner_texts() == ["B", "C", "H", "J", "L", "M", "R", "T"]
+    bar.get_by_role("button", name="Names starting with L").click()
+    assert names(page) == ["Larkspur Cafe"]
+    assert page.locator(".count").inner_text() == "1 of 8 restaurants, A to Z"
+    page.fill("#q", "marathon")
+    assert names(page) == []
+    page.get_by_role("button", name="Clear the search").click()
+    assert len(names(page)) == 8
+    assert bar.locator("[aria-pressed=true]").count() == 0
+
+
+def test_typed_words_are_marked_without_changing_the_text(page):
+    page.fill("#q", "noodle wausau")
+    row = page.locator(".result").first
+    assert row.locator("mark").all_inner_texts() == ["Noodle", "Wausau"]
+    assert row.locator(".result-name").inner_text() == "Riverbend Noodle House"
+
+
+def test_keyboard_walks_the_list_and_opens_a_record(page):
+    page.focus("#q")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("ArrowDown")
+    assert page.evaluate("document.activeElement.querySelector('.result-name').innerText") \
+        == "Cedar Lane Grill"
+    page.keyboard.press("ArrowUp")
+    page.keyboard.press("ArrowUp")
+    assert page.evaluate("document.activeElement.id") == "q"
+
+    page.keyboard.type("larks")
+    page.keyboard.press("Enter")          # one match: Enter opens it
+    page.wait_for_selector(".head h2")
+    assert page.locator(".head h2").inner_text() == "Larkspur Cafe"
+    assert page.title().startswith("Larkspur Cafe | ")
+
+    page.focus("#q")
+    page.keyboard.press("Escape")
+    assert page.input_value("#q") == ""
+
+
+def test_embedded_record_comes_into_view_when_opened_from_far_down_the_list(browser, site):
+    context = browser.new_context(viewport={"width": 390, "height": 700})
+    page = context.new_page()
+    page.goto(site + "embed-test.html")
+    frame = page.frame_locator("iframe")
+    last = frame.get_by_role("button", name="Three Pines Tavern")
+    last.scroll_into_view_if_needed()
+    assert page.evaluate("document.querySelector('iframe').getBoundingClientRect().top") < -300
+    last.click()
+    frame.locator(".head h2").wait_for()
+    page.wait_for_function(
+        "Math.abs(document.querySelector('iframe').getBoundingClientRect().top) < 4")
     context.close()
 
 

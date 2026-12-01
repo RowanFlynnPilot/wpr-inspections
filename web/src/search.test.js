@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { filterFacilities, normalize, withSearchKeys } from './search.js'
+import {
+  filterFacilities, lettersIn, letterOf, markMatches, normalize, withSearchKeys,
+} from './search.js'
 
 const list = withSearchKeys([
   { id: 'a', name: '19TH HOLE TAVERN', address: '1821 GRAND AV, SCHOFIELD WI 54476' },
@@ -13,6 +15,37 @@ describe('normalize', () => {
   it('ignores case, accents, apostrophes and punctuation', () => {
     expect(normalize("Halvorsen's Café, No. 2")).toBe('halvorsens cafe no 2')
     expect(normalize('PB & J')).toBe('pb and j')
+  })
+})
+
+describe('A-Z bar', () => {
+  it('buckets by first letter, digits under #', () => {
+    expect(letterOf('19TH HOLE TAVERN')).toBe('#')
+    expect(letterOf("'Til Dawn Diner")).toBe('T')
+    expect(letterOf('Émile Bistro')).toBe('E')
+    expect(lettersIn(list)).toEqual(['#', 'H', 'L', 'P'])
+  })
+  it('combines with typed words and keeps order', () => {
+    expect(filterFacilities(list, '', 'L').map((f) => f.id)).toEqual(['c'])
+    expect(filterFacilities(list, 'wausau', 'P').map((f) => f.id)).toEqual(['d'])
+    expect(filterFacilities(list, 'wausau', 'H')).toEqual([])
+  })
+})
+
+describe('markMatches', () => {
+  const hits = (text, q) => markMatches(text, q).filter((p) => p.hit).map((p) => p.text)
+  it('marks typed words where they start a word', () => {
+    expect(hits('19TH HOLE TAVERN', 'hole tav')).toEqual(['HOLE', 'TAV'])
+    expect(hits('1821 GRAND AV', 'rand')).toEqual([])
+  })
+  it('returns the text whole and unchanged in pieces', () => {
+    const parts = markMatches('Larkspur Café', 'lark')
+    expect(parts.map((p) => p.text).join('')).toBe('Larkspur Café')
+    expect(markMatches('Anything', '  ')).toEqual([{ text: 'Anything', hit: false }])
+  })
+  it('treats typed punctuation as plain text', () => {
+    expect(hits('A (B) C', '(b')).toEqual(['(B'])
+    expect(() => markMatches('x', '[')).not.toThrow()
   })
 })
 

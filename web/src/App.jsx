@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import badgeUrl from './assets/wpr-typewriter-badge.png'
 import wordmarkUrl from './assets/wpr-wordmark.png'
 import {
-  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_STATUS_IN_RESULTS,
-  SOURCE_URL, WPR_URL,
+  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_LETTER_BAR,
+  SHOW_STATUS_IN_RESULTS, SOURCE_URL, WPR_URL,
 } from './config.js'
-import { filterFacilities, withSearchKeys } from './search.js'
+import { filterFacilities, lettersIn, markMatches, withSearchKeys } from './search.js'
 import {
   apDate, categoryLabel, historySummary, statusSentence, streakLabel, typeLabel, violationTags,
 } from './wording.js'
@@ -33,7 +33,9 @@ function usePostHeight() {
   }, [])
 }
 
-const idFromHash = () => decodeURIComponent(window.location.hash.slice(1))
+const BASE_TITLE = document.title
+
+const idFromHash =() => decodeURIComponent(window.location.hash.slice(1))
 
 export default function App() {
   const [index, setIndex] = useState(null)
@@ -42,8 +44,12 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [pickedId, setPickedId] = useState(idFromHash)
   const [detail, setDetail] = useState(null)
+  const [letter, setLetter] = useState('')
+  const [limit, setLimit] = useState(MAX_RESULTS)
   const detailRef = useRef(null)
   const inputRef = useRef(null)
+  const resultsRef = useRef(null)
+  const rootRef = useRef(null)
   usePostHeight()
 
   useEffect(() => {
@@ -71,7 +77,14 @@ export default function App() {
     return () => { current = false }
   }, [picked && picked.id])
 
-  const matches = useMemo(() => (index ? filterFacilities(index, query) : []), [index, query])
+  const letters = useMemo(() => (index ? lettersIn(index) : []), [index])
+  const matches = useMemo(
+    () => (index ? filterFacilities(index, query, letter) : []), [index, query, letter])
+  useEffect(() => setLimit(MAX_RESULTS), [query, letter])
+
+  useEffect(() => {
+    document.title = picked ? `${picked.name} | ${BASE_TITLE}` : BASE_TITLE
+  }, [picked && picked.id])
 
   function pick(id) {
     setPickedId(id)
@@ -79,8 +92,36 @@ export default function App() {
     window.history.pushState(null, '', url)
     requestAnimationFrame(() => {
       const target = id ? detailRef.current : inputRef.current
-      if (target) target.focus()
+      if (!target) return
+      target.focus({ preventScroll: true })
+      // One column (phone, narrow embed): the record replaces the list, so
+      // bring its top into view. Inside an iframe the parent page has to do it.
+      if (window.matchMedia('(max-width: 960px)').matches) {
+        if (window.parent === window) {
+          rootRef.current.scrollIntoView({ block: 'start' })
+        } else {
+          window.parent.postMessage({ type: 'wpr-inspections:top' }, '*')
+        }
+      }
     })
+  }
+
+  /** Arrow keys walk the result list; Up from the first row returns to the box. */
+  function onListKey(event) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    const rows = [...resultsRef.current.querySelectorAll('.result')]
+    const at = rows.indexOf(document.activeElement)
+    const next = event.key === 'ArrowDown' ? at + 1 : at - 1
+    if (next >= rows.length) return
+    event.preventDefault()
+    if (next < 0) inputRef.current.focus()
+    else rows[next].focus()
+  }
+
+  function onInputKey(event) {
+    if (event.key === 'ArrowDown') onListKey(event)
+    else if (event.key === 'Escape' && query) { event.preventDefault(); setQuery('') }
+    else if (event.key === 'Enter' && matches.length === 1) pick(matches[0].id)
   }
 
   if (failed) {
@@ -92,9 +133,10 @@ export default function App() {
     )
   }
 
-  const shown = matches.slice(0, MAX_RESULTS)
+  const shown = matches.slice(0, limit)
+  const more = Math.min(MAX_RESULTS, matches.length - shown.length)
   return (
-    <div className={`page${picked ? ' has-selection' : ''}`}>
+    <div ref={rootRef} className={`page${picked ? ' has-selection' : ''}`}>
       <div className="wrap">
         {meta && meta.demo && (
           <div className="demo-banner">Demonstration data. Every restaurant, address and inspection result on this page is invented.</div>
@@ -111,17 +153,27 @@ export default function App() {
             <label htmlFor="q">Search by restaurant name</label>
             <input id="q" ref={inputRef} type="search" value={query} placeholder="Start typing a name"
               autoComplete="off" spellCheck={false} aria-describedby="q-hint"
-              onChange={(e) => setQuery(e.target.value)} />
+              onChange={(e) => setQuery(e.target.value)} onKeyDown={onInputKey} />
             <div id="q-hint" className="hint">A street or town works too.</div>
+            {SHOW_LETTER_BAR && letters.length > 1 && (
+              <div className="letters" role="group" aria-label="Jump to names starting with">
+                {letters.map((l) => (
+                  <button type="button" key={l} aria-pressed={l === letter}
+                    aria-label={l === '#' ? 'Names starting with a number' : `Names starting with ${l}`}
+                    onClick={() => setLetter(l === letter ? '' : l)}>{l}</button>
+                ))}
+              </div>
+            )}
             <div className="count" role="status">
               {index ? `${matches.length} of ${index.length} restaurants, A to Z` : 'Loading…'}
             </div>
-            <div className="results">
+            {!index && <div className="results" aria-hidden="true"><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div>}
+            <div className="results" ref={resultsRef} onKeyDown={onListKey}>
               {shown.map((f) => (
                 <button type="button" key={f.id} className="result"
                   aria-pressed={f.id === pickedId} onClick={() => pick(f.id)}>
-                  <span className="result-name">{f.name}</span>
-                  <span className="result-addr">{f.address}</span>
+                  <span className="result-name"><Marked text={f.name} query={query} /></span>
+                  <span className="result-addr"><Marked text={f.address} query={query} /></span>
                   {SHOW_STATUS_IN_RESULTS && (
                     <span className="result-status">
                       {statusSentence(f.status)}
@@ -133,8 +185,18 @@ export default function App() {
               {index && matches.length === 0 && (
                 <p className="notice">No restaurant matches that search. Check the spelling, or try one word of the name.</p>
               )}
-              {matches.length > shown.length && (
-                <p className="notice">Showing the first {shown.length}, A to Z. Type more of the name to narrow the list.</p>
+              {index && matches.length === 0 && (query || letter) && (
+                <button type="button" className="toggle" onClick={() => { setQuery(''); setLetter(''); inputRef.current.focus() }}>
+                  Clear the search
+                </button>
+              )}
+              {more > 0 && (
+                <>
+                  <p className="notice">Showing the first {shown.length} of {matches.length}, A to Z. Type more of the name to narrow the list.</p>
+                  <button type="button" className="toggle" onClick={() => setLimit(limit + MAX_RESULTS)}>
+                    Show the next {more}
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -235,16 +297,16 @@ function Detail({ facility, threshold }) {
             {coreOpen ? 'Hide' : 'Show'} facilities and maintenance ({core.length} {core.length === 1 ? 'item' : 'items'})
           </button>
           <p className="muted">Upkeep, cleaning and building items. The food code does not treat these as direct food safety hazards.</p>
-          {coreOpen && (
-            <ul>
-              {core.map((v) => (
-                <li key={`${v.item}-${v.code}`}>
-                  {v.observation}
-                  <Tags tags={violationTags(v, routine, followUp)} />
-                </li>
-              ))}
-            </ul>
-          )}
+          {/* Always in the page so a printed record is complete; hidden on screen until opened. */}
+          <h3 className="print-only">Facilities and maintenance</h3>
+          <ul className={coreOpen ? undefined : 'print-only'}>
+            {core.map((v) => (
+              <li key={`${v.item}-${v.code}`}>
+                {v.observation}
+                <Tags tags={violationTags(v, routine, followUp)} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -327,6 +389,13 @@ function CopyLink({ id }) {
       <span role="status">{copied ? 'Link copied' : 'Copy link to this record'}</span>
     </button>
   )
+}
+
+/** Text with the typed words marked. The text itself is never altered. */
+function Marked({ text, query }) {
+  if (!query.trim()) return text
+  return markMatches(text, query).map((part, i) => (
+    part.hit ? <mark key={i}>{part.text}</mark> : part.text))
 }
 
 function Tags({ tags }) {
