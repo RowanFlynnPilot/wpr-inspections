@@ -74,7 +74,7 @@ def test_opens_alphabetical_with_nothing_selected(page):
     assert page.locator(".count").inner_text() == "8 of 8 restaurants, A to Z"
     listed = names(page)
     assert listed == sorted(listed, key=str.casefold)
-    assert page.locator(".detail h2").inner_text() == "Choose a restaurant"
+    assert page.locator(".empty h2").inner_text() == "Choose a restaurant"
     assert page.locator(".result[aria-pressed=true]").count() == 0
     assert "invented" in page.locator(".demo-banner").inner_text()
 
@@ -158,7 +158,7 @@ def test_unknown_link_explains_itself(page, site):
     page.goto(site + "#RMEH-GONE00")
     page.reload()
     page.wait_for_selector(".result")
-    assert page.locator(".detail h2").inner_text() == "That record is not in the lookup"
+    assert page.locator(".empty h2").inner_text() == "That record is not in the lookup"
 
 
 def test_phone_width_shows_list_or_record_and_never_scrolls_sideways(browser, site):
@@ -228,7 +228,7 @@ def test_embedded_record_comes_into_view_when_opened_from_far_down_the_list(brow
     context = browser.new_context(viewport={"width": 390, "height": 700})
     page = context.new_page()
     page.goto(site + "embed-test.html")
-    frame = page.frame_locator("iframe")
+    frame = page.frame_locator("iframe").first
     last = frame.get_by_role("button", name="Three Pines Tavern")
     last.scroll_into_view_if_needed()
     assert page.evaluate("document.querySelector('iframe').getBoundingClientRect().top") < -300
@@ -239,11 +239,100 @@ def test_embedded_record_comes_into_view_when_opened_from_far_down_the_list(brow
     context.close()
 
 
+def test_glance_panel_gives_county_context_and_names_no_restaurant(page):
+    glance = page.locator(".glance")
+    glance.locator(".glance-number").wait_for()
+    assert glance.locator("h2").inner_text() == "November 2026"
+    assert glance.locator(".glance-number").inner_text() == "40%"
+    assert "2 of 5" in glance.locator(".glance-claim").inner_text()
+    assert glance.locator(".cited-name").all_inner_texts() == ["When to wash hands", "Hot and cold holding"]
+    text = glance.inner_text()
+    for name in names(page):
+        assert name not in text
+
+    glance.get_by_role("button", name="Earlier month").click()
+    page.wait_for_function("document.querySelector('.glance h2').innerText === 'October 2026'")
+    assert glance.locator(".glance-number").inner_text() == "67%"
+    assert glance.get_by_role("button", name="Later month").is_enabled()
+
+    # Choosing a restaurant replaces the panel with the record.
+    page.get_by_role("button", name="Maple Fork Diner").click()
+    page.wait_for_selector(".head h2")
+    assert page.locator(".glance").count() == 0
+
+
+def test_rule_note_sits_under_the_county_title_and_is_labelled(page, site):
+    page.goto(site + "#DEMO-HALVO2")
+    page.reload()
+    page.wait_for_selector(".items .item")
+    first = page.locator(".items .item").first
+    assert first.locator(".item-title").inner_text() == "TCS FOOD - COLD HOLDING"   # county's, unchanged
+    note = first.locator(".rule").inner_text()
+    assert note.upper().startswith("WHAT THIS RULE COVERS")
+    assert "135 F or above, or at 41 F or below" in note
+
+
+def test_timeline_marks_every_visit_and_opens_one(page, site):
+    page.goto(site + "#DEMO-RIVER5")
+    page.reload()
+    page.wait_for_selector(".timeline")
+    assert page.locator(".timeline-date").all_inner_texts() == ["Sept. 2025", "Oct. 2026", "Oct. 2026"]
+    assert page.locator(".timeline li .marker-follow-up").count() == 1
+    page.get_by_role("button", name="Oct. 27, 2026, Follow-up. Go to this visit.").click()
+    page.wait_for_selector(".history-detail")
+    assert "Earlier items the inspector found corrected at this visit" in \
+        page.locator(".history-detail").inner_text()
+    # A license with one visit has nothing to plot.
+    page.goto(site + "#DEMO-JUNIP8")
+    page.wait_for_function("document.querySelector('.head h2')?.innerText === 'Juniper Street Bakery'")
+    assert page.locator(".timeline").count() == 0
+
+
+def test_misspelling_offers_a_suggestion(page):
+    page.fill("#q", "halverson")
+    assert names(page) == []
+    page.locator(".suggest").get_by_role("button", name="Halvorsen's Supper Club").click()
+    assert names(page) == ["Halvorsen's Supper Club"]
+
+
+def test_how_it_works_and_owner_note(page):
+    how = page.locator("details.how")
+    assert not how.locator("ul").is_visible()
+    how.locator("summary").click()
+    assert "no score, grade or ranking" in how.inner_text()
+    page.get_by_role("button", name="Larkspur Cafe").click()
+    page.wait_for_selector(".owner")
+    link = page.locator(".owner a").get_attribute("href")
+    assert link.startswith("mailto:editor@wausaupilotandreview.com?subject=Inspection%20record")
+
+
+def test_story_card_shows_status_date_and_caution(browser, site):
+    context = browser.new_context(viewport={"width": 700, "height": 600})
+    page = context.new_page()
+    page.goto(site + "?card=DEMO-RIVER5")
+    page.wait_for_selector(".card .status-sentence")
+    card = page.locator(".card")
+    assert card.locator("h2").inner_text() == "Riverbend Noodle House"
+    assert card.locator(".status-label").inner_text().upper() == \
+        "MOST RECENT ROUTINE INSPECTION · OCT. 6, 2026"
+    assert card.locator(".status-sentence").inner_text() == (
+        "One priority violation was found Oct. 6. A follow-up inspection Oct. 27 found it corrected.")
+    assert "one visit on one day" in card.inner_text()
+    assert card.get_by_role("link", name="See the full record and history") \
+        .get_attribute("href").endswith("#DEMO-RIVER5")
+    assert page.locator("#q").count() == 0
+
+    page.goto(site + "?card=RMEH-GONE00")
+    page.wait_for_selector(".card a")
+    assert "not in the lookup" in page.locator(".card").inner_text()
+    context.close()
+
+
 def test_one_line_embed_fits_its_content_both_ways(browser, site):
     context = browser.new_context(viewport={"width": 900, "height": 800})
     page = context.new_page()
     page.goto(site + "embed-test.html")
-    frame = page.frame_locator("iframe")
+    frame = page.frame_locator("iframe").first
     frame.locator(".result").first.wait_for()
     fits = """() => {
         const f = document.querySelector('iframe');

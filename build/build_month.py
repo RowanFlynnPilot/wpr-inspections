@@ -109,6 +109,9 @@ def main(argv=None):
         path = args.out / "month" / f"{month}.json"
         write_json(path, summary)
         print(f"wrote {path} ({summary['inspections']} inspections)")
+    if args.all:
+        # The embed's "at a glance" panel reads this to know which months exist.
+        write_json(args.out / "month" / "index.json", {"months": months})
 
 
 if __name__ == "__main__":

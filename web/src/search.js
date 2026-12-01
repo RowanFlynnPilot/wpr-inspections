@@ -27,6 +27,39 @@ export function filterFacilities(facilities, query, letter = '') {
     (!letter || letterOf(f.name) === letter) && words.every((w) => f.key.includes(` ${w}`)))
 }
 
+function editDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i += 1) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j += 1) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    }
+    row = next
+  }
+  return row[b.length]
+}
+
+/**
+ * When a search finds nothing: up to `max` facilities whose name or address
+ * has a word close to each word typed ("halverson" -> Halvorsen's). Kept in
+ * the order given, so suggestions are A to Z too.
+ */
+export function suggestFacilities(facilities, query, max = 3) {
+  const words = normalize(query).split(' ').filter((w) => w.length >= 3)
+  if (words.length === 0) return []
+  const near = (typed, word) => {
+    const allowed = typed.length <= 4 ? 1 : 2
+    return editDistance(typed, word.slice(0, typed.length + 1)) <= allowed
+      || editDistance(typed, word.slice(0, typed.length)) <= allowed
+  }
+  return facilities
+    .filter((f) => {
+      const have = f.key.trim().split(' ')
+      return words.every((typed) => have.some((word) => near(typed, word)))
+    })
+    .slice(0, max)
+}
+
 /** The A-Z bar's bucket for a name: its first letter, or '#' for digits and symbols. */
 export function letterOf(name) {
   const first = normalize(name).charAt(0).toUpperCase()

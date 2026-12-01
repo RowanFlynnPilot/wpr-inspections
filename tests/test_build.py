@@ -259,6 +259,16 @@ def test_story_notes_for_a_quiet_month(demo_archive):
     assert "No in-scope inspections" in story_notes(build_month({}, "2020-01"))
 
 
+def test_build_month_all_writes_an_index_of_months(tmp_path):
+    from build.build_month import main
+    main(["--all", "--archive", str(FIXTURES / "demo_archive"), "--out", str(tmp_path)])
+    index = json.loads((tmp_path / "month" / "index.json").read_text("utf-8"))
+    assert index["months"] == sorted(index["months"])
+    assert index["months"][-1] == "2026-11"
+    for month in index["months"]:
+        assert (tmp_path / "month" / f"{month}.json").exists()
+
+
 def test_previous_month_wraps_the_year():
     from datetime import date
     assert previous_month(date(2026, 12, 1)) == "2026-11"

@@ -109,6 +109,42 @@ Written 2026-11-30.
 - **To change:** `"ignore"` keeps Follow Ups out of status entirely; they
   still appear in the history list.
 
+### Rule explainers (needs an editor's read)
+
+- **Value:** `web/src/config.js` `SHOW_RULE_EXPLAINERS = true`; the text is
+  in `web/src/glossary.js`.
+- **Controls:** a one-sentence note, labelled "What this rule covers", under
+  the county's title on each cited item, and the readable rule names in the
+  "at a glance" panel. 66 food code sections have a note. A section without
+  one shows nothing.
+- **What it is and is not.** Each note says what the rule requires
+  ("Food that needs temperature control must be held at 135 F or above, or
+  at 41 F or below"). It never says how serious a violation is; a test
+  rejects severity words. The county's title and observation stay as written.
+- **Why it needs a read.** The notes are WPR's wording, drafted from the FDA
+  Food Code that the Wisconsin Food Code adopts. Nobody has checked them
+  against the Wisconsin text. Temperatures and times in particular should be
+  confirmed before launch.
+- **To change:** edit or delete entries in `glossary.js`, or set the switch
+  to `false` to remove the notes everywhere.
+
+### "Marathon County at a glance"
+
+- **Value:** `web/src/config.js` `SHOW_GLANCE = true`, `GLANCE_TOP_RULES = 5`
+- **Controls:** a panel shown before a restaurant is chosen: the share of
+  that month's inspections with no priority violation, the number of
+  inspections by type, and the priority rules cited most often, with a
+  control to step through months.
+- **Why it is within the rules.** It is the context the old flat list
+  lacked. It is built from the monthly summary's countywide fields only. It
+  names no restaurant and attaches no count to one, and a test checks that.
+  The `persistent` and `streaks` lists, which do name restaurants, are left
+  to the monthly story and are not shown here.
+- **Judgement call for Rowan and Shereen:** the large percentage is a
+  countywide figure, not a score for anyone, but it is a number in display
+  type on a page that promises no scores. Set `SHOW_GLANCE = false` to
+  remove the panel.
+
 ## Smaller choices made along the way
 
 | Choice | Where | Why |
@@ -122,6 +158,10 @@ Written 2026-11-30.
 | Hand-saved pages can be imported | `scraper/import_saved.py` | A person browsing and saving pages is ordinary use of the portal. The import refuses a facility unless every unarchived report in its history is in the folder, so a record is never half-archived. The 40-facility hold applies. |
 | A-Z letter bar above the list | `web/src/config.js` `SHOW_LETTER_BAR = true` | For browsing without typing; the county's own list has one. It narrows the alphabetical list to one first letter and combines with search. It is not a sort. Set `false` to remove it. |
 | Typed words are underlined in results | `web/src/search.js` `markMatches` | Shows why a row matched, most useful for street and town matches. The county's text is never altered. |
+| Timeline of visits above the history list | `web/src/config.js` `SHOW_TIMELINE = true` | One evenly spaced marker per inspection, oldest to newest. A marker's shape shows the kind of visit (routine, follow-up, pre-inspection) and nothing about what was found, so it cannot read as a grade. Selecting one opens that visit. Hidden when a license has one inspection. |
+| Story card for one restaurant | `web/src/Card.jsx`, `embed.js` `data-card` | For a story about a restaurant: its status sentence, inspection date, the one-visit caution and a link to the full record. Same wording functions as the lookup, so the two cannot drift. `LOOKUP_PAGE_URL` in `web/src/config.js` sets where the link goes once the lookup has a WordPress page. |
+| "Did you mean" on a search with no results | `web/src/search.js` `suggestFacilities` | Up to three near-miss names, in A-to-Z order. |
+| "How this lookup works" and an owner note | `web/src/App.jsx` | Plain statements of source, whose labels these are, what the tool does not do, and how to raise a discrepancy. The owner note sits on every record. Both are new reader-facing copy: read them before launch. |
 | At most 60 result rows drawn at a time | `web/src/config.js` `MAX_RESULTS` | About 390 facilities are in scope. Order is always A to Z; typing narrows it, and "Show the next 60" extends it. |
 | A printed record includes the facilities and maintenance items | `web/src/App.jsx`, `styles.css` `.print-only` | On screen they stay collapsed, as CLAUDE.md asks. On paper there is no button to open them, and an owner printing their record should get all of it. |
 | A facility with no Routine inspection has no status | `build/status.py` `facility_status` returns `None` | Status is defined on the most recent Routine. The embed says "No routine inspection on record yet." |

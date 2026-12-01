@@ -2,36 +2,19 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import badgeUrl from './assets/wpr-typewriter-badge.png'
 import wordmarkUrl from './assets/wpr-wordmark.png'
 import {
-  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_LETTER_BAR,
-  SHOW_STATUS_IN_RESULTS, SOURCE_URL, WPR_URL,
+  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_GLANCE, SHOW_LETTER_BAR,
+  SHOW_RULE_EXPLAINERS, SHOW_STATUS_IN_RESULTS, SHOW_TIMELINE, SOURCE_URL, WPR_URL,
 } from './config.js'
-import { filterFacilities, lettersIn, markMatches, withSearchKeys } from './search.js'
+import Glance from './Glance.jsx'
+import Timeline from './Timeline.jsx'
+import { explainRule } from './glossary.js'
+import {
+  filterFacilities, lettersIn, markMatches, suggestFacilities, withSearchKeys,
+} from './search.js'
+import { getJson, usePostHeight } from './shared.js'
 import {
   apDate, categoryLabel, historySummary, statusSentence, streakLabel, typeLabel, violationTags,
 } from './wording.js'
-
-const DATA = `${import.meta.env.BASE_URL}data/`
-
-async function getJson(path) {
-  const response = await fetch(DATA + path)
-  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
-  return response.json()
-}
-
-/** Tell a parent page how tall the embed is, so its iframe can fit. */
-function usePostHeight() {
-  useEffect(() => {
-    if (window.parent === window) return undefined
-    const post = () => window.parent.postMessage(
-      // body, not documentElement: the root never reports less than the iframe's
-      // own height, so the frame could grow but never shrink.
-      { type: 'wpr-inspections:height', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*')
-    const observer = new ResizeObserver(post)
-    observer.observe(document.body)
-    post()
-    return () => observer.disconnect()
-  }, [])
-}
 
 const BASE_TITLE = document.title
 
@@ -133,6 +116,7 @@ export default function App() {
     )
   }
 
+  const suggestions = index && matches.length === 0 && query ? suggestFacilities(index, query) : []
   const shown = matches.slice(0, limit)
   const more = Math.min(MAX_RESULTS, matches.length - shown.length)
   return (
@@ -185,6 +169,16 @@ export default function App() {
               {index && matches.length === 0 && (
                 <p className="notice">No restaurant matches that search. Check the spelling, or try one word of the name.</p>
               )}
+              {index && matches.length === 0 && suggestions.length > 0 && (
+                <div className="suggest">
+                  <span>Did you mean</span>
+                  {suggestions.map((f) => (
+                    <button type="button" key={f.id} className="toggle" onClick={() => { setLetter(''); setQuery(f.name) }}>
+                      {f.name}
+                    </button>
+                  ))}
+                </div>
+              )}
               {index && matches.length === 0 && (query || letter) && (
                 <button type="button" className="toggle" onClick={() => { setQuery(''); setLetter(''); inputRef.current.focus() }}>
                   Clear the search
@@ -206,11 +200,24 @@ export default function App() {
               <button type="button" className="back" onClick={() => pick('')}>Back to search</button>
             )}
             {!picked && <EmptyDetail unknown={Boolean(index && pickedId)} />}
+            {!picked && SHOW_GLANCE && <Glance getJson={getJson} />}
             {picked && !detail && <p className="muted">Loading…</p>}
             {picked && detail && <Detail key={detail.id} facility={detail} threshold={meta.streak_threshold} />}
             <Categories />
           </article>
         </div>
+
+        <details className="how">
+          <summary>How this lookup works</summary>
+          <ul>
+            <li><strong>Where it comes from.</strong> Every record is an inspection report the Marathon County Health Department posted on its public portal. Each visit in a restaurant's history links to the county's own report.</li>
+            <li><strong>Whose words these are.</strong> The category of each item, and the &ldquo;repeat&rdquo; and &ldquo;corrected during inspection&rdquo; labels, are the inspector's. Wausau Pilot &amp; Review does not add to, soften or reclassify them. Short notes on what a rule covers are ours and are marked as such.</li>
+            <li><strong>What it does not do.</strong> There is no score, grade or ranking, and no way to sort restaurants by violations. The list is alphabetical.</li>
+            <li><strong>What the status means.</strong> It describes the most recent routine inspection and always shows that inspection's date. A follow-up visit is shown beside it with its own date.</li>
+            <li><strong>One license, one record.</strong> History never carries over from a previous owner or license, even at the same address.</li>
+            <li><strong>If something looks wrong.</strong> Compare it with the county's report, linked from each visit. If ours differs, tell us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</li>
+          </ul>
+        </details>
 
         <footer>
           <img src={badgeUrl} alt="" width="44" height="44" />
@@ -254,8 +261,31 @@ function EmptyDetail({ unknown }) {
   )
 }
 
+const visitKey = (i) => `${i.date}-${i.type}`
+
 function Detail({ facility, threshold }) {
   const [coreOpen, setCoreOpen] = useState(false)
+  const [openVisits, setOpenVisits] = useState(() => new Set())
+  const historyRef = useRef(null)
+
+  function toggleVisit(i) {
+    const next = new Set(openVisits)
+    if (!next.delete(visitKey(i))) next.add(visitKey(i))
+    setOpenVisits(next)
+  }
+
+  /** From the timeline: open that visit (if it has details) and bring it into view. */
+  function goToVisit(i) {
+    if (i.violations.length + i.corrected_violations.length > 0) {
+      setOpenVisits(new Set(openVisits).add(visitKey(i)))
+    }
+    requestAnimationFrame(() => {
+      const row = historyRef.current.querySelector(`[data-visit="${visitKey(i)}"]`)
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      row.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
+      row.focus({ preventScroll: true })
+    })
+  }
   const status = facility.status
   const routine = status
     && facility.inspections.find((i) => i.type === 'Routine' && i.date === status.date)
@@ -266,7 +296,7 @@ function Detail({ facility, threshold }) {
   const complexity = (routine || facility.inspections[0] || {}).complexity
 
   return (
-    <>
+    <div className="record">
       <div className="head">
         <h2>{facility.name}</h2>
         <div className="addr">{facility.address}</div>
@@ -310,10 +340,14 @@ function Detail({ facility, threshold }) {
         </section>
       )}
 
-      <section className="history">
+      <section className="history" ref={historyRef}>
         <h3>Inspection history</h3>
+        {SHOW_TIMELINE && <Timeline inspections={facility.inspections} onOpen={goToVisit} />}
         {facility.inspections.length === 0 && <p className="muted">The county lists no inspections for this license.</p>}
-        {facility.inspections.map((i) => <HistoryRow key={`${i.date}-${i.type}`} inspection={i} />)}
+        {facility.inspections.map((i) => (
+          <HistoryRow key={visitKey(i)} inspection={i}
+            open={openVisits.has(visitKey(i))} onToggle={() => toggleVisit(i)} />
+        ))}
         <p className="muted">History covers this license only. A restaurant that changed owners or licenses starts a new record.</p>
       </section>
 
@@ -321,15 +355,21 @@ function Detail({ facility, threshold }) {
         <CopyLink id={facility.id} />
         <button type="button" className="toggle" onClick={() => window.print()}>Print this record</button>
       </div>
-    </>
+
+      <aside className="owner">
+        <strong>Own or manage this restaurant?</strong> This page repeats what the county's reports say. If it does not match your report, or you have a question about your record, write to <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Inspection record: ${facility.name}`)}`}>{CONTACT_EMAIL}</a>.
+      </aside>
+    </div>
   )
 }
 
 function Item({ violation: v, tags }) {
+  const rule = SHOW_RULE_EXPLAINERS ? explainRule(v.code) : null
   return (
     <div className="item">
       <div className="item-meta">{categoryLabel(v.category)} · Food code {v.code}</div>
       <div className="item-title">{v.title}</div>
+      {rule && <p className="rule"><span>What this rule covers</span> {rule.covers}</p>}
       <p>{v.observation}</p>
       {v.correction && <p className="correction"><strong>Correction:</strong> {v.correction}</p>}
       <Tags tags={tags} />
@@ -338,12 +378,11 @@ function Item({ violation: v, tags }) {
 }
 
 /** One past inspection. Opens to show what that visit recorded, in the same form. */
-function HistoryRow({ inspection: i }) {
-  const [open, setOpen] = useState(false)
+function HistoryRow({ inspection: i, open, onToggle }) {
   const count = i.violations.length + i.corrected_violations.length
   const when = `${apDate(i.date)} · ${typeLabel(i.type)}`
   return (
-    <div className="history-row">
+    <div className="history-row" data-visit={visitKey(i)} tabIndex={-1}>
       <span className="history-when">{when}</span>
       <span className="history-what">
         {historySummary(i)}
@@ -351,7 +390,7 @@ function HistoryRow({ inspection: i }) {
       </span>
       {count > 0 && (
         <button type="button" className="history-toggle" aria-expanded={open}
-          aria-label={`${open ? 'Hide' : 'Show'} details for ${when}`} onClick={() => setOpen(!open)}>
+          aria-label={`${open ? 'Hide' : 'Show'} details for ${when}`} onClick={onToggle}>
           {open ? 'Hide details' : 'Show details'}
         </button>
       )}

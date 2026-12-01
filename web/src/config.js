@@ -20,6 +20,23 @@ export const SHOW_LETTER_BAR = true
 // Most result rows drawn at once. Search narrows the list; order never changes.
 export const MAX_RESULTS = 60
 
+// "Marathon County at a glance": the month's totals and most-cited rules,
+// shown where a record will appear, before one is chosen. Names no restaurant.
+export const SHOW_GLANCE = true
+export const GLANCE_TOP_RULES = 5
+
+// WPR's one-line note on what a cited rule covers (web/src/glossary.js),
+// shown under the county's own title. Needs an editor's read before launch.
+export const SHOW_RULE_EXPLAINERS = true
+
+// A strip of markers, one per inspection, above the history list.
+export const SHOW_TIMELINE = true
+
+// Where a story card's "See the full record" link goes. Set this to the
+// WordPress page that holds the lookup once there is one; until then the
+// card links to the lookup's own address.
+export const LOOKUP_PAGE_URL = ''
+
 export const SOURCE_URL =
   'https://www.healthspace.com/Clients/WI/Marathon/Web.nsf/module_facilities.xsp?module=Food'
 export const WPR_URL = 'https://wausaupilotandreview.com/'

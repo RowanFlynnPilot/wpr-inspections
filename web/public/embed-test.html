@@ -6,7 +6,8 @@
     <meta name="robots" content="noindex" />
     <title>Embed test page</title>
     <style>
-      body { margin: 0; font: 16px/1.6 Georgia, serif; color: #313131; }
+      :root { color-scheme: light; }
+      body { margin: 0; font: 16px/1.6 Georgia, serif; color: #313131; background: #fff; }
       main { max-width: 780px; margin: 0 auto; padding: 24px 16px; }
     </style>
   </head>
@@ -16,6 +17,10 @@
       <p>This page stands in for a WordPress article. The lookup below is loaded by the one-line embed script and should grow and shrink with its content, with no inner scrollbar.</p>
       <script src="./embed.js"></script>
       <p>Text after the embed. If the lookup overlaps or leaves a large gap above this line, the resize is not working.</p>
+      <h2>Story card</h2>
+      <p>For a story about one restaurant, the same script with <code>data-card</code> shows just that restaurant's current status. (This one is invented demo data.)</p>
+      <script src="./embed.js" data-card="DEMO-RIVER5"></script>
+      <p>Text after the card.</p>
     </main>
   </body>
 </html>

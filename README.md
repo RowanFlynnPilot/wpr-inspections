@@ -58,8 +58,13 @@ build/
   build_public.py      archive -> lookup data
   build_month.py       archive -> monthly summary
 web/                   the embed
-  src/config.js        reader-facing defaults
+  src/config.js        reader-facing defaults and feature switches
   src/wording.js       every sentence the embed says about an inspection
+  src/glossary.js      WPR's one-line notes on what each food code section covers
+  src/search.js        search, A-Z bar, did-you-mean
+  src/Glance.jsx       "Marathon County at a glance" monthly panel
+  src/Timeline.jsx     visits over time, on each record
+  src/Card.jsx         one-restaurant status card for stories
 tests/                 pytest; fixtures/ holds the saved pages and the invented demo archive
 ```
 
@@ -213,6 +218,14 @@ In a Custom HTML block, one line:
 The script puts the lookup in an iframe where the tag sits and keeps the
 iframe exactly as tall as its content. To open on one record, add
 `data-record="<Facility ID>"` to the tag.
+
+For a story about one restaurant, the same script with `data-card` shows a
+compact card with just that restaurant's current status and a link to its
+full record:
+
+```html
+<script src="https://rowanflynnpilot.github.io/wpr-inspections/embed.js" data-card="FACILITY-ID" async></script>
+```
 
 - Test page that stands in for an article:
   https://rowanflynnpilot.github.io/wpr-inspections/embed-test.html

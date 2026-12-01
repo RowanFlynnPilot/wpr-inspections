@@ -11,12 +11,17 @@
   if (!script) return
   var base = script.src.replace(/embed\.js(\?.*)?$/, '')
   var record = script.getAttribute('data-record')
+  // data-card="<Facility ID>": a compact status card for one restaurant,
+  // for a story about it, instead of the whole lookup.
+  var card = script.getAttribute('data-card')
 
   var frame = document.createElement('iframe')
-  frame.src = base + (record ? '#' + encodeURIComponent(record) : '')
-  frame.title = 'Restaurant inspections lookup'
+  frame.src = card
+    ? base + '?card=' + encodeURIComponent(card)
+    : base + (record ? '#' + encodeURIComponent(record) : '')
+  frame.title = card ? 'Restaurant inspection status' : 'Restaurant inspections lookup'
   frame.loading = 'lazy'
-  frame.style.cssText = 'display:block;width:100%;border:0;min-height:900px'
+  frame.style.cssText = 'display:block;width:100%;border:0;min-height:' + (card ? '240px;max-width:640px' : '900px')
   script.parentNode.insertBefore(frame, script.nextSibling)
 
   window.addEventListener('message', function (event) {

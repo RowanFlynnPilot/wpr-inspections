@@ -15,6 +15,28 @@ export function apDate(iso, sameYearAs) {
   return sameYearAs && sameYearAs.slice(0, 4) === iso.slice(0, 4) ? short : `${short}, ${year}`
 }
 
+const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December']
+
+/** '2026-11' -> 'November 2026' */
+export function monthName(month) {
+  const [year, number] = month.split('-').map(Number)
+  return `${FULL_MONTHS[number - 1]} ${year}`
+}
+
+/** '2026-09-22' -> 'Sept. 2026', for tight spaces such as the timeline. */
+export function apMonthYear(iso) {
+  const [year, month] = iso.split('-').map(Number)
+  return `${MONTHS[month - 1]} ${year}`
+}
+
+/** "3 routine, 1 follow-up" from the monthly summary's counts by type. */
+export function typeBreakdown(byType) {
+  return Object.entries(byType)
+    .map(([type, n]) => `${n} ${typeLabel(type).toLowerCase()}`)
+    .join(', ')
+}
+
 export function countWord(n, capital = false) {
   const word = n < 10 ? WORDS[n] : String(n)
   return capital ? word[0].toUpperCase() + word.slice(1) : word
