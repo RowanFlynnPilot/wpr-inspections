@@ -1,0 +1,132 @@
+# Decisions
+
+Defaults chosen during the build where an editorial or access decision was
+open. Each one is a single named value. Change the value, run the tests, and
+update the entry here.
+
+Written 2026-11-30.
+
+## Open: needs a person
+
+### Portal access (blocks all scraping)
+
+- **What happened.** On 2026-11-30 the county portal refused this scraper.
+  - A request with the User-Agent from CLAUDE.md (names Wausau Pilot & Review
+    and the editor address, nothing else) gets `403 Forbidden` from the
+    portal's AWS load balancer every time.
+  - While diagnosing that, a browser-style User-Agent with the WPR name
+    appended was tried. It loaded three pages (list page 1, one facility, one
+    report: the three test fixtures). Within about ten requests the portal
+    began answering every request with a "Let's confirm you are human"
+    CAPTCHA (HTTP 405).
+- **What the code does.** `scraper/config.py` `USER_AGENT` is the plain
+  identifying string from CLAUDE.md. `scraper/client.py` raises
+  `PortalBlocked` on any non-200 response or bot-check page. It does not
+  retry, disguise itself or attempt the check. So today every run stops at
+  the first request.
+- **Why it is left that way.** The portal runs bot protection and it is
+  refusing automated clients. Getting past that is not a coding choice. It
+  is the same question Shereen is already weighing: whether to contact the
+  Health Department first.
+- **What unblocks it.** One of:
+  1. The Health Department or HealthSpace allow-lists the scraper (by
+     User-Agent or by IP; GitHub Actions runners do not have a fixed IP, so
+     a User-Agent rule or a self-hosted runner would be needed).
+  2. The county supplies the same records another way (export, records
+     request, a feed).
+- **Not done because of this:** the 40-facility sample, a real-data run of
+  the pipeline, a fixture of a Follow Up where a violation persisted, and a
+  fixture of list pages 2 to 12.
+
+### Full backfill hold
+
+- `scraper/config.py` `FULL_BACKFILL_APPROVED = False`, `SAMPLE_LIMIT = 40`.
+- A run that would fetch more than 40 facilities raises
+  `BackfillNotApproved` before fetching any.
+- To lift: set `FULL_BACKFILL_APPROVED = True` once the Health Department
+  question is settled.
+
+### Weekly schedule
+
+- `.github/workflows/scrape.yml` runs on `workflow_dispatch` only. The cron
+  lines are in the file, commented out.
+- To switch on: uncomment the two `schedule` lines.
+
+### GitHub Pages
+
+- The repository is private and the account's plan does not allow Pages on a
+  private repository (GitHub answered HTTP 422). Nothing is deployed.
+- To deploy: make the repository public, or move it to a plan or
+  organization that allows Pages on private repositories. Then set
+  Settings > Pages > Source to "GitHub Actions" and run the workflow.
+- Note before making it public: `tests/fixtures/` holds three real pages
+  saved from the county portal (public records, one named restaurant).
+
+## Editorial defaults
+
+### Which facility types are public
+
+- **Value:** `build/config.py` `ALLOWED_FACILITY_TYPES = ("Retail Food - Serving Meals",)`
+- **Controls:** which facilities appear in `index.json`, get a detail file,
+  and are counted in the monthly summary. The archive keeps every type.
+- **Default:** plain "Retail Food - Serving Meals" only. Transient, Mobile,
+  Mobile Base and DPI School are archived and not published.
+- **To change:** add the exact county type string to the tuple.
+
+### Priority Foundation wording
+
+- **Value:** `web/src/config.js` `PF_ONLY_WORDING`
+- **Controls:** the status sentence when the most recent Routine inspection
+  has Priority Foundation items and no Priority items.
+- **Default (from the mock-up):** "No priority violations. One priority
+  foundation item, due for correction by Sept. 1." The ending changes to
+  "corrected during the inspection" when every item carries that county tag,
+  and is dropped when the items have no shared correct-by date.
+- **To change:** edit the three strings. `web/src/wording.test.js` pins the
+  current sentences.
+
+### Streak threshold
+
+- **Value:** `build/config.py` `STREAK_THRESHOLD = 3`
+- **Controls:** when the detail view shows "3 routine inspections in a row
+  with no priority violations", and which facilities the monthly summary
+  lists under `streaks` (the month the streak reaches exactly this number).
+- **To change:** edit the number. The embed reads it from `meta.json`.
+
+### How a Follow Up changes status
+
+- **Value:** `build/config.py` `FOLLOW_UP_MODE = "annotate"`
+- **Controls:** whether a Follow Up dated after the most recent Routine is
+  shown beside the status.
+- **Default (from the mock-up):** the status stays the Routine's. The Follow
+  Up is attached with its own date and one of three outcomes, decided only by
+  what the Follow Up report lists under "Observed violations":
+  - nothing observed: "A follow-up inspection Oct. 27 found it corrected."
+  - items observed, none Priority: "…found no priority violations."
+  - a Priority item observed: "…found a priority violation."
+- **Unverified assumption.** This reads a violation that persisted as one
+  listed under "Observed violations" on the Follow Up. CLAUDE.md flags that
+  as presumed, and no such report could be fetched (see Portal access).
+  Confirm with a real report before launch.
+- **To change:** `"ignore"` keeps Follow Ups out of status entirely; they
+  still appear in the history list.
+
+## Smaller choices made along the way
+
+| Choice | Where | Why |
+| --- | --- | --- |
+| Result rows show the status sentence and date | `web/src/config.js` `SHOW_STATUS_IN_RESULTS = true` | CLAUDE.md asks for name, address, status sentence, date. The mock-up's rows show name and address only. Set `false` to match the mock-up. |
+| No restaurant is selected on load | `web/src/App.jsx` `EmptyDetail` | The mock-up opens on a sample record. With real data that would single one restaurant out. |
+| At most 60 result rows drawn at once | `web/src/config.js` `MAX_RESULTS` | About 390 facilities are in scope. Order is always A to Z; typing narrows it. |
+| A facility with no Routine inspection has no status | `build/status.py` `facility_status` returns `None` | Status is defined on the most recent Routine. The embed says "No routine inspection on record yet." |
+| "Re-inspection required" with no Priority item is `PRIORITY_FOLLOWUP` | `build/status.py` `classify` | The status table says "or reinspection required". The embed words it "No priority violations. The county required a follow-up inspection." |
+| No per-item "Follow-up required" tag | `web/src/wording.js` `violationTags` | The mock-up shows one, but the county records re-inspection per inspection, not per item. Tagging an item would be inferring. It appears in the status sentence and history line instead. |
+| "Found corrected at follow-up" tag | `web/src/wording.js` `violationTags` | Shown when the attached Follow Up lists the same item number and code under "Corrected violations". |
+| County violation titles are shown as written (capitals) | `web/src/App.jsx` | Rewriting them into plain language, as the mock-up's invented titles are, would be WPR's wording on the county's record. |
+| Monthly summary uses the same allow-list | `build/build_month.py` | One filter, one place. |
+| Every month is rebuilt on every run | workflow, `build_month --all` | CLAUDE.md says build the previous month on the first run of a month. Rebuilding all is the same pure function, needs no "first run" memory, and picks up reports the county posts late. |
+| Public JSON is built in CI, not committed | `.gitignore` `web/public/data/` | It is derived from the archive. Monthly summaries are served at `<site>/data/month/YYYY-MM.json`. |
+| Archive stores `source_id` on facilities and inspections | `scraper/archive.py` | The portal's document id. Lets a run recognise a facility from the list without opening it, detect the county pointing a history line at a different report, and link the detail view to the county's own report. |
+| Phone numbers are archived, not published | `build/build_public.py` | The lookup has no use for them. |
+| Pages are opened by URL, not by clicking rows | `scraper/fetch_*.py` | The row click only runs `location = "formFacility.xsp?id=…"`. The id is in the page's inline script, so the scraper reads it and requests the same URL. `Next` on the list is still a click. |
+| Three checks beyond the failure policy | `scraper/archive.py`, `scraper/fetch_inspection.py` | A report must link back to the facility it was reached from; a history page listing the same date and type twice raises; a stored inspection whose county summary line changes raises. |

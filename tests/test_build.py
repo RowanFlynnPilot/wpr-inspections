@@ -226,6 +226,14 @@ def test_month_with_no_inspections():
     assert (month["inspections"], month["no_priority_share"]) == (0, None)
 
 
+def test_months_in_lists_in_scope_months_only(demo_archive):
+    from build.build_month import months_in
+    months = months_in(demo_archive)
+    assert months == sorted(months)
+    assert "2026-11" in months and "2024-08" in months
+    assert "2026-08" in months  # Blue Heron's; the Transient stand's alone would not count
+
+
 def test_previous_month_wraps_the_year():
     from datetime import date
     assert previous_month(date(2026, 12, 1)) == "2026-11"

@@ -2,6 +2,7 @@
 
     python -m build.build_month YYYY-MM [--archive DIR] [--out DIR]
     python -m build.build_month --previous     (the month before today's)
+    python -m build.build_month --all          (every month in the archive)
 
 Writes <out>/month/<YYYY-MM>.json. Only two lists name a facility:
 `persistent` and `streaks`. Nothing else is named, counted per facility or
@@ -23,6 +24,12 @@ from scraper.archive import load_all
 def previous_month(today):
     year, month = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
     return f"{year:04d}-{month:02d}"
+
+
+def months_in(archived):
+    """Every YYYY-MM with at least one in-scope inspection, oldest first."""
+    return sorted({i["date"][:7] for f in archived.values() if in_scope(f)
+                   for i in f["inspections"]})
 
 
 def named(facility, inspection, **extra):
@@ -83,18 +90,25 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("month", nargs="?", help="YYYY-MM")
     parser.add_argument("--previous", action="store_true")
+    parser.add_argument("--all", action="store_true",
+                        help="every month that has an in-scope inspection")
     parser.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
-    if bool(args.month) == args.previous:
-        parser.error("give a month or --previous, not both")
-    month = previous_month(date.today()) if args.previous else args.month
-    date.fromisoformat(month + "-01")  # raises on a malformed month
+    if sum([bool(args.month), args.previous, args.all]) != 1:
+        parser.error("give exactly one of: a month, --previous, --all")
 
-    summary = build_month(load_all(args.archive), month)
-    path = args.out / "month" / f"{month}.json"
-    write_json(path, summary)
-    print(f"wrote {path} ({summary['inspections']} inspections)")
+    archived = load_all(args.archive)
+    if args.all:
+        months = months_in(archived)
+    else:
+        months = [previous_month(date.today()) if args.previous else args.month]
+    for month in months:
+        date.fromisoformat(month + "-01")  # raises on a malformed month
+        summary = build_month(archived, month)
+        path = args.out / "month" / f"{month}.json"
+        write_json(path, summary)
+        print(f"wrote {path} ({summary['inspections']} inspections)")
 
 
 if __name__ == "__main__":

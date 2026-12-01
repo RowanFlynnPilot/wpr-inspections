@@ -1,0 +1,106 @@
+name: Scrape, build and deploy
+
+# Manual runs only until the publisher approves a schedule.
+# To switch the weekly run on, uncomment the two schedule lines below.
+on:
+  workflow_dispatch:
+    inputs:
+      data:
+        description: "archive = scrape the county portal, then publish the archive. demo = publish the invented demo data (no scrape)."
+        type: choice
+        options: [archive, demo]
+        default: archive
+      scrape:
+        description: "With data=archive: scrape before building. Untick to rebuild and redeploy the archive as it stands."
+        type: boolean
+        default: true
+  # schedule:
+  #   - cron: "0 11 * * 1"   # Mondays 11:00 UTC (5 or 6 a.m. Central)
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# One run at a time. A second run waits; it never overlaps an archive commit.
+concurrency:
+  group: scrape-build-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: python -m pip install -r requirements.txt
+
+      - name: Python tests
+        run: python -m pytest tests -q
+
+      # Any raise below fails the job before the commit and deploy steps,
+      # so the live embed keeps its last good data.
+      - name: Scrape the county portal
+        if: ${{ github.event_name == 'schedule' || (inputs.data == 'archive' && inputs.scrape) }}
+        run: |
+          python -m playwright install --with-deps chromium
+          python -m scraper.run
+
+      - name: Build public data from the archive
+        if: ${{ github.event_name == 'schedule' || inputs.data == 'archive' }}
+        run: |
+          python -m build.build_public
+          python -m build.build_month --all
+
+      - name: Build public data from the invented demo archive
+        if: ${{ inputs.data == 'demo' }}
+        run: |
+          python -m build.build_public --archive tests/fixtures/demo_archive --demo
+          python -m build.build_month --all --archive tests/fixtures/demo_archive
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build the embed
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Commit new archive records
+        if: ${{ github.event_name == 'schedule' || (inputs.data == 'archive' && inputs.scrape) }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive
+          if git diff --cached --quiet; then
+            echo "No new records."
+          else
+            git commit -m "Archive run $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
