@@ -291,7 +291,10 @@ function Detail({ facility, threshold }) {
       setOpenVisits(new Set(openVisits).add(visitKey(i)))
     }
     requestAnimationFrame(() => {
-      const row = historyRef.current.querySelector(`[data-visit="${visitKey(i)}"]`)
+      // The reader may have moved to another record before this frame ran.
+      const row = historyRef.current
+        && historyRef.current.querySelector(`[data-visit="${visitKey(i)}"]`)
+      if (!row) return
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       row.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
       row.focus({ preventScroll: true })
