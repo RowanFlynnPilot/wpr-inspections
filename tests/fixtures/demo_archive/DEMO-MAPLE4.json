@@ -1,0 +1,77 @@
+{
+  "facility_id": "DEMO-MAPLE4",
+  "name": "Maple Fork Diner",
+  "address": "305 Sample Blvd, Weston",
+  "type": "Retail Food - Serving Meals",
+  "status": "Permitted",
+  "phone": "",
+  "source_id": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF03",
+  "first_seen": "2026-11-30",
+  "last_seen": "2026-11-30",
+  "inspections": [
+    {
+      "date": "2025-08-12",
+      "type": "Routine",
+      "complexity": "Moderate",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0301",
+      "corrected_violations": [],
+      "violations": [
+        {
+          "item": "55",
+          "code": "6-501.11",
+          "title": "REPAIRING - PREMISES",
+          "category": "Core",
+          "repeat": false,
+          "corrected_during_inspection": false,
+          "observation": "A ceiling tile above dry storage is water-stained.",
+          "correction": "Repair or clean as needed.",
+          "correct_by": null
+        }
+      ]
+    },
+    {
+      "date": "2026-09-22",
+      "type": "Routine",
+      "complexity": "Moderate",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0300",
+      "corrected_violations": [],
+      "violations": [
+        {
+          "item": "15",
+          "code": "3-302.11 (A) (1)",
+          "title": "PACKAGED AND UNPACKAGED FOOD - SEPARATION",
+          "category": "Priority",
+          "repeat": false,
+          "corrected_during_inspection": true,
+          "observation": "A flat of shell eggs sat on the shelf above uncovered sliced cheese in the reach-in cooler. Staff moved the eggs to the bottom shelf.",
+          "correction": "Store raw animal food below ready-to-eat food.",
+          "correct_by": null
+        },
+        {
+          "item": "49",
+          "code": "4-601.11 (C)",
+          "title": "NON-FOOD CONTACT SURFACES - CLEAN",
+          "category": "Core",
+          "repeat": false,
+          "corrected_during_inspection": false,
+          "observation": "Dust buildup on the fan guard in the walk-in cooler.",
+          "correction": "Repair or clean as needed.",
+          "correct_by": null
+        },
+        {
+          "item": "55",
+          "code": "6-501.11",
+          "title": "REPAIRING - PREMISES",
+          "category": "Core",
+          "repeat": false,
+          "corrected_during_inspection": false,
+          "observation": "A ceiling tile above dry storage is water-stained.",
+          "correction": "Repair or clean as needed.",
+          "correct_by": null
+        }
+      ]
+    }
+  ]
+}

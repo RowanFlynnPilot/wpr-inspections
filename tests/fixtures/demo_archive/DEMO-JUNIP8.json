@@ -1,0 +1,22 @@
+{
+  "facility_id": "DEMO-JUNIP8",
+  "name": "Juniper Street Bakery",
+  "address": "9 Sample Ln, Wausau",
+  "type": "Retail Food - Serving Meals",
+  "status": "Permitted",
+  "phone": "",
+  "source_id": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF07",
+  "first_seen": "2026-11-30",
+  "last_seen": "2026-11-30",
+  "inspections": [
+    {
+      "date": "2026-11-20",
+      "type": "Pre-inspection",
+      "complexity": "Moderate",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0700",
+      "corrected_violations": [],
+      "violations": []
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+"""archive -> the JSON the embed reads.
+
+    python -m build.build_public [--archive DIR] [--out DIR] [--date YYYY-MM-DD] [--demo]
+
+Writes index.json (one row per in-scope facility, A to Z),
+facility/<facility_id>.json (full history for the detail view) and meta.json.
+Everything is written to a temp folder first and swapped in whole, so a
+failure leaves the previous data untouched.
+"""
+
+import argparse
+import json
+import shutil
+import sys
+from datetime import date
+from pathlib import Path
+
+from build.config import ALLOWED_FACILITY_TYPES, STREAK_THRESHOLD
+from build.status import facility_status
+from scraper.archive import load_all
+from scraper.fetch_inspection import inspection_url
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_ARCHIVE = ROOT / "archive" / "facilities"
+DEFAULT_OUT = ROOT / "web" / "public" / "data"
+
+
+class NothingToPublish(Exception):
+    """The archive holds no in-scope facility. An empty lookup is never published."""
+
+
+def in_scope(facility):
+    return facility["type"] in ALLOWED_FACILITY_TYPES
+
+
+def index_row(facility):
+    return {
+        "id": facility["facility_id"],
+        "name": facility["name"],
+        "address": facility["address"],
+        "status": facility_status(facility),
+    }
+
+
+def build_index(archived):
+    """Pure: in-scope rows in alphabetical order. No other order exists."""
+    rows = [index_row(f) for f in archived.values() if in_scope(f)]
+    return sorted(rows, key=lambda r: (r["name"].casefold(), r["id"]))
+
+
+def build_detail(facility, demo=False):
+    """Pure: one facility's detail file. History stays within this Facility ID."""
+    inspections = sorted(facility["inspections"],
+                         key=lambda i: (i["date"], i["type"]), reverse=True)
+    return {
+        "id": facility["facility_id"],
+        "name": facility["name"],
+        "address": facility["address"],
+        "type": facility["type"],
+        "license_status": facility["status"],
+        "status": facility_status(facility),
+        "inspections": [{
+            "date": i["date"],
+            "type": i["type"],
+            "complexity": i["complexity"],
+            "reinspection_required": i["reinspection_required"],
+            "report_url": None if demo else inspection_url(facility["source_id"], i["source_id"]),
+            "violations": i["violations"],
+            "corrected_violations": i["corrected_violations"],
+        } for i in inspections],
+    }
+
+
+def write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n",
+                    encoding="utf-8", newline="\n")
+
+
+def build(archive_dir, out_dir, updated, demo=False):
+    archived = load_all(archive_dir)
+    index = build_index(archived)
+    if not index:
+        raise NothingToPublish(f"no in-scope facility in {archive_dir}")
+
+    out_dir = Path(out_dir)
+    staging = out_dir.with_name(out_dir.name + ".staging")
+    if staging.exists():
+        shutil.rmtree(staging)
+    write_json(staging / "index.json", {"facilities": index})
+    for row in index:
+        write_json(staging / "facility" / f"{row['id']}.json",
+                   build_detail(archived[row["id"]], demo))
+    write_json(staging / "meta.json", {
+        "updated": updated,
+        "demo": demo,
+        "facility_count": len(index),
+        "streak_threshold": STREAK_THRESHOLD,
+    })
+    # Monthly summaries live beside the public data; carry them across the swap.
+    if (out_dir / "month").exists():
+        shutil.copytree(out_dir / "month", staging / "month")
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    staging.rename(out_dir)
+    return len(index)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--date", default=date.today().isoformat(),
+                        help="'last updated' date shown in the embed footer")
+    parser.add_argument("--demo", action="store_true",
+                        help="mark the output as invented demonstration data")
+    args = parser.parse_args(argv)
+    count = build(args.archive, args.out, args.date, args.demo)
+    print(f"wrote {count} facilities to {args.out}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

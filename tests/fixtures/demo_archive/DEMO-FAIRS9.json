@@ -1,0 +1,34 @@
+{
+  "facility_id": "DEMO-FAIRS9",
+  "name": "Sample County Fair Corn Stand",
+  "address": "Fairgrounds, Wausau",
+  "type": "Retail Food - Serving Meals, Transient",
+  "status": "Permitted",
+  "phone": "",
+  "source_id": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF08",
+  "first_seen": "2026-11-30",
+  "last_seen": "2026-11-30",
+  "inspections": [
+    {
+      "date": "2026-08-05",
+      "type": "Routine",
+      "complexity": "Simple",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0800",
+      "corrected_violations": [],
+      "violations": [
+        {
+          "item": "15",
+          "code": "3-302.11 (A) (1)",
+          "title": "PACKAGED AND UNPACKAGED FOOD - SEPARATION",
+          "category": "Priority",
+          "repeat": false,
+          "corrected_during_inspection": false,
+          "observation": "A flat of shell eggs sat on the shelf above uncovered sliced cheese in the reach-in cooler. Staff moved the eggs to the bottom shelf.",
+          "correction": "Store raw animal food below ready-to-eat food.",
+          "correct_by": null
+        }
+      ]
+    }
+  ]
+}

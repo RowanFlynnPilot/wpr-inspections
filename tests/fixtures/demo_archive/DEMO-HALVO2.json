@@ -1,0 +1,120 @@
+{
+  "facility_id": "DEMO-HALVO2",
+  "name": "Halvorsen's Supper Club",
+  "address": "9100 Sample Rd, Marathon",
+  "type": "Retail Food - Serving Meals",
+  "status": "Permitted",
+  "phone": "",
+  "source_id": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF01",
+  "first_seen": "2026-11-30",
+  "last_seen": "2026-11-30",
+  "inspections": [
+    {
+      "date": "2024-09-17",
+      "type": "Routine",
+      "complexity": "Complex",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0102",
+      "corrected_violations": [],
+      "violations": [
+        {
+          "item": "49",
+          "code": "4-601.11 (C)",
+          "title": "NON-FOOD CONTACT SURFACES - CLEAN",
+          "category": "Core",
+          "repeat": false,
+          "corrected_during_inspection": false,
+          "observation": "Dust buildup on the fan guard in the walk-in cooler.",
+          "correction": "Repair or clean as needed.",
+          "correct_by": null
+        }
+      ]
+    },
+    {
+      "date": "2025-10-30",
+      "type": "Routine",
+      "complexity": "Complex",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0101",
+      "corrected_violations": [],
+      "violations": [
+        {
+          "item": "22",
+          "code": "3-501.16 (A) (2) AND (B)",
+          "title": "TCS FOOD - COLD HOLDING",
+          "category": "Priority",
+          "repeat": false,
+          "corrected_during_inspection": true,
+          "observation": "Sliced tomatoes on the prep line measured 45 F. Staff discarded them.",
+          "correction": "Hold cold TCS food at 41 F or below.",
+          "correct_by": null
+        },
+        {
+          "item": "55",
+          "code": "6-501.11",
+          "title": "REPAIRING - PREMISES",
+          "category": "Core",
+          "repeat": false,
+          "corrected_during_inspection": false,
+          "observation": "Floor tiles cracked near the dish machine.",
+          "correction": "Repair or clean as needed.",
+          "correct_by": null
+        },
+        {
+          "item": "49",
+          "code": "4-601.11 (C)",
+          "title": "NON-FOOD CONTACT SURFACES - CLEAN",
+          "category": "Core",
+          "repeat": false,
+          "corrected_during_inspection": false,
+          "observation": "Dust buildup on the fan guard in the walk-in cooler.",
+          "correction": "Repair or clean as needed.",
+          "correct_by": null
+        }
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "type": "Routine",
+      "complexity": "Complex",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0100",
+      "corrected_violations": [],
+      "violations": [
+        {
+          "item": "22",
+          "code": "3-501.16 (A) (2) AND (B)",
+          "title": "TCS FOOD - COLD HOLDING",
+          "category": "Priority",
+          "repeat": true,
+          "corrected_during_inspection": true,
+          "observation": "Cut melon and cooked pasta in the salad bar measured 47 F. Staff moved both to the walk-in cooler.",
+          "correction": "Hold cold TCS food at 41 F or below.",
+          "correct_by": null
+        },
+        {
+          "item": "10",
+          "code": "6-301.11",
+          "title": "HANDWASHING CLEANSER - AVAILABILITY",
+          "category": "Priority Foundation",
+          "repeat": false,
+          "corrected_during_inspection": true,
+          "observation": "The soap dispenser at the kitchen handwashing sink was empty. Staff refilled it.",
+          "correction": "Provide soap at every handwashing sink.",
+          "correct_by": null
+        },
+        {
+          "item": "55",
+          "code": "6-501.11",
+          "title": "REPAIRING - PREMISES",
+          "category": "Core",
+          "repeat": false,
+          "corrected_during_inspection": false,
+          "observation": "Floor tiles cracked near the dish machine.",
+          "correction": "Repair or clean as needed.",
+          "correct_by": null
+        }
+      ]
+    }
+  ]
+}

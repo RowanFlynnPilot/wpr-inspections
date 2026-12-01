@@ -1,0 +1,52 @@
+{
+  "facility_id": "DEMO-LARKS3",
+  "name": "Larkspur Cafe",
+  "address": "120 Sample St, Wausau",
+  "type": "Retail Food - Serving Meals",
+  "status": "Permitted",
+  "phone": "",
+  "source_id": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF02",
+  "first_seen": "2026-11-30",
+  "last_seen": "2026-11-30",
+  "inspections": [
+    {
+      "date": "2024-08-21",
+      "type": "Routine",
+      "complexity": "Moderate",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0202",
+      "corrected_violations": [],
+      "violations": []
+    },
+    {
+      "date": "2025-09-30",
+      "type": "Routine",
+      "complexity": "Moderate",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0201",
+      "corrected_violations": [],
+      "violations": [
+        {
+          "item": "57",
+          "code": "6-202.11",
+          "title": "LIGHT BULBS - PROTECTIVE SHIELDING",
+          "category": "Core",
+          "repeat": false,
+          "corrected_during_inspection": false,
+          "observation": "Light shield missing over the prep line.",
+          "correction": "Repair or clean as needed.",
+          "correct_by": null
+        }
+      ]
+    },
+    {
+      "date": "2026-10-14",
+      "type": "Routine",
+      "complexity": "Moderate",
+      "reinspection_required": false,
+      "source_id": "DDDDDDDDDDDDDDDDDDDDDDDDDDDD0200",
+      "corrected_violations": [],
+      "violations": []
+    }
+  ]
+}

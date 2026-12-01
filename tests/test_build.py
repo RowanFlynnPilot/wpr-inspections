@@ -1,0 +1,232 @@
+"""Status, public data and monthly summary, run on the invented demo archive."""
+
+import json
+
+import pytest
+
+from build import build_public, status
+from build.build_month import build_month, previous_month
+from build.build_public import NothingToPublish, build, build_detail, build_index
+from tests.conftest import FIXTURES
+
+
+def v(category, repeat=False, corrected=False):
+    return {"item": "1", "code": "1-1", "title": "T", "category": category, "repeat": repeat,
+            "corrected_during_inspection": corrected, "observation": "", "correction": "",
+            "correct_by": None}
+
+
+def routine(day, violations=(), reinspect=False, kind="Routine"):
+    return {"date": day, "type": kind, "complexity": "Moderate",
+            "reinspection_required": reinspect, "source_id": "A" * 32,
+            "corrected_violations": [], "violations": list(violations)}
+
+
+def fac(*inspections):
+    return {"facility_id": "TEST-000001", "inspections": list(inspections)}
+
+
+# ------------------------------------------------------------- classify
+
+@pytest.mark.parametrize("violations, reinspect, expected", [
+    ([], False, status.CLEAN),
+    ([v("Core"), v("Core")], False, status.CORE_ONLY),
+    ([v("Priority Foundation"), v("Core")], False, status.PF_ONLY),
+    ([v("Priority", corrected=True), v("Core")], False, status.PRIORITY_CORRECTED),
+    ([v("Priority", corrected=True), v("Priority")], False, status.PRIORITY_FOLLOWUP),
+    ([v("Priority", corrected=True)], True, status.PRIORITY_FOLLOWUP),
+    ([v("Priority")], False, status.PRIORITY_FOLLOWUP),
+    ([v("Core")], True, status.PRIORITY_FOLLOWUP),
+])
+def test_classify_follows_the_table(violations, reinspect, expected):
+    assert status.classify(routine("2026-01-01", violations, reinspect)) == expected
+
+
+def test_repeat_flag_only_counts_priority_items():
+    assert status.has_repeat_priority(routine("2026-01-01", [v("Priority", repeat=True)]))
+    assert not status.has_repeat_priority(routine("2026-01-01", [v("Core", repeat=True)]))
+
+
+def test_status_uses_the_most_recent_routine_only():
+    facility = fac(routine("2024-01-01", [v("Priority")]),
+                   routine("2026-01-01", [v("Core")]),
+                   routine("2026-06-01", kind="Pre-inspection"))
+    result = status.facility_status(facility)
+    assert (result["status"], result["date"]) == (status.CORE_ONLY, "2026-01-01")
+
+
+def test_no_routine_means_no_status():
+    assert status.facility_status(fac(routine("2026-06-01", kind="Pre-inspection"))) is None
+    assert status.facility_status(fac()) is None
+
+
+def test_clean_streak_stops_at_the_first_priority():
+    facility = fac(routine("2022-01-01"),
+                   routine("2023-01-01", [v("Priority", corrected=True)]),
+                   routine("2024-01-01", [v("Core")]),
+                   routine("2025-01-01", [v("Priority Foundation")]),
+                   routine("2025-06-01", [v("Priority")], kind="Follow Up"),
+                   routine("2026-01-01"))
+    assert status.clean_streak(facility) == 3
+    assert status.clean_streak(facility, as_of="2024-12-31") == 1
+    assert status.clean_streak(facility, as_of="2023-06-01") == 0
+
+
+@pytest.mark.parametrize("observed, outcome", [
+    ([], status.FOLLOWUP_CLEAR),
+    ([v("Core")], status.FOLLOWUP_NO_PRIORITY),
+    ([v("Priority")], status.FOLLOWUP_PRIORITY_PRESENT),
+])
+def test_follow_up_is_attached_not_merged(observed, outcome):
+    facility = fac(routine("2026-10-06", [v("Priority")], reinspect=True),
+                   routine("2026-10-27", observed, kind="Follow Up"))
+    result = status.facility_status(facility)
+    assert result["status"] == status.PRIORITY_FOLLOWUP  # the Routine's, unchanged
+    assert result["date"] == "2026-10-06"
+    assert result["follow_up"]["date"] == "2026-10-27"
+    assert result["follow_up"]["outcome"] == outcome
+
+
+def test_follow_up_before_the_latest_routine_is_not_attached():
+    facility = fac(routine("2025-10-06", [v("Priority")], reinspect=True),
+                   routine("2025-10-27", kind="Follow Up"),
+                   routine("2026-10-01"))
+    assert status.facility_status(facility)["follow_up"] is None
+
+
+def test_follow_up_mode_ignore(monkeypatch):
+    monkeypatch.setattr(status, "FOLLOW_UP_MODE", "ignore")
+    facility = fac(routine("2026-10-06", [v("Priority")]),
+                   routine("2026-10-27", kind="Follow Up"))
+    assert status.facility_status(facility)["follow_up"] is None
+
+
+# ------------------------------------------------------------ demo data
+
+def test_demo_statuses(demo_archive):
+    got = {fid: (s["status"] if (s := status.facility_status(f)) else None)
+           for fid, f in demo_archive.items()}
+    assert got == {
+        "DEMO-HERON1": status.PF_ONLY,
+        "DEMO-HALVO2": status.PRIORITY_CORRECTED,
+        "DEMO-LARKS3": status.CLEAN,
+        "DEMO-MAPLE4": status.PRIORITY_CORRECTED,
+        "DEMO-RIVER5": status.PRIORITY_FOLLOWUP,
+        "DEMO-PINES6": status.CORE_ONLY,
+        "DEMO-CEDAR7": status.PRIORITY_FOLLOWUP,
+        "DEMO-JUNIP8": None,
+        "DEMO-FAIRS9": status.PRIORITY_FOLLOWUP,
+    }
+    assert status.facility_status(demo_archive["DEMO-HALVO2"])["has_repeat_priority"] is True
+    assert status.facility_status(demo_archive["DEMO-LARKS3"])["clean_streak"] == 3
+    assert status.facility_status(demo_archive["DEMO-HERON1"])["foundation_correct_by"] == "2026-09-01"
+    assert status.facility_status(demo_archive["DEMO-RIVER5"])["follow_up"] == {
+        "date": "2026-10-27", "outcome": status.FOLLOWUP_CLEAR, "reinspection_required": False}
+
+
+# ---------------------------------------------------------- public data
+
+def test_index_is_alphabetical_and_filtered_by_the_allow_list(demo_archive):
+    index = build_index(demo_archive)
+    names = [row["name"] for row in index]
+    assert names == sorted(names, key=str.casefold)
+    assert "Sample County Fair Corn Stand" not in names  # Transient: archived, not published
+    assert len(index) == 8
+    assert set(index[0]) == {"id", "name", "address", "status"}
+
+
+def test_index_carries_no_score_grade_or_rank(demo_archive):
+    text = json.dumps(build_index(demo_archive)).lower()
+    for word in ("score", "grade", "rank", "worst"):
+        assert word not in text
+
+
+def test_allow_list_is_the_only_filter(demo_archive, monkeypatch):
+    monkeypatch.setattr(build_public, "ALLOWED_FACILITY_TYPES",
+                        ("Retail Food - Serving Meals", "Retail Food - Serving Meals, Transient"))
+    assert len(build_index(demo_archive)) == 9
+
+
+def test_detail_keeps_every_inspection_newest_first(demo_archive):
+    detail = build_detail(demo_archive["DEMO-RIVER5"], demo=True)
+    assert [(i["date"], i["type"]) for i in detail["inspections"]] == [
+        ("2026-10-27", "Follow Up"), ("2026-10-06", "Routine"), ("2025-09-03", "Routine")]
+    assert detail["inspections"][0]["corrected_violations"][0]["code"] == "4-501.114 (A)"
+    assert detail["inspections"][0]["report_url"] is None
+    assert "phone" not in detail
+
+
+def test_detail_links_real_reports_to_the_county(demo_archive):
+    detail = build_detail(demo_archive["DEMO-MAPLE4"])
+    assert detail["inspections"][0]["report_url"].startswith(
+        "https://www.healthspace.com/Clients/WI/Marathon/Web.nsf/formInspection.xsp?")
+
+
+def test_build_writes_files_and_swaps_whole(tmp_path):
+    out = tmp_path / "data"
+    (out / "facility").mkdir(parents=True)
+    (out / "facility" / "STALE-000001.json").write_text("{}")
+    (out / "month").mkdir()
+    (out / "month" / "2026-10.json").write_text("{}")
+
+    count = build(FIXTURES / "demo_archive", out, "2026-11-30", demo=True)
+    assert count == 8
+    assert json.loads((out / "meta.json").read_text("utf-8")) == {
+        "updated": "2026-11-30", "demo": True, "facility_count": 8, "streak_threshold": 3}
+    assert len(json.loads((out / "index.json").read_text("utf-8"))["facilities"]) == 8
+    assert len(list((out / "facility").glob("*.json"))) == 8
+    assert not (out / "facility" / "STALE-000001.json").exists()
+    assert (out / "month" / "2026-10.json").exists()
+    assert not (tmp_path / "data.staging").exists()
+
+
+def test_empty_archive_is_never_published(tmp_path):
+    out = tmp_path / "data"
+    out.mkdir()
+    (out / "index.json").write_text("last good")
+    with pytest.raises(NothingToPublish):
+        build(tmp_path / "empty-archive", out, "2026-11-30")
+    assert (out / "index.json").read_text() == "last good"
+
+
+# ------------------------------------------------------ monthly summary
+
+def test_month_summary_november(demo_archive):
+    month = build_month(demo_archive, "2026-11")
+    assert month["inspections"] == 5  # the Transient stand's are out of scope anyway
+    assert month["inspections_by_type"] == {"Follow Up": 1, "Pre-inspection": 1, "Routine": 3}
+    assert month["no_priority_count"] == 2
+    assert month["no_priority_share"] == 0.4
+    assert month["priority_codes"] == [
+        {"code": "2-301.14", "title": "WHEN TO WASH", "count": 2},
+        {"code": "3-501.16 (A) (2) AND (B)", "title": "TCS FOOD - COLD HOLDING", "count": 1},
+    ]
+    assert [(p["name"], p["type"]) for p in month["persistent"]] == [
+        ("Cedar Lane Grill", "Follow Up"), ("Halvorsen's Supper Club", "Routine")]
+    assert month["streaks"] == []
+
+
+def test_month_summary_streak_is_named_the_month_it_is_reached(demo_archive):
+    october = build_month(demo_archive, "2026-10")
+    assert [(s["name"], s["clean_streak"]) for s in october["streaks"]] == [("Larkspur Cafe", 3)]
+    assert october["persistent"] == []
+    assert october["priority_codes"] == [
+        {"code": "4-501.114 (A)", "title": "CHEMICAL SANITIZER - CONCENTRATION", "count": 1}]
+
+
+def test_month_summary_names_facilities_in_two_lists_only(demo_archive):
+    month = build_month(demo_archive, "2026-11")
+    named_keys = {k for k, val in month.items() if "Cedar Lane" in json.dumps(val)
+                  or "Halvorsen" in json.dumps(val) or "Three Pines" in json.dumps(val)}
+    assert named_keys == {"persistent"}
+
+
+def test_month_with_no_inspections():
+    month = build_month({}, "2020-01")
+    assert (month["inspections"], month["no_priority_share"]) == (0, None)
+
+
+def test_previous_month_wraps_the_year():
+    from datetime import date
+    assert previous_month(date(2026, 12, 1)) == "2026-11"
+    assert previous_month(date(2027, 1, 4)) == "2026-12"
