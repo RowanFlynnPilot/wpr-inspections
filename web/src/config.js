@@ -17,6 +17,10 @@ export const SHOW_STATUS_IN_RESULTS = true
 // It narrows the A-to-Z list to one letter; it is not a sort.
 export const SHOW_LETTER_BAR = true
 
+// A "Town or city" menu beside the search box. It narrows the A-to-Z list to
+// one mailing-address community (build/place.py); it is not a sort.
+export const SHOW_PLACE_FILTER = true
+
 // Most result rows drawn at once. Search narrows the list; order never changes.
 export const MAX_RESULTS = 60
 

@@ -2,7 +2,7 @@
 
 Needs web/dist built from the demo archive:
 
-    python -m build.build_public --archive tests/fixtures/demo_archive --demo
+    python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --demo
     npm --prefix web run build
 
 Skipped when web/dist is missing or holds other data, so `pytest tests`
@@ -438,3 +438,27 @@ def test_page_offers_no_sort_and_no_scoring_words(page):
     body = page.locator(".columns").inner_text().lower()
     for word in ("score", "grade", "rank", "worst", "rating:"):
         assert word not in body
+
+
+def test_town_menu_narrows_the_list_and_stays_a_to_z(page):
+    page.get_by_role("button", name="Wausau", exact=True).click()
+    shown = names(page)
+    assert len(shown) == 3 and shown == sorted(shown, key=str.casefold)
+    assert "place=Wausau" in page.url
+    assert page.locator(".count").inner_text().startswith("3 of 8")
+    page.fill("#q", "zzz")
+    page.get_by_role("button", name="Clear the search").click()
+    assert "place=" not in page.url and len(names(page)) == 8
+
+
+def test_editors_note_is_labelled_dated_and_only_on_its_record(page, site):
+    page.goto(site + "#DEMO-CEDAR7")
+    page.reload()
+    note = page.locator(".ed-note")
+    note.wait_for()
+    assert "note from wausau pilot & review" in note.inner_text().lower()
+    assert "nov. 20, 2026" in note.inner_text().lower()
+    page.goto(site + "#DEMO-RIVER5")
+    page.reload()
+    page.wait_for_selector(".head h2")
+    assert page.locator(".ed-note").count() == 0

@@ -59,6 +59,8 @@ build/
   digest.py            what the latest run added, for the newsroom
   config.py            editorial defaults: allow-list, streak threshold, Follow Up mode
   status.py            inspection -> status (pure)
+  place.py             county address -> mailing-address community (pure)
+  notes.py             checks editorial/notes.json, WPR's dated notes on a record
   build_public.py      archive -> lookup data
   build_month.py       archive -> monthly summary
 web/                   the embed
@@ -107,7 +109,7 @@ npm --prefix web test
 ## See the embed locally with invented data
 
 ```powershell
-python -m build.build_public --archive tests/fixtures/demo_archive --demo
+python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --demo
 ```
 
 ```powershell
@@ -185,6 +187,23 @@ Prints a fact sheet for one month: totals, the most-cited priority sections
 (no names attached), and the two lists that may name a restaurant. Add
 `-o notes.md` to save it.
 
+### Adding an editor's note to a record
+
+`editorial/notes.json` holds dated notes in WPR's own words, keyed by
+Facility ID. A note appears on that record under `Note from Wausau Pilot &
+Review` and its date. It never changes the county's record or the status.
+
+```json
+{
+  "RMEH-XXXXXX": [
+    { "date": "2026-12-01", "text": "One or two plain sentences." }
+  ]
+}
+```
+
+Then rebuild (`python -m build.build_public`). A note for a Facility ID that
+is not in the archive, a bad date, or empty text stops the build.
+
 ### Before publishing from a new archive
 
 ```powershell
@@ -192,8 +211,11 @@ python -m build.check
 ```
 
 Prints what the archive holds and what a person should look at first:
-facility types and whether each is published, food code sections with no
-reader note, records that share a name or address. It changes nothing.
+facility types and whether each is published, communities read from the
+addresses, food code sections with no reader note, records that share a name
+or address. It changes nothing. The workflow runs it on every archive build
+and puts the result on the run's summary page; anything under "Must fix"
+stops the run before the deploy.
 
 ### What's new since the last run
 

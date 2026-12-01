@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  filterFacilities, lettersIn, letterOf, markMatches, normalize, withSearchKeys,
+  filterFacilities, lettersIn, letterOf, markMatches, normalize, placesIn, withSearchKeys,
 } from './search.js'
 
 const list = withSearchKeys([
@@ -10,6 +10,24 @@ const list = withSearchKeys([
   { id: 'd', name: 'PB & J DINER', address: '5 MAIN ST, WAUSAU WI 54401' },
 ])
 const ids = (q) => filterFacilities(list, q).map((f) => f.id)
+
+describe('place filter', () => {
+  const towns = [
+    { id: 'a', name: 'Alpha', address: '1 A St, Wausau', place: 'Wausau' },
+    { id: 'b', name: 'Beta', address: '2 B St, Weston', place: 'Weston' },
+    { id: 'c', name: 'Cedar', address: '3 C St, Wausau', place: 'Wausau' },
+    { id: 'd', name: 'Delta', address: 'odd address', place: null },
+  ]
+  const keyed = withSearchKeys(towns)
+  it('lists communities A to Z and skips records without one', () => {
+    expect(placesIn(keyed)).toEqual(['Wausau', 'Weston'])
+  })
+  it('narrows without reordering and combines with search and letter', () => {
+    expect(filterFacilities(keyed, '', '', 'Wausau').map((f) => f.id)).toEqual(['a', 'c'])
+    expect(filterFacilities(keyed, 'ced', '', 'Wausau').map((f) => f.id)).toEqual(['c'])
+    expect(filterFacilities(keyed, '', 'A', 'Weston')).toEqual([])
+  })
+})
 
 describe('normalize', () => {
   it('ignores case, accents, apostrophes and punctuation', () => {

@@ -20,11 +20,11 @@ export function withSearchKeys(facilities) {
  * Facilities whose name or address contains every word typed, as a word
  * start ("gra" finds GRAND AV; "and" does not find GRAND). Input order is kept.
  */
-export function filterFacilities(facilities, query, letter = '') {
+export function filterFacilities(facilities, query, letter = '', place = '') {
   const words = normalize(query).split(' ').filter(Boolean)
-  if (words.length === 0 && !letter) return facilities
+  if (words.length === 0 && !letter && !place) return facilities
   return facilities.filter((f) =>
-    (!letter || letterOf(f.name) === letter) && words.every((w) => f.key.includes(` ${w}`)))
+    (!letter || letterOf(f.name) === letter) && (!place || f.place === place) && words.every((w) => f.key.includes(` ${w}`)))
 }
 
 function editDistance(a, b) {
@@ -64,6 +64,11 @@ export function suggestFacilities(facilities, query, max = 3) {
 export function letterOf(name) {
   const first = normalize(name).charAt(0).toUpperCase()
   return first >= 'A' && first <= 'Z' ? first : '#'
+}
+
+/** Mailing-address communities with at least one facility, A to Z. */
+export function placesIn(facilities) {
+  return [...new Set(facilities.map((f) => f.place).filter(Boolean))].sort((a, b) => a.localeCompare(b))
 }
 
 /** Buckets that have at least one facility, '#' first, then A to Z. */

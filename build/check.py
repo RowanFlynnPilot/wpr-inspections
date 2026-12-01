@@ -18,6 +18,7 @@ from pathlib import Path
 
 from build.build_public import DEFAULT_ARCHIVE, in_scope
 from build.config import ALLOWED_FACILITY_TYPES
+from build.place import place_of
 from build.status import facility_status
 from scraper.archive import load_all
 from scraper.config import KNOWN_CATEGORIES, KNOWN_INSPECTION_TYPES
@@ -85,6 +86,13 @@ def check(archived, noted_sections):
         look.append(f"{len(no_routine)} public {'facilities have' if many else 'facility has'} "
                     f"no routine inspection and will read "
                     f"\"No routine inspection on record yet\".")
+    places = Counter(place_of(f["address"]) for f in public)
+    for place, count in sorted((p, n) for p, n in places.items() if p):
+        facts.append(f"Community: {place}: {count}.")
+    for facility in public:
+        if place_of(facility["address"]) is None:
+            look.append(f"No community could be read from the address of {facility['name']} "
+                        f"({facility['address']}). It is left out of the community filter only.")
     by_address = Counter(f["address"] for f in public)
     for address, count in sorted(by_address.items()):
         if count > 1:

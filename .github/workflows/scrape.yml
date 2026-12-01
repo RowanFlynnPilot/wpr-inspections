@@ -58,10 +58,21 @@ jobs:
           python -m build.build_public
           python -m build.build_month --all
 
+      # What the archive holds and what a person should look at, on the run's
+      # summary page. Anything under "Must fix" stops the run before the deploy.
+      - name: Preflight check of the archive
+        if: ${{ github.event_name == 'schedule' || inputs.data == 'archive' }}
+        run: |
+          set +e
+          python -m build.check > "$RUNNER_TEMP/preflight.md"
+          status=$?
+          cat "$RUNNER_TEMP/preflight.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
       - name: Build public data from the invented demo archive
         if: ${{ inputs.data == 'demo' }}
         run: |
-          python -m build.build_public --archive tests/fixtures/demo_archive --demo
+          python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --demo
           python -m build.build_month --all --archive tests/fixtures/demo_archive
 
       - uses: actions/setup-node@v7

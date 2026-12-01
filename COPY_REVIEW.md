@@ -16,6 +16,16 @@ Source: `web/src/copy.js`
 
 > A street or town works too.
 
+**The town or city buttons**
+
+> Town or city: All of Marathon County
+
+> Taken from the mailing address, which can differ from the municipality.
+
+**Above an editor's note on a record**
+
+> Note from Wausau Pilot & Review · [date]
+
 **Under every status**
 
 > An inspection records one visit on one day. Conditions can be better or worse on any other day.

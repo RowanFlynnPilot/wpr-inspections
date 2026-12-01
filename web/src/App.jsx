@@ -2,18 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import badgeUrl from './assets/wpr-typewriter-badge.png'
 import wordmarkUrl from './assets/wpr-wordmark.png'
 import {
-  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_GLANCE, SHOW_LETTER_BAR,
+  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_GLANCE, SHOW_LETTER_BAR, SHOW_PLACE_FILTER,
   SHOW_RULE_EXPLAINERS, SHOW_STATUS_IN_RESULTS, SHOW_TIMELINE, SOURCE_URL, WPR_URL,
 } from './config.js'
 import {
-  CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, OWNER_NOTE,
+  CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
   SEARCH_HINT, UNKNOWN_RECORD,
 } from './copy.js'
 import Glance from './Glance.jsx'
 import Timeline from './Timeline.jsx'
 import { explainRule } from './glossary.js'
 import {
-  filterFacilities, lettersIn, markMatches, suggestFacilities, withSearchKeys,
+  filterFacilities, lettersIn, markMatches, placesIn, suggestFacilities, withSearchKeys,
 } from './search.js'
 import { getJson, usePostHeight } from './shared.js'
 import {
@@ -34,6 +34,7 @@ export default function App() {
   const [detailFailed, setDetailFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [letter, setLetter] = useState('')
+  const [place, setPlace] = useState(() => new URLSearchParams(window.location.search).get('place') || '')
   const [limit, setLimit] = useState(MAX_RESULTS)
   const detailRef = useRef(null)
   const inputRef = useRef(null)
@@ -70,16 +71,21 @@ export default function App() {
 
   const letters = useMemo(() => (index ? lettersIn(index) : []), [index])
   const matches = useMemo(
-    () => (index ? filterFacilities(index, query, letter) : []), [index, query, letter])
-  useEffect(() => setLimit(MAX_RESULTS), [query, letter])
+    () => (index ? filterFacilities(index, query, letter, place) : []), [index, query, letter, place])
+  const places = useMemo(() => (index ? placesIn(index) : []), [index])
+  useEffect(() => setLimit(MAX_RESULTS), [query, letter, place])
+  // A shared link can name a community this data does not have.
+  useEffect(() => { if (index && place && !places.includes(place)) setPlace('') }, [index])
 
   // Keep the search in the address, so a search can be shared or bookmarked.
   useEffect(() => {
     const url = new URL(window.location.href)
     if (query.trim()) url.searchParams.set('q', query.trim())
     else url.searchParams.delete('q')
+    if (place) url.searchParams.set('place', place)
+    else url.searchParams.delete('place')
     if (url.href !== window.location.href) window.history.replaceState(null, '', url)
-  }, [query])
+  }, [query, place])
 
   useEffect(() => {
     document.title = picked ? `${picked.name} | ${BASE_TITLE}` : BASE_TITLE
@@ -155,6 +161,18 @@ export default function App() {
               autoComplete="off" spellCheck={false} aria-describedby="q-hint"
               onChange={(e) => setQuery(e.target.value)} onKeyDown={onInputKey} />
             <div id="q-hint" className="hint">{SEARCH_HINT}</div>
+            {SHOW_PLACE_FILTER && places.length > 1 && (
+              <>
+                <div className="places" role="group" aria-label={PLACE_FILTER.label} aria-describedby="place-hint">
+                  <button type="button" aria-pressed={!place} onClick={() => setPlace('')}>{PLACE_FILTER.all}</button>
+                  {places.map((p) => (
+                    <button type="button" key={p} aria-pressed={p === place}
+                      onClick={() => setPlace(p === place ? '' : p)}>{p}</button>
+                  ))}
+                </div>
+                <div id="place-hint" className="hint">{PLACE_FILTER.hint}</div>
+              </>
+            )}
             {SHOW_LETTER_BAR && letters.length > 1 && (
               <div className="letters" role="group" aria-label="Jump to names starting with">
                 {letters.map((l) => (
@@ -189,14 +207,14 @@ export default function App() {
                 <div className="suggest">
                   <span>Did you mean</span>
                   {suggestions.map((f) => (
-                    <button type="button" key={f.id} className="toggle" onClick={() => { setLetter(''); setQuery(f.name) }}>
+                    <button type="button" key={f.id} className="toggle" onClick={() => { setLetter(''); setPlace(''); setQuery(f.name) }}>
                       {f.name}
                     </button>
                   ))}
                 </div>
               )}
-              {index && matches.length === 0 && (query || letter) && (
-                <button type="button" className="toggle" onClick={() => { setQuery(''); setLetter(''); inputRef.current.focus() }}>
+              {index && matches.length === 0 && (query || letter || place) && (
+                <button type="button" className="toggle" onClick={() => { setQuery(''); setLetter(''); setPlace(''); inputRef.current.focus() }}>
                   Clear the search
                 </button>
               )}
@@ -337,6 +355,13 @@ function Detail({ facility, threshold }) {
         )}
         <p className="muted">{CAUTION}</p>
       </div>
+
+      {facility.notes && facility.notes.map((n) => (
+        <aside className="ed-note" key={n.date + n.text}>
+          <div className="status-label">{NOTE_LABEL} · {apDate(n.date)}</div>
+          <p>{n.text}</p>
+        </aside>
+      ))}
 
       {items.length > 0 && (
         <section className="items">

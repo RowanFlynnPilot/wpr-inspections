@@ -145,6 +145,36 @@ Written 2026-11-30.
   type on a page that promises no scores. Set `SHOW_GLANCE = false` to
   remove the panel.
 
+### Town or city buttons
+
+- **What it controls:** a row of buttons under the search box that narrows the
+  A-to-Z list to one community. It is a filter, not a sort; the order never
+  changes. The page still has no dropdown or sort control, and a test keeps it so.
+- **Default:** on. `SHOW_PLACE_FILTER` in `web/src/config.js`.
+- **Where the community comes from:** the text between the street and `WI` in
+  the county's address (`build/place.py`), checked against the two address
+  shapes seen on real pages. It is the mailing-address community, which is
+  not always the municipality (many Weston and Rib Mountain addresses say
+  Schofield or Wausau). The embed says so under the buttons.
+- **If an address fits neither shape:** the record is published and searchable
+  as usual and is only missing from the buttons. `python -m build.check`
+  lists it. This is the one place a value is allowed to be absent, because it
+  is WPR's convenience and not part of the county's record.
+- **Needs a person:** whether mailing-address communities are good enough, or
+  whether readers will expect Weston and Rib Mountain by name.
+
+### Editor's notes on a record
+
+- **What it controls:** dated notes in WPR's words shown on one record, from
+  `editorial/notes.json`. For a correction, a clarification, or what an owner
+  told the newsroom.
+- **Default:** the file is empty, so nothing shows. The demo carries one
+  invented note (`tests/fixtures/demo_notes.json`).
+- **Rules built in:** labelled as WPR's and dated; shown on the full record
+  only, not in result rows or the story card; never changes the status or the
+  county's text; a bad entry stops the build.
+- **Needs a person:** whether WPR wants this at all, and who may add a note.
+
 ## Smaller choices made along the way
 
 | Choice | Where | Why |

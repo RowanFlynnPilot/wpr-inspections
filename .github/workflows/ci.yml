@@ -31,7 +31,7 @@ jobs:
 
       - name: Build the embed on demo data
         run: |
-          python -m build.build_public --archive tests/fixtures/demo_archive --demo
+          python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --demo
           python -m build.build_month --all --archive tests/fixtures/demo_archive
           npm --prefix web ci
           npm --prefix web test

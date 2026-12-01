@@ -8,6 +8,13 @@ export const DEK = "Look up a Marathon County restaurant to see what health insp
 
 export const SEARCH_HINT = 'A street or town works too.'
 
+export const PLACE_FILTER = {
+  label: 'Town or city',
+  all: 'All of Marathon County',
+  hint: 'Taken from the mailing address, which can differ from the municipality.',
+}
+// Heads each editor's note on a record (editorial/notes.json), followed by its date.
+export const NOTE_LABEL = 'Note from Wausau Pilot & Review'
 export const CAUTION = 'An inspection records one visit on one day. Conditions can be better or worse on any other day.'
 
 export const CORE_NOTE = 'Upkeep, cleaning and building items. The food code does not treat these as direct food safety hazards.'

@@ -132,7 +132,7 @@ def test_index_is_alphabetical_and_filtered_by_the_allow_list(demo_archive):
     assert names == sorted(names, key=str.casefold)
     assert "Sample County Fair Corn Stand" not in names  # Transient: archived, not published
     assert len(index) == 8
-    assert set(index[0]) == {"id", "name", "address", "status"}
+    assert set(index[0]) == {"id", "name", "address", "place", "status"}
 
 
 def test_index_carries_no_score_grade_or_rank(demo_archive):
@@ -344,3 +344,62 @@ def test_previous_month_wraps_the_year():
     from datetime import date
     assert previous_month(date(2026, 12, 1)) == "2026-11"
     assert previous_month(date(2027, 1, 4)) == "2026-12"
+
+
+# ------------------------------------------------- community and notes
+
+from build.notes import NotesError, check_notes  # noqa: E402
+from build.place import place_of  # noqa: E402
+
+
+@pytest.mark.parametrize("address, place", [
+    ("1821 GRAND AV, SCHOFIELD WI 54476", "Schofield"),       # real list page
+    ("668 MARATECH AV, MARATHON, WI 54448", "Marathon"),      # real facility page
+    ("100 MAIN ST, SUITE B, WAUSAU WI 54401-1234", "Wausau"),
+    ("5 COUNTY ROAD N, RIB MOUNTAIN, WI", "Rib Mountain"),
+    ("48 Sample Ave, Mosinee", "Mosinee"),                    # demo archive
+    ("NO COMMA HERE WI 54401", None),
+    ("12 ELM ST, 54401", None),
+])
+def test_place_is_read_from_the_address_or_left_out(address, place):
+    assert place_of(address) == place
+
+
+def test_index_rows_carry_the_community(demo_archive):
+    places = {row["id"]: row["place"] for row in build_index(demo_archive)}
+    assert places["DEMO-CEDAR7"] == "Rothschild"
+    assert all(places.values())
+
+
+def test_notes_are_checked_and_newest_first():
+    notes = check_notes({"A-1": [{"date": "2026-01-05", "text": " old "},
+                                 {"date": "2026-03-01", "text": "new"}]}, {"A-1", "B-2"})
+    assert notes == {"A-1": [{"date": "2026-03-01", "text": "new"},
+                             {"date": "2026-01-05", "text": "old"}]}
+
+
+@pytest.mark.parametrize("bad", [
+    {"NOPE-1": [{"date": "2026-01-05", "text": "x"}]},          # not in the archive
+    {"A-1": [{"date": "Jan. 5", "text": "x"}]},                 # bad date
+    {"A-1": [{"date": "2026-01-05", "text": "  "}]},            # no text
+    {"A-1": [{"date": "2026-01-05", "text": "x", "by": "me"}]},  # unexpected field
+    {"A-1": []},
+    [],
+])
+def test_a_bad_note_stops_the_build(bad):
+    with pytest.raises(NotesError):
+        check_notes(bad, {"A-1"})
+
+
+def test_notes_reach_only_their_own_record(tmp_path):
+    out = tmp_path / "data"
+    build(FIXTURES / "demo_archive", out, "2026-11-30", demo=True,
+          notes_path=FIXTURES / "demo_notes.json")
+    cedar = json.loads((out / "facility" / "DEMO-CEDAR7.json").read_text("utf-8"))
+    river = json.loads((out / "facility" / "DEMO-RIVER5.json").read_text("utf-8"))
+    assert [n["date"] for n in cedar["notes"]] == ["2026-11-20"]
+    assert river["notes"] == []
+    # A note never touches the county's record or the status built from it.
+    plain = build_detail(json.loads(
+        (FIXTURES / "demo_archive" / "DEMO-CEDAR7.json").read_text("utf-8")), demo=True)
+    assert {k: v for k, v in cedar.items() if k != "notes"} == {k: v for k, v in plain.items() if k != "notes"}
