@@ -15,13 +15,24 @@
   // for a story about it, instead of the whole lookup.
   var card = script.getAttribute('data-card')
 
+  // data-mode="search": a small search box that opens the full lookup.
+  var unit = script.getAttribute('data-mode') === 'search'
+  // A search handed to the host page as ?wpr_q=... (the search box does this)
+  // is passed on to the lookup.
+  var asked = new URLSearchParams(window.location.search).get('wpr_q')
+
   var frame = document.createElement('iframe')
-  frame.src = card
-    ? base + '?card=' + encodeURIComponent(card)
-    : base + (record ? '#' + encodeURIComponent(record) : '')
-  frame.title = card ? 'Restaurant inspection status' : 'Restaurant inspections lookup'
+  if (card) frame.src = base + '?card=' + encodeURIComponent(card)
+  else if (unit) frame.src = base + '?mode=search'
+  else {
+    frame.src = base + (asked ? '?q=' + encodeURIComponent(asked) : '')
+      + (record ? '#' + encodeURIComponent(record) : '')
+  }
+  frame.title = card ? 'Restaurant inspection status'
+    : unit ? 'Search restaurant inspections' : 'Restaurant inspections lookup'
   frame.loading = 'lazy'
-  frame.style.cssText = 'display:block;width:100%;border:0;min-height:' + (card ? '240px;max-width:640px' : '900px')
+  frame.style.cssText = 'display:block;width:100%;border:0;min-height:'
+    + (card ? '240px;max-width:640px' : unit ? '170px;max-width:420px' : '900px')
   script.parentNode.insertBefore(frame, script.nextSibling)
 
   window.addEventListener('message', function (event) {

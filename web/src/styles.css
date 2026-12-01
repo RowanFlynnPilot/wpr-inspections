@@ -153,7 +153,8 @@ mark {
 
 .categories { background: var(--cream); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; }
 .categories h3 { font-size: 14px; }
-.categories h3:not(:first-child) { margin-top: 8px; }
+.guide-group { display: flex; flex-direction: column; gap: 8px; }
+.guide-group + .guide-group { margin-top: 8px; }
 
 footer {
   display: flex; gap: 14px; align-items: flex-start;
@@ -256,6 +257,14 @@ body:has(.card-page) { background: transparent; }
 .card .status-sentence { font-size: 20px; }
 .card-more { font-size: 14px; line-height: 1.5; }
 .card-more a { font-weight: 600; }
+
+/* Sidebar search box */
+.unit { background: var(--white); border: 1px solid var(--line); border-top: 4px solid var(--slate); border-radius: 0 0 8px 8px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
+.unit label { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.25; }
+.unit-row { display: flex; gap: 8px; }
+.unit input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; font: inherit; font-size: 16px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--white); color: var(--ink); }
+.unit button { flex: none; height: 44px; padding: 0 16px; cursor: pointer; border-radius: 6px; border: 1.5px solid var(--teal-dark); background: var(--teal-dark); color: var(--white); font-weight: 600; }
+.unit button:hover { background: var(--ink); border-color: var(--ink); }
 
 /* Motion: a record settles in; bars grow once. Off for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {

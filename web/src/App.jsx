@@ -5,6 +5,10 @@ import {
   CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_GLANCE, SHOW_LETTER_BAR,
   SHOW_RULE_EXPLAINERS, SHOW_STATUS_IN_RESULTS, SHOW_TIMELINE, SOURCE_URL, WPR_URL,
 } from './config.js'
+import {
+  CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, OWNER_NOTE,
+  SEARCH_HINT, UNKNOWN_RECORD,
+} from './copy.js'
 import Glance from './Glance.jsx'
 import Timeline from './Timeline.jsx'
 import { explainRule } from './glossary.js'
@@ -24,7 +28,7 @@ export default function App() {
   const [index, setIndex] = useState(null)
   const [meta, setMeta] = useState(null)
   const [failed, setFailed] = useState(false)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') || '')
   const [pickedId, setPickedId] = useState(idFromHash)
   const [detail, setDetail] = useState(null)
   const [detailFailed, setDetailFailed] = useState(false)
@@ -68,6 +72,14 @@ export default function App() {
   const matches = useMemo(
     () => (index ? filterFacilities(index, query, letter) : []), [index, query, letter])
   useEffect(() => setLimit(MAX_RESULTS), [query, letter])
+
+  // Keep the search in the address, so a search can be shared or bookmarked.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (query.trim()) url.searchParams.set('q', query.trim())
+    else url.searchParams.delete('q')
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url)
+  }, [query])
 
   useEffect(() => {
     document.title = picked ? `${picked.name} | ${BASE_TITLE}` : BASE_TITLE
@@ -133,7 +145,7 @@ export default function App() {
         <Flag />
         <header className="masthead">
           <h1>Restaurant inspections</h1>
-          <p>Look up a Marathon County restaurant to see what health inspectors found on their most recent visit, in the county's own terms.</p>
+          <p>{DEK}</p>
         </header>
 
         <div className="columns">
@@ -142,7 +154,7 @@ export default function App() {
             <input id="q" ref={inputRef} type="search" value={query} placeholder="Start typing a name"
               autoComplete="off" spellCheck={false} aria-describedby="q-hint"
               onChange={(e) => setQuery(e.target.value)} onKeyDown={onInputKey} />
-            <div id="q-hint" className="hint">A street or town works too.</div>
+            <div id="q-hint" className="hint">{SEARCH_HINT}</div>
             {SHOW_LETTER_BAR && letters.length > 1 && (
               <div className="letters" role="group" aria-label="Jump to names starting with">
                 {letters.map((l) => (
@@ -221,12 +233,12 @@ export default function App() {
         <details className="how">
           <summary>How this lookup works</summary>
           <ul>
-            <li><strong>Where it comes from.</strong> Every record is an inspection report the Marathon County Health Department posted on its public portal. Each visit in a restaurant's history links to the county's own report.</li>
-            <li><strong>Whose words these are.</strong> The category of each item, and the &ldquo;repeat&rdquo; and &ldquo;corrected during inspection&rdquo; labels, are the inspector's. Wausau Pilot &amp; Review does not add to, soften or reclassify them. Short notes on what a rule covers are ours and are marked as such.</li>
-            <li><strong>What it does not do.</strong> There is no score, grade or ranking, and no way to sort restaurants by violations. The list is alphabetical.</li>
-            <li><strong>What the status means.</strong> It describes the most recent routine inspection and always shows that inspection's date. A follow-up visit is shown beside it with its own date.</li>
-            <li><strong>One license, one record.</strong> History never carries over from a previous owner or license, even at the same address.</li>
-            <li><strong>If something looks wrong.</strong> Compare it with the county's report, linked from each visit. If ours differs, tell us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</li>
+            {HOW_IT_WORKS.map(([lead, text], n) => (
+              <li key={lead}>
+                <strong>{lead}</strong> {text}
+                {n === HOW_IT_WORKS.length - 1 && <> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</>}
+              </li>
+            ))}
           </ul>
         </details>
 
@@ -235,10 +247,10 @@ export default function App() {
           <div>
             <p>
               Source: <a href={SOURCE_URL} target="_blank" rel="noreferrer">Marathon County Health Department inspection reports</a>.
-              {' '}Categories and the &ldquo;repeat&rdquo; and &ldquo;corrected&rdquo; labels are the inspector's. Wausau Pilot &amp; Review does not score or rank restaurants.
+              {' '}{FOOTER.labels}
               {meta && <> Last updated {apDate(meta.updated)}.</>}
             </p>
-            <p>Not affiliated with or endorsed by the Marathon County Health Department.</p>
+            <p>{FOOTER.nonAffiliation}</p>
             <p>Owners with a question about their record can write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or {CONTACT_POST}.</p>
             <p>Wausau Pilot &amp; Review · {CONTACT_PHONE}</p>
           </div>
@@ -264,10 +276,8 @@ function Flag() {
 function EmptyDetail({ unknown }) {
   return (
     <div className="empty">
-      <h2>{unknown ? 'That record is not in the lookup' : 'Choose a restaurant'}</h2>
-      <p>{unknown
-        ? 'The link may be out of date, or the license may have changed. Search by name to find the current record.'
-        : 'Search by name, then select a restaurant to see its most recent inspection and its history.'}</p>
+      <h2>{(unknown ? UNKNOWN_RECORD : EMPTY).title}</h2>
+      <p>{(unknown ? UNKNOWN_RECORD : EMPTY).body}</p>
     </div>
   )
 }
@@ -325,7 +335,7 @@ function Detail({ facility, threshold }) {
         {status && status.clean_streak >= threshold && (
           <div className="streak">{streakLabel(status.clean_streak)}</div>
         )}
-        <p className="muted">An inspection records one visit on one day. Conditions can be better or worse on any other day.</p>
+        <p className="muted">{CAUTION}</p>
       </div>
 
       {items.length > 0 && (
@@ -340,7 +350,7 @@ function Detail({ facility, threshold }) {
           <button type="button" className="toggle" aria-expanded={coreOpen} onClick={() => setCoreOpen(!coreOpen)}>
             {coreOpen ? 'Hide' : 'Show'} facilities and maintenance ({core.length} {core.length === 1 ? 'item' : 'items'})
           </button>
-          <p className="muted">Upkeep, cleaning and building items. The food code does not treat these as direct food safety hazards.</p>
+          <p className="muted">{CORE_NOTE}</p>
           {/* Always in the page so a printed record is complete; hidden on screen until opened. */}
           <h3 className="print-only">Facilities and maintenance</h3>
           <ul className={coreOpen ? undefined : 'print-only'}>
@@ -362,7 +372,7 @@ function Detail({ facility, threshold }) {
           <HistoryRow key={visitKey(i)} inspection={i}
             open={openVisits.has(visitKey(i))} onToggle={() => toggleVisit(i)} />
         ))}
-        <p className="muted">History covers this license only. A restaurant that changed owners or licenses starts a new record.</p>
+        <p className="muted">{HISTORY_NOTE}</p>
       </section>
 
       <div className="actions">
@@ -371,7 +381,7 @@ function Detail({ facility, threshold }) {
       </div>
 
       <aside className="owner">
-        <strong>Own or manage this restaurant?</strong> This page repeats what the county's reports say. If it does not match your report, or you have a question about your record, write to <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Inspection record: ${facility.name}`)}`}>{CONTACT_EMAIL}</a>.
+        <strong>{OWNER_NOTE.lead}</strong> {OWNER_NOTE.body} <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Inspection record: ${facility.name}`)}`}>{CONTACT_EMAIL}</a>.
       </aside>
     </div>
   )
@@ -459,16 +469,14 @@ function Tags({ tags }) {
 function Categories() {
   return (
     <section className="categories">
-      <h3>The county's three categories of violation</h3>
-      <div><strong>Priority.</strong> A practice that directly prevents foodborne illness, such as cooking and holding temperatures or handwashing.</div>
-      <div><strong>Priority foundation.</strong> Something that supports a priority practice, such as soap at the handwashing sink, a sanitizer test kit or trained staff.</div>
-      <div><strong>Core.</strong> General sanitation, upkeep and the condition of the building and equipment.</div>
-      <h3>Kinds of visit</h3>
-      <div><strong>Routine.</strong> The county's regular inspection of the whole operation. The status shown for a restaurant comes from its most recent one.</div>
-      <div><strong>Follow-up.</strong> A return visit to check on items from an earlier inspection.</div>
-      <div><strong>Pre-inspection.</strong> An inspection before a license is issued, such as for a new restaurant or a new owner.</div>
-      <h3>Complexity</h3>
-      <div>Simple, moderate or complex describes how much food preparation a kitchen does. It is part of the license, not a judgment of how the restaurant did.</div>
+      {GUIDE.map((group) => (
+        <div className="guide-group" key={group.heading}>
+          <h3>{group.heading}</h3>
+          {group.items.map(([lead, text]) => (
+            <div key={lead || text}>{lead && <strong>{lead} </strong>}{text}</div>
+          ))}
+        </div>
+      ))}
     </section>
   )
 }

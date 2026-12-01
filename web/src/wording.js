@@ -81,7 +81,14 @@ function prioritySentences(status) {
 
   // PRIORITY_FOLLOWUP with at least one Priority item.
   if (status.follow_up) {
-    return [`${noun} ${plural(n, 'was', 'were')} found ${apDate(status.date, status.follow_up.date)}.`]
+    const found = `${plural(n, 'was', 'were')} found ${apDate(status.date, status.follow_up.date)}.`
+    // The county's REPEAT label is never dropped, whatever came later.
+    if (n === 1 && status.has_repeat_priority) {
+      return [`${noun}, which the inspector marked as a repeat, ${found}`]
+    }
+    return status.has_repeat_priority
+      ? [`${noun} ${found}`, 'The inspector marked at least one as a repeat.']
+      : [`${noun} ${found}`]
   }
   const out = [n === 1 && status.has_repeat_priority
     ? `${noun}, which the inspector marked as a repeat.`

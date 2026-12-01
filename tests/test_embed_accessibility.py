@@ -80,6 +80,12 @@ def test_record_with_streak_and_record_with_no_routine(page, site):  # noqa: F81
         audit(page)
 
 
+def test_search_box_unit(page, site):  # noqa: F811
+    page.goto(site + "?mode=search")
+    page.get_by_role("search").wait_for()
+    audit(page)
+
+
 def test_story_card(page, site):  # noqa: F811
     page.goto(site + "?card=DEMO-HALVO2")
     page.wait_for_selector(".card .status-sentence")

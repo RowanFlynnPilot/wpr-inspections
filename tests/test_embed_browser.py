@@ -366,6 +366,48 @@ def test_reader_guide_explains_visits_and_complexity(page):
     assert "not a judgment of how the restaurant did" in guide
 
 
+def test_a_search_lives_in_the_address_and_can_be_shared(page, site):
+    page.goto(site + "?q=noodle")
+    page.wait_for_selector(".result")
+    assert page.input_value("#q") == "noodle"
+    assert names(page) == ["Riverbend Noodle House"]
+
+    page.fill("#q", "larkspur cafe")
+    page.wait_for_function("location.search === '?q=larkspur+cafe'")
+    page.get_by_role("button", name="Larkspur Cafe").click()
+    page.wait_for_selector(".head h2")
+    assert page.url.endswith("?q=larkspur+cafe#DEMO-LARKS3")   # search and record together
+    page.fill("#q", "")
+    page.wait_for_function("location.search === ''")
+
+
+def test_search_box_unit_opens_the_lookup_with_the_search(browser, site):
+    context = browser.new_context(viewport={"width": 420, "height": 300})
+    page = context.new_page()
+    page.goto(site + "?mode=search")
+    form = page.get_by_role("search")
+    form.wait_for()
+    assert page.locator(".result").count() == 0          # it carries no data
+    assert "No scores, no rankings" in form.inner_text()
+    form.get_by_role("searchbox").fill("halvorsen")
+    form.get_by_role("button", name="Look up").click()
+    page.wait_for_selector(".result")
+    assert "q=halvorsen" in page.url and "mode=search" not in page.url
+    assert names(page) == ["Halvorsen's Supper Club"]
+    context.close()
+
+
+def test_host_page_search_is_passed_into_the_embedded_lookup(browser, site):
+    context = browser.new_context(viewport={"width": 900, "height": 800})
+    page = context.new_page()
+    page.goto(site + "embed-test.html?wpr_q=three+pines")
+    frame = page.frame_locator("iframe").first
+    frame.locator(".result").first.wait_for()
+    assert frame.locator(".result-name").all_inner_texts() == ["Three Pines Tavern"]
+    assert page.frame_locator("iframe").nth(2).get_by_role("search").count() == 1
+    context.close()
+
+
 def test_one_line_embed_fits_its_content_both_ways(browser, site):
     context = browser.new_context(viewport={"width": 900, "height": 800})
     page = context.new_page()

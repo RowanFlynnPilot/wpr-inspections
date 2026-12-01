@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import badgeUrl from './assets/wpr-typewriter-badge.png'
 import { LOOKUP_PAGE_URL } from './config.js'
+import { CAUTION } from './copy.js'
 import { apDate, statusSentence, streakLabel } from './wording.js'
 
 /**
@@ -49,7 +50,7 @@ export default function Card({ id, getJson }) {
         {status && status.clean_streak >= meta.streak_threshold && (
           <div className="streak">{streakLabel(status.clean_streak)}</div>
         )}
-        <p className="muted">An inspection records one visit on one day. Conditions can be better or worse on any other day.</p>
+        <p className="muted">{CAUTION}</p>
       </div>
       <p className="card-more">
         <a href={`${lookup}#${encodeURIComponent(facility.id)}`} target="_blank" rel="noreferrer">See the full record and history</a>

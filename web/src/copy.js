@@ -1,0 +1,77 @@
+// Every fixed sentence Wausau Pilot & Review says on the lookup, in one place.
+//
+// Sentences that change with a record (status, history lines, tags) are
+// built in wording.js. Notes on food code sections are in glossary.js.
+// `npm run copy` writes all three out as COPY_REVIEW.md for an editor.
+
+export const DEK = "Look up a Marathon County restaurant to see what health inspectors found on their most recent visit, in the county's own terms."
+
+export const SEARCH_HINT = 'A street or town works too.'
+
+export const CAUTION = 'An inspection records one visit on one day. Conditions can be better or worse on any other day.'
+
+export const CORE_NOTE = 'Upkeep, cleaning and building items. The food code does not treat these as direct food safety hazards.'
+
+export const HISTORY_NOTE = 'History covers this license only. A restaurant that changed owners or licenses starts a new record.'
+
+export const EMPTY = {
+  title: 'Choose a restaurant',
+  body: 'Search by name, then select a restaurant to see its most recent inspection and its history.',
+}
+
+export const UNKNOWN_RECORD = {
+  title: 'That record is not in the lookup',
+  body: 'The link may be out of date, or the license may have changed. Search by name to find the current record.',
+}
+
+// [lead, sentence]. The last item is followed by the editor's email address.
+export const HOW_IT_WORKS = [
+  ['Where it comes from.', "Every record is an inspection report the Marathon County Health Department posted on its public portal. Each visit in a restaurant's history links to the county's own report."],
+  ['Whose words these are.', "The category of each item, and the “repeat” and “corrected during inspection” labels, are the inspector's. Wausau Pilot & Review does not add to, soften or reclassify them. Short notes on what a rule covers are ours and are marked as such."],
+  ['What it does not do.', 'There is no score, grade or ranking, and no way to sort restaurants by violations. The list is alphabetical.'],
+  ['What the status means.', "It describes the most recent routine inspection and always shows that inspection's date. A follow-up visit is shown beside it with its own date."],
+  ['One license, one record.', 'History never carries over from a previous owner or license, even at the same address.'],
+  ['If something looks wrong.', "Compare it with the county's report, linked from each visit. If ours differs, tell us at"],
+]
+
+export const GUIDE = [
+  {
+    heading: "The county's three categories of violation",
+    items: [
+      ['Priority.', 'A practice that directly prevents foodborne illness, such as cooking and holding temperatures or handwashing.'],
+      ['Priority foundation.', 'Something that supports a priority practice, such as soap at the handwashing sink, a sanitizer test kit or trained staff.'],
+      ['Core.', 'General sanitation, upkeep and the condition of the building and equipment.'],
+    ],
+  },
+  {
+    heading: 'Kinds of visit',
+    items: [
+      ['Routine.', "The county's regular inspection of the whole operation. The status shown for a restaurant comes from its most recent one."],
+      ['Follow-up.', 'A return visit to check on items from an earlier inspection.'],
+      ['Pre-inspection.', 'An inspection before a license is issued, such as for a new restaurant or a new owner.'],
+    ],
+  },
+  {
+    heading: 'Complexity',
+    items: [
+      ['', 'Simple, moderate or complex describes how much food preparation a kitchen does. It is part of the license, not a judgment of how the restaurant did.'],
+    ],
+  },
+]
+
+// Followed by the editor's email address.
+export const OWNER_NOTE = {
+  lead: 'Own or manage this restaurant?',
+  body: "This page repeats what the county's reports say. If it does not match your report, or you have a question about your record, write to",
+}
+
+// The small search box for a sidebar or the foot of a story.
+export const SEARCH_UNIT = {
+  label: 'What did inspectors find at a Marathon County restaurant?',
+  note: "County inspection reports, in the county's own terms. No scores, no rankings.",
+}
+
+export const FOOTER = {
+  labels: "Categories and the “repeat” and “corrected” labels are the inspector's. Wausau Pilot & Review does not score or rank restaurants.",
+  nonAffiliation: 'Not affiliated with or endorsed by the Marathon County Health Department.',
+}

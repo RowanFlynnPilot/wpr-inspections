@@ -9,6 +9,9 @@ and corrected-on-site labels. It does not score, grade or rank restaurants.
 
 - `CLAUDE.md`: source notes, data model, editorial rules.
 - `DECISIONS.md`: every default chosen during the build and how to change it.
+- `COPY_REVIEW.md`: every sentence the lookup can say, for an editor to read.
+  Generated; regenerate with `npm --prefix web run copy`.
+- `docs/health-department-brief.md`: a draft for the access conversation.
 
 ## Status (2026-11-30)
 
@@ -182,6 +185,16 @@ Prints a fact sheet for one month: totals, the most-cited priority sections
 (no names attached), and the two lists that may name a restaurant. Add
 `-o notes.md` to save it.
 
+### Before publishing from a new archive
+
+```powershell
+python -m build.check
+```
+
+Prints what the archive holds and what a person should look at first:
+facility types and whether each is published, food code sections with no
+reader note, records that share a name or address. It changes nothing.
+
 ### What's new since the last run
 
 ```powershell
@@ -244,6 +257,16 @@ full record:
 ```html
 <script src="https://rowanflynnpilot.github.io/wpr-inspections/embed.js" data-card="FACILITY-ID" async></script>
 ```
+
+For a sidebar or the foot of a story, `data-mode="search"` shows a small
+search box that opens the full lookup with the search filled in:
+
+```html
+<script src="https://rowanflynnpilot.github.io/wpr-inspections/embed.js" data-mode="search" async></script>
+```
+
+Set `LOOKUP_PAGE_URL` in `web/src/config.js` to the WordPress page that
+holds the lookup, so the card and the search box both lead there.
 
 - Test page that stands in for an article:
   https://rowanflynnpilot.github.io/wpr-inspections/embed-test.html

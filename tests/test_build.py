@@ -299,6 +299,47 @@ def test_digest_marks_out_of_scope_types_and_handles_quiet_weeks(demo_archive):
         assert word not in everything.lower()
 
 
+def test_preflight_reports_the_demo_archive(demo_archive):
+    from build.check import check, glossary_sections, render
+    noted = glossary_sections()
+    assert {"3-501.16", "4-501.114", "6-301.11"} <= noted and len(noted) > 60
+    result = check(demo_archive, noted)
+    assert result["must_fix"] == []
+    assert "9 facilities, 19 inspections archived." in result["facts"]
+    assert "8 facilities will be in the public lookup." in result["facts"]
+    assert "Type: Retail Food - Serving Meals, Transient: 1 (archived only)." in result["facts"]
+    assert any("1 public facility has no routine inspection" in line for line in result["look"])
+    assert not any("No reader note" in line for line in result["look"])   # demo codes all have notes
+    assert render(result).startswith("# Archive preflight")
+
+
+def test_preflight_flags_gaps_and_surprises(demo_archive):
+    import copy
+    from build.check import check
+    archived = copy.deepcopy(demo_archive)
+    maple = archived["DEMO-MAPLE4"]
+    maple["inspections"][-1]["violations"][0]["code"] = "9-999.99 (A)"
+    maple["inspections"][-1]["complexity"] = "Pre-packaged"
+    archived["DEMO-PINES6"]["address"] = maple["address"]
+    result = check(archived, {"3-501.16"})
+    look = "\n".join(result["look"])
+    assert "No reader note for section 9-999.99 (cited 1 times)" in look
+    assert "Complexity value 'Pre-packaged' appears 1 times" in look
+    assert f"2 public records share the address {maple['address']}" in look
+    assert result["must_fix"] == []
+
+    archived["DEMO-HERON1"]["name"] = " "
+    maple["inspections"][0]["type"] = "Complaint"
+    must = "\n".join(check(archived, set())["must_fix"])
+    assert "DEMO-HERON1 has a blank name or address." in must
+    assert "Inspection type 'Complaint' is not in the known list." in must
+
+
+def test_preflight_refuses_an_empty_lookup():
+    from build.check import check
+    assert check({}, set())["must_fix"] == ["No facility is in scope: the lookup would be empty."]
+
+
 def test_previous_month_wraps_the_year():
     from datetime import date
     assert previous_month(date(2026, 12, 1)) == "2026-11"

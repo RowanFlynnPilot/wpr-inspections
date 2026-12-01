@@ -74,6 +74,14 @@ describe('statusSentence matches the mock-up', () => {
       follow_up: { date: '2026-11-17', outcome: 'PRIORITY_PRESENT' },
     }))).toBe('Two priority violations were found Nov. 3. A follow-up inspection Nov. 17 found a priority violation.')
   })
+  it('keeps the repeat label when a follow-up exists', () => {
+    const followed = { date: '2026-10-06', reinspection_required: true, has_repeat_priority: true,
+      follow_up: { date: '2026-10-27', outcome: 'CLEAR' } }
+    expect(statusSentence(s('PRIORITY_FOLLOWUP', { ...followed, priority: 1 })))
+      .toBe('One priority violation, which the inspector marked as a repeat, was found Oct. 6. A follow-up inspection Oct. 27 found it corrected.')
+    expect(statusSentence(s('PRIORITY_FOLLOWUP', { ...followed, priority: 2 })))
+      .toBe('Two priority violations were found Oct. 6. The inspector marked at least one as a repeat. A follow-up inspection Oct. 27 found them corrected.')
+  })
   it('follow-up required, none on record yet', () => {
     expect(statusSentence(s('PRIORITY_FOLLOWUP', { priority: 1, reinspection_required: true })))
       .toBe('One priority violation. The county required a follow-up inspection.')
