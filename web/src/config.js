@@ -18,5 +18,7 @@ export const MAX_RESULTS = 60
 
 export const SOURCE_URL =
   'https://www.healthspace.com/Clients/WI/Marathon/Web.nsf/module_facilities.xsp?module=Food'
+export const WPR_URL = 'https://wausaupilotandreview.com/'
+export const CONTACT_PHONE = '715-301-5539'
 export const CONTACT_EMAIL = 'editor@wausaupilotandreview.com'
 export const CONTACT_POST = 'PO Box 117, Wausau, WI 54402'

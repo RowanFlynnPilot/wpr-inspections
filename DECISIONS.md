@@ -54,13 +54,11 @@ Written 2026-11-30.
 
 ### GitHub Pages
 
-- The repository is private and the account's plan does not allow Pages on a
-  private repository (GitHub answered HTTP 422). Nothing is deployed.
-- To deploy: make the repository public, or move it to a plan or
-  organization that allows Pages on private repositories. Then set
-  Settings > Pages > Source to "GitHub Actions" and run the workflow.
-- Note before making it public: `tests/fixtures/` holds three real pages
-  saved from the county portal (public records, one named restaurant).
+- Rowan made the repository public on 2026-11-30 so Pages could be enabled.
+- https://rowanflynnpilot.github.io/wpr-inspections/ serves the **demo
+  build**: invented restaurants, with a banner saying so.
+- To publish real data later: run `scrape.yml` with `data = archive`.
+  `build_public` refuses to publish while the archive is empty.
 
 ## Editorial defaults
 
@@ -117,6 +115,11 @@ Written 2026-11-30.
 | --- | --- | --- |
 | Result rows show the status sentence and date | `web/src/config.js` `SHOW_STATUS_IN_RESULTS = true` | CLAUDE.md asks for name, address, status sentence, date. The mock-up's rows show name and address only. Set `false` to match the mock-up. |
 | No restaurant is selected on load | `web/src/App.jsx` `EmptyDetail` | The mock-up opens on a sample record. With real data that would single one restaurant out. |
+| Search matches name, street and town | `web/src/search.js` | The mock-up searches names only. Readers often know "the place on Grand Avenue". Matching ignores case, accents and apostrophes, needs every word typed, and only narrows the A-to-Z list. The label still reads "Search by restaurant name", with a hint line below. |
+| WPR flag and footer added | `web/src/App.jsx` `Flag`, `footer` | Fleet convention from the other WPR tools: seal and wordmark linking home, the tagline, a thick-over-thin rule, and a footer with the seal, source, a non-affiliation line and `715-301-5539`. The mock-up has a text kicker only. Colors and type stay as CLAUDE.md sets them. |
+| "Not affiliated with or endorsed by the Marathon County Health Department." | `web/src/App.jsx` footer | Fleet convention for tools built on a government source. Remove or reword if the Health Department conversation changes the relationship. |
+| History rows open to show that visit's items | `web/src/App.jsx` `HistoryRow` | CLAUDE.md asks for prior inspections by date. Each opens in place, in the same form as the current record, so an older visit is never summarised more harshly or more kindly than the latest. |
+| Hand-saved pages can be imported | `scraper/import_saved.py` | A person browsing and saving pages is ordinary use of the portal. The import refuses a facility unless every unarchived report in its history is in the folder, so a record is never half-archived. The 40-facility hold applies. |
 | At most 60 result rows drawn at once | `web/src/config.js` `MAX_RESULTS` | About 390 facilities are in scope. Order is always A to Z; typing narrows it. |
 | A facility with no Routine inspection has no status | `build/status.py` `facility_status` returns `None` | Status is defined on the most recent Routine. The embed says "No routine inspection on record yet." |
 | "Re-inspection required" with no Priority item is `PRIORITY_FOLLOWUP` | `build/status.py` `classify` | The status table says "or reinspection required". The embed words it "No priority violations. The county required a follow-up inspection." |

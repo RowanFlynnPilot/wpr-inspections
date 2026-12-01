@@ -14,15 +14,18 @@ and corrected-on-site labels. It does not score, grade or rank restaurants.
 
 The code is complete and tested. It has **not** run on real data.
 
+Live demo, invented data only: https://rowanflynnpilot.github.io/wpr-inspections/
+
 | Part | State |
 | --- | --- |
 | Parsers | Tested against three real pages: list page 1, one facility, one routine report. |
 | Follow Up reports, list pages 2 to 12 | Written to the structure in `CLAUDE.md`. Not yet checked against a real page. |
 | Scraper | Stops at the first request: the county portal refuses automated clients. See `DECISIONS.md`, "Portal access". |
-| Archive writer, status, public data, monthly summary | Tested. Build tests use invented data in `tests/fixtures/demo_archive/`. |
-| Embed | Built and checked at desktop and phone width with the invented data. |
-| Workflow | Manual trigger only. Never run. |
-| GitHub Pages | Not enabled: not available for a private repository on this plan. |
+| Import of hand-saved pages | Tested on the real fixtures. The way to add real records while the scraper is blocked. |
+| Archive writer, status, public data, monthly summary, story notes | Tested. Build tests use invented data in `tests/fixtures/demo_archive/`. |
+| Embed | Tested in a real browser at desktop and phone width, on the invented data. |
+| Workflows | `ci.yml` tests every push. `scrape.yml` is manual only and has run in demo mode. |
+| GitHub Pages | Live, serving the demo build. |
 
 ## How it fits together
 
@@ -47,7 +50,9 @@ scraper/
   fetch_inspection.py  one report, checked against its history line
   archive.py           append-only archive reader and writer
   run.py               orchestrates a run
+  import_saved.py      archive pages a person saved from their own browser
 build/
+  story_notes.py       monthly summary -> reporting notes
   config.py            editorial defaults: allow-list, streak threshold, Follow Up mode
   status.py            inspection -> status (pure)
   build_public.py      archive -> lookup data
@@ -133,6 +138,38 @@ python -m build.build_public
 python -m build.build_month --all
 ```
 
+### Archiving pages saved by hand
+
+While the portal refuses the scraper, a person can still build the archive
+from their own browser. This uses the same parsers, checks and append-only
+writer, and makes no network requests.
+
+1. In Chrome or Edge, open a restaurant on the
+   [county portal](https://www.healthspace.com/Clients/WI/Marathon/Web.nsf/module_facilities.xsp?module=Food).
+2. Save the facility page: Ctrl+S, "Webpage, HTML Only", into an empty folder.
+3. Open each inspection in its history and save each report into the same
+   folder. File names do not matter.
+4. Repeat for as many restaurants as you like (up to 40 while the hold is on).
+5. Run:
+
+```powershell
+python -m scraper.import_saved C:\path\to\folder
+```
+
+Nothing is written unless every page passes. If a report is missing, the
+message names the restaurant and the inspection dates still to save. This is
+also the way to capture a Follow Up report for a test fixture.
+
+### Notes for the monthly story
+
+```powershell
+python -m build.story_notes 2026-11
+```
+
+Prints a fact sheet for one month: totals, the most-cited priority sections
+(no names attached), and the two lists that may name a restaurant. Add
+`-o notes.md` to save it.
+
 ### What makes a run fail
 
 By design there is one correct path and no fallback. A run raises, and the
@@ -167,30 +204,32 @@ The weekly cron is in the file, commented out.
 
 ## Embedding in WordPress
 
-Once Pages is live, in a Custom HTML block (replace the URL):
+In a Custom HTML block, one line:
 
 ```html
-<iframe id="wpr-inspections" src="https://OWNER.github.io/wpr-inspections/"
-        title="Restaurant inspections" style="width:100%;border:0;min-height:900px"></iframe>
-<script>
-  window.addEventListener('message', function (e) {
-    if (e.data && e.data.type === 'wpr-inspections:height') {
-      document.getElementById('wpr-inspections').style.height = e.data.height + 'px';
-    }
-  });
-</script>
+<script src="https://rowanflynnpilot.github.io/wpr-inspections/embed.js" async></script>
 ```
 
-A story can link straight to one record: add `#<Facility ID>` to the URL.
+The script puts the lookup in an iframe where the tag sits and keeps the
+iframe exactly as tall as its content. To open on one record, add
+`data-record="<Facility ID>"` to the tag.
+
+- Test page that stands in for an article:
+  https://rowanflynnpilot.github.io/wpr-inspections/embed-test.html
+- A story can link straight to one record: add `#<Facility ID>` to the
+  lookup's URL. Each record also has a "Copy link to this record" button.
+- Each record prints cleanly (the "Print this record" button, or Ctrl+P).
 
 ## Before launch
 
 See the end of `DECISIONS.md` section "Open: needs a person". In short:
 
 1. Settle access with the Health Department. Nothing can be scraped until then.
-2. On the first permitted run: scrape the 40-facility sample, look at any
-   check that raises, and save fixtures for a Follow Up (one where a
-   violation persisted) and a later list page.
-3. Confirm or change the four editorial defaults.
-4. Choose how to host the embed (public repository or a plan with private Pages).
+2. Meanwhile, save a few restaurants by hand and import them, including a
+   Follow Up where a violation persisted. Add that report to
+   `tests/fixtures/` and confirm the Follow Up parsing against it.
+3. On the first permitted run: scrape the 40-facility sample, look at any
+   check that raises, and save a fixture of a later list page.
+4. Confirm or change the four editorial defaults.
 5. Lift the backfill hold, run the backfill, switch on the cron.
+6. Replace the demo build on Pages with the real archive.

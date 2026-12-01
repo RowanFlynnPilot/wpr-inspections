@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import badgeUrl from './assets/wpr-typewriter-badge.png'
+import wordmarkUrl from './assets/wpr-wordmark.png'
 import {
-  CONTACT_EMAIL, CONTACT_POST, MAX_RESULTS, SHOW_STATUS_IN_RESULTS, SOURCE_URL,
+  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_STATUS_IN_RESULTS,
+  SOURCE_URL, WPR_URL,
 } from './config.js'
+import { filterFacilities, withSearchKeys } from './search.js'
 import {
   apDate, categoryLabel, historySummary, statusSentence, streakLabel, typeLabel, violationTags,
 } from './wording.js'
@@ -19,7 +23,9 @@ function usePostHeight() {
   useEffect(() => {
     if (window.parent === window) return undefined
     const post = () => window.parent.postMessage(
-      { type: 'wpr-inspections:height', height: document.documentElement.scrollHeight }, '*')
+      // body, not documentElement: the root never reports less than the iframe's
+      // own height, so the frame could grow but never shrink.
+      { type: 'wpr-inspections:height', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*')
     const observer = new ResizeObserver(post)
     observer.observe(document.body)
     post()
@@ -27,20 +33,30 @@ function usePostHeight() {
   }, [])
 }
 
+const idFromHash = () => decodeURIComponent(window.location.hash.slice(1))
+
 export default function App() {
   const [index, setIndex] = useState(null)
   const [meta, setMeta] = useState(null)
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState('')
-  const [pickedId, setPickedId] = useState(() => decodeURIComponent(window.location.hash.slice(1)))
+  const [pickedId, setPickedId] = useState(idFromHash)
   const [detail, setDetail] = useState(null)
   const detailRef = useRef(null)
+  const inputRef = useRef(null)
   usePostHeight()
 
   useEffect(() => {
     Promise.all([getJson('index.json'), getJson('meta.json')])
-      .then(([i, m]) => { setIndex(i.facilities); setMeta(m) })
+      .then(([i, m]) => { setIndex(withSearchKeys(i.facilities)); setMeta(m) })
       .catch(() => setFailed(true))
+  }, [])
+
+  // Back/forward and hand-edited links move between records.
+  useEffect(() => {
+    const onHash = () => setPickedId(idFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
   const picked = index && index.find((f) => f.id === pickedId)
@@ -55,20 +71,25 @@ export default function App() {
     return () => { current = false }
   }, [picked && picked.id])
 
-  const matches = useMemo(() => {
-    if (!index) return []
-    const q = query.trim().toLowerCase()
-    return q ? index.filter((f) => f.name.toLowerCase().includes(q)) : index
-  }, [index, query])
+  const matches = useMemo(() => (index ? filterFacilities(index, query) : []), [index, query])
 
   function pick(id) {
     setPickedId(id)
-    window.history.replaceState(null, '', id ? `#${encodeURIComponent(id)}` : window.location.pathname)
-    if (id) requestAnimationFrame(() => detailRef.current && detailRef.current.focus())
+    const url = id ? `#${encodeURIComponent(id)}` : window.location.pathname + window.location.search
+    window.history.pushState(null, '', url)
+    requestAnimationFrame(() => {
+      const target = id ? detailRef.current : inputRef.current
+      if (target) target.focus()
+    })
   }
 
   if (failed) {
-    return <div className="page"><p className="notice" role="alert">The inspection records could not be loaded. Please try again later.</p></div>
+    return (
+      <div className="page"><div className="wrap">
+        <Flag />
+        <p className="notice" role="alert">The inspection records could not be loaded. Please try again later.</p>
+      </div></div>
+    )
   }
 
   const shown = matches.slice(0, MAX_RESULTS)
@@ -79,8 +100,8 @@ export default function App() {
           <div className="demo-banner">Demonstration data. Every restaurant, address and inspection result on this page is invented.</div>
         )}
 
+        <Flag />
         <header className="masthead">
-          <div className="kicker">Wausau Pilot &amp; Review</div>
           <h1>Restaurant inspections</h1>
           <p>Look up a Marathon County restaurant to see what health inspectors found on their most recent visit, in the county's own terms.</p>
         </header>
@@ -88,9 +109,11 @@ export default function App() {
         <div className="columns">
           <div className="search-col">
             <label htmlFor="q">Search by restaurant name</label>
-            <input id="q" type="search" value={query} placeholder="Start typing a name"
-              autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
-            <div className="count" aria-live="polite">
+            <input id="q" ref={inputRef} type="search" value={query} placeholder="Start typing a name"
+              autoComplete="off" spellCheck={false} aria-describedby="q-hint"
+              onChange={(e) => setQuery(e.target.value)} />
+            <div id="q-hint" className="hint">A street or town works too.</div>
+            <div className="count" role="status">
               {index ? `${matches.length} of ${index.length} restaurants, A to Z` : 'Loading…'}
             </div>
             <div className="results">
@@ -108,7 +131,7 @@ export default function App() {
                 </button>
               ))}
               {index && matches.length === 0 && (
-                <p className="notice">No restaurant matches that name. Check the spelling, or try one word of the name.</p>
+                <p className="notice">No restaurant matches that search. Check the spelling, or try one word of the name.</p>
               )}
               {matches.length > shown.length && (
                 <p className="notice">Showing the first {shown.length}, A to Z. Type more of the name to narrow the list.</p>
@@ -116,33 +139,55 @@ export default function App() {
             </div>
           </div>
 
-          <article className="detail" ref={detailRef} tabIndex={-1} aria-live="polite">
+          <article className="detail" ref={detailRef} tabIndex={-1} aria-label="Inspection record">
             {picked && (
               <button type="button" className="back" onClick={() => pick('')}>Back to search</button>
             )}
-            {!picked && <EmptyDetail />}
+            {!picked && <EmptyDetail unknown={Boolean(index && pickedId)} />}
             {picked && !detail && <p className="muted">Loading…</p>}
-            {picked && detail && <Detail facility={detail} threshold={meta.streak_threshold} />}
+            {picked && detail && <Detail key={detail.id} facility={detail} threshold={meta.streak_threshold} />}
             <Categories />
           </article>
         </div>
 
         <footer>
-          Source: <a href={SOURCE_URL} target="_blank" rel="noreferrer">Marathon County Health Department inspection reports</a>.
-          {' '}Categories and the &ldquo;repeat&rdquo; and &ldquo;corrected&rdquo; labels are the inspector's. Wausau Pilot &amp; Review does not score or rank restaurants.
-          {meta && <> Last updated {apDate(meta.updated)}.</>}
-          {' '}Owners with a question about their record can write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or {CONTACT_POST}.
+          <img src={badgeUrl} alt="" width="44" height="44" />
+          <div>
+            <p>
+              Source: <a href={SOURCE_URL} target="_blank" rel="noreferrer">Marathon County Health Department inspection reports</a>.
+              {' '}Categories and the &ldquo;repeat&rdquo; and &ldquo;corrected&rdquo; labels are the inspector's. Wausau Pilot &amp; Review does not score or rank restaurants.
+              {meta && <> Last updated {apDate(meta.updated)}.</>}
+            </p>
+            <p>Not affiliated with or endorsed by the Marathon County Health Department.</p>
+            <p>Owners with a question about their record can write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or {CONTACT_POST}.</p>
+            <p>Wausau Pilot &amp; Review · {CONTACT_PHONE}</p>
+          </div>
         </footer>
       </div>
     </div>
   )
 }
 
-function EmptyDetail() {
+/** WPR's flag: seal, wordmark, tagline, thick-over-thin rule. Same on every WPR tool. */
+function Flag() {
+  return (
+    <div className="flag">
+      <a href={WPR_URL} target="_blank" rel="noreferrer">
+        <img className="flag-badge" src={badgeUrl} alt="" width="52" height="52" />
+        <img className="flag-wordmark" src={wordmarkUrl} alt="Wausau Pilot &amp; Review" width="640" height="82" />
+      </a>
+      <div className="flag-tagline">Where Locals Look First For News</div>
+    </div>
+  )
+}
+
+function EmptyDetail({ unknown }) {
   return (
     <div className="empty">
-      <h2>Choose a restaurant</h2>
-      <p>Search by name, then select a restaurant to see its most recent inspection and its history.</p>
+      <h2>{unknown ? 'That record is not in the lookup' : 'Choose a restaurant'}</h2>
+      <p>{unknown
+        ? 'The link may be out of date, or the license may have changed. Search by name to find the current record.'
+        : 'Search by name, then select a restaurant to see its most recent inspection and its history.'}</p>
     </div>
   )
 }
@@ -180,21 +225,13 @@ function Detail({ facility, threshold }) {
       {items.length > 0 && (
         <section className="items">
           <h3>What the inspector recorded</h3>
-          {items.map((v) => (
-            <div className="item" key={`${v.item}-${v.code}`}>
-              <div className="item-meta">{categoryLabel(v.category)} · Food code {v.code}</div>
-              <div className="item-title">{v.title}</div>
-              <p>{v.observation}</p>
-              {v.correction && <p className="correction"><strong>Correction:</strong> {v.correction}</p>}
-              <Tags tags={violationTags(v, routine, followUp)} />
-            </div>
-          ))}
+          {items.map((v) => <Item key={`${v.item}-${v.code}`} violation={v} tags={violationTags(v, routine, followUp)} />)}
         </section>
       )}
 
       {core.length > 0 && (
         <section className="core">
-          <button type="button" aria-expanded={coreOpen} onClick={() => setCoreOpen(!coreOpen)}>
+          <button type="button" className="toggle" aria-expanded={coreOpen} onClick={() => setCoreOpen(!coreOpen)}>
             {coreOpen ? 'Hide' : 'Show'} facilities and maintenance ({core.length} {core.length === 1 ? 'item' : 'items'})
           </button>
           <p className="muted">Upkeep, cleaning and building items. The food code does not treat these as direct food safety hazards.</p>
@@ -214,18 +251,81 @@ function Detail({ facility, threshold }) {
       <section className="history">
         <h3>Inspection history</h3>
         {facility.inspections.length === 0 && <p className="muted">The county lists no inspections for this license.</p>}
-        {facility.inspections.map((i) => (
-          <div className="history-row" key={`${i.date}-${i.type}`}>
-            <span className="history-when">{apDate(i.date)} · {typeLabel(i.type)}</span>
-            <span className="history-what">
-              {historySummary(i)}
-              {i.report_url && <> · <a href={i.report_url} target="_blank" rel="noreferrer">County report</a></>}
-            </span>
-          </div>
-        ))}
+        {facility.inspections.map((i) => <HistoryRow key={`${i.date}-${i.type}`} inspection={i} />)}
         <p className="muted">History covers this license only. A restaurant that changed owners or licenses starts a new record.</p>
       </section>
+
+      <div className="actions">
+        <CopyLink id={facility.id} />
+        <button type="button" className="toggle" onClick={() => window.print()}>Print this record</button>
+      </div>
     </>
+  )
+}
+
+function Item({ violation: v, tags }) {
+  return (
+    <div className="item">
+      <div className="item-meta">{categoryLabel(v.category)} · Food code {v.code}</div>
+      <div className="item-title">{v.title}</div>
+      <p>{v.observation}</p>
+      {v.correction && <p className="correction"><strong>Correction:</strong> {v.correction}</p>}
+      <Tags tags={tags} />
+    </div>
+  )
+}
+
+/** One past inspection. Opens to show what that visit recorded, in the same form. */
+function HistoryRow({ inspection: i }) {
+  const [open, setOpen] = useState(false)
+  const count = i.violations.length + i.corrected_violations.length
+  const when = `${apDate(i.date)} · ${typeLabel(i.type)}`
+  return (
+    <div className="history-row">
+      <span className="history-when">{when}</span>
+      <span className="history-what">
+        {historySummary(i)}
+        {i.report_url && <> · <a href={i.report_url} target="_blank" rel="noreferrer">County report</a></>}
+      </span>
+      {count > 0 && (
+        <button type="button" className="history-toggle" aria-expanded={open}
+          aria-label={`${open ? 'Hide' : 'Show'} details for ${when}`} onClick={() => setOpen(!open)}>
+          {open ? 'Hide details' : 'Show details'}
+        </button>
+      )}
+      {open && (
+        <div className="history-detail">
+          {i.violations.map((v) => <Item key={`o-${v.item}-${v.code}`} violation={v} tags={violationTags(v, i, null)} />)}
+          {i.corrected_violations.length > 0 && (
+            <>
+              <h4>Earlier items the inspector found corrected at this visit</h4>
+              {i.corrected_violations.map((v) => (
+                <Item key={`c-${v.item}-${v.code}`} violation={v} tags={[]} />
+              ))}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function CopyLink({ id }) {
+  const [copied, setCopied] = useState(false)
+  const url = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(id)}`
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      window.prompt('Copy this link:', url)
+    }
+  }
+  return (
+    <button type="button" className="toggle" onClick={copy}>
+      <span role="status">{copied ? 'Link copied' : 'Copy link to this record'}</span>
+    </button>
   )
 }
 

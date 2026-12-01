@@ -234,6 +234,31 @@ def test_months_in_lists_in_scope_months_only(demo_archive):
     assert "2026-08" in months  # Blue Heron's; the Transient stand's alone would not count
 
 
+def test_story_notes_state_the_month_and_name_only_the_allowed_lists(demo_archive):
+    from build.story_notes import story_notes
+    notes = story_notes(build_month(demo_archive, "2026-11"), build_month(demo_archive, "2026-10"))
+    assert notes.startswith("# Restaurant inspections, November 2026: reporting notes")
+    assert ("5 inspections (1 follow up, 1 pre-inspection, 3 routine). "
+            "2 of 5 (40%) recorded no priority violation.") in notes
+    assert "October 2026, for comparison: 3 inspections" in notes
+    assert "| 2-301.14 | WHEN TO WASH | 2 |" in notes
+    assert "**Cedar Lane Grill**, 15 Sample Pkwy, Rothschild. Follow Up inspection Nov. 17, 2026." in notes
+    assert "**Halvorsen's Supper Club**" in notes
+    # Inspected in November, but in neither named list: must not appear.
+    assert "Three Pines" not in notes and "Juniper" not in notes
+    facts = notes.split("## Before this runs")[0].lower()
+    for word in ("worst", "dirtiest", "rank", "grade", "score"):
+        assert word not in facts
+
+
+def test_story_notes_for_a_quiet_month(demo_archive):
+    from build.story_notes import story_notes
+    notes = story_notes(build_month(demo_archive, "2026-10"))
+    assert "**Larkspur Cafe**, 120 Sample St, Wausau. Routine inspection Oct. 14, 2026." in notes
+    assert "## Persistent problems (may be named)\n\nNone this month." in notes
+    assert "No in-scope inspections" in story_notes(build_month({}, "2020-01"))
+
+
 def test_previous_month_wraps_the_year():
     from datetime import date
     assert previous_month(date(2026, 12, 1)) == "2026-11"
