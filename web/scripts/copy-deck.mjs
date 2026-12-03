@@ -89,6 +89,7 @@ export function buildDeck() {
     '**Under "Show facilities and maintenance"**', '', quote(copy.CORE_NOTE), '',
     '**Under the inspection history**', '', quote(copy.HISTORY_NOTE), '',
     '**Before a restaurant is chosen**', '', quote(`${copy.EMPTY.title}. ${copy.EMPTY.body}`), '',
+    '**When a search finds nothing**', '', quote(`${copy.NO_MATCH.body} ${copy.NO_MATCH.scope}`), '',
     '**When a link points to a record that is not there**', '', quote(`${copy.UNKNOWN_RECORD.title}. ${copy.UNKNOWN_RECORD.body}`), '',
     '**On every record**', '', quote(`${copy.OWNER_NOTE.lead} ${copy.OWNER_NOTE.body} [editor's email].`), '',
     '**Footer**', '', quote(copy.FOOTER.labels), '', quote(copy.FOOTER.nonAffiliation), '')

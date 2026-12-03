@@ -6,7 +6,7 @@ import {
   SHOW_RULE_EXPLAINERS, SHOW_STATUS_IN_RESULTS, SHOW_TIMELINE, SOURCE_URL, WPR_URL,
 } from './config.js'
 import {
-  CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
+  CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NO_MATCH, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
   SEARCH_HINT, UNKNOWN_RECORD,
 } from './copy.js'
 import Glance from './Glance.jsx'
@@ -201,7 +201,7 @@ export default function App() {
                 </button>
               ))}
               {index && matches.length === 0 && (
-                <p className="notice">No restaurant matches that search. Check the spelling, or try one word of the name.</p>
+                <p className="notice">{NO_MATCH.body}{query.trim() && <span className="notice-scope"> {NO_MATCH.scope}</span>}</p>
               )}
               {index && matches.length === 0 && suggestions.length > 0 && (
                 <div className="suggest">

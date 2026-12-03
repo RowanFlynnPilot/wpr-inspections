@@ -21,7 +21,7 @@ function Trend({ trend, month, onPick }) {
           return (
             <button type="button" key={t.month} aria-pressed={t.month === month}
               onClick={() => onPick(t.month)} title={`${monthName(t.month)}: ${percent}% of ${t.inspections}`}>
-              <span className="sr-only">{monthName(t.month)}: {percent}% of {t.inspections} inspections</span>
+              <span className="sr-only">{monthName(t.month)}: {percent}% of {t.inspections} {t.inspections === 1 ? 'inspection' : 'inspections'}</span>
               <span className="trend-bar" aria-hidden="true"><span style={{ height: `${percent}%` }} /></span>
             </button>
           )
@@ -92,7 +92,7 @@ export default function Glance({ getJson }) {
               <span className="glance-of"> {clear} of {total}</span>
             </span>
           </div>
-          <div className="meter" role="img" aria-label={`${clear} of ${total} inspections recorded no priority violation`}>
+          <div className="meter" role="img" aria-label={`${clear} of ${total} ${total === 1 ? 'inspection' : 'inspections'} recorded no priority violation`}>
             <span style={{ width: `${percent}%` }} />
           </div>
           <p className="muted">{total} {total === 1 ? 'inspection' : 'inspections'} that month: {typeBreakdown(summary.inspections_by_type)}.</p>

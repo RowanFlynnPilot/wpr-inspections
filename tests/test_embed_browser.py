@@ -100,7 +100,10 @@ def test_search_narrows_without_reordering(page):
     page.fill("#q", "wausau")
     assert names(page) == ["Juniper Street Bakery", "Larkspur Cafe", "Riverbend Noodle House"]
     page.fill("#q", "zzz")
-    assert page.locator(".results .notice").inner_text().startswith("No restaurant matches")
+    notice = page.locator(".results .notice").inner_text()
+    assert notice.startswith("No restaurant matches")
+    assert "Food trucks" in notice and "not in this lookup" in notice   # says what is left out
+    assert "Food trucks, festival stands" in page.locator("body").text_content().split("What is included.")[1][:200]
 
 
 def test_selecting_a_record_shows_status_with_its_date(page):

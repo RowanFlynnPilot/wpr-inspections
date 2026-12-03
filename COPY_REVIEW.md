@@ -42,6 +42,10 @@ Source: `web/src/copy.js`
 
 > Choose a restaurant. Search by name, then select a restaurant to see its most recent inspection and its history.
 
+**When a search finds nothing**
+
+> No restaurant matches that search. Check the spelling, or try one word of the name. Food trucks, festival stands and other mobile or temporary vendors are not in this lookup.
+
 **When a link points to a record that is not there**
 
 > That record is not in the lookup. The link may be out of date, or the license may have changed. Search by name to find the current record.
@@ -59,6 +63,7 @@ Source: `web/src/copy.js`
 ### How this lookup works
 
 - **Where it comes from.** Every record is an inspection report the Marathon County Health Department posted on its public portal. Each visit in a restaurant's history links to the county's own report.
+- **What is included.** Restaurants and bars the county licenses to serve meals at a fixed location. Food trucks, festival stands and other mobile or temporary vendors are not included.
 - **Whose words these are.** The category of each item, and the “repeat” and “corrected during inspection” labels, are the inspector's. Wausau Pilot & Review does not add to, soften or reclassify them. Short notes on what a rule covers are ours and are marked as such.
 - **What it does not do.** There is no score, grade or ranking, and no way to sort restaurants by violations. The list is alphabetical.
 - **What the status means.** It describes the most recent routine inspection and always shows that inspection's date. A follow-up visit is shown beside it with its own date.
