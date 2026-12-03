@@ -95,9 +95,11 @@ reports):
   `Observed violations`; fixture one before coding status for follow-ups.
 - The county's history cutoff rule.
 - Whether a new license always creates a new Facility ID.
-- No terms of use or robots.txt are posted. Shereen is deciding whether to
-  contact the Health Department first. Do not run a full backfill until that
-  is settled.
+- No terms of use or robots.txt are posted. Shereen decided on 2026-12-01 not
+  to contact the Health Department: she requests the records from the county
+  each month, and that file is the expected source (see DECISIONS.md). The
+  portal blocks the scraper. Do not run a full backfill.
+- The format and fields of the county's monthly file.
 
 The separate "Retail Food Establishments Not Serving Meals" module (grocery,
 convenience) is out of scope.

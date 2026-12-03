@@ -8,6 +8,23 @@ Written 2026-11-30.
 
 ## Open: needs a person
 
+### Where the records come from (Shereen, 2026-12-01)
+
+- **Decided.** WPR will not contact the Health Department about the portal.
+  Shereen already requests the inspections from the county on the 1st of each
+  month and will keep doing that. Her words: pulling them from the online
+  database is "nearly impossible".
+- **What that means here.** The monthly county file is the expected source,
+  not the scraper. The scraper stays as it is: blocked, on hold, not run.
+- **Not known yet.** What the county sends: the file type, and whether it
+  carries the Facility ID, the Priority / Priority Foundation / Core label,
+  the REPEAT and CORRECTED DURING INSPECTION tags, follow-up visits and the
+  facility type. The editorial rules depend on every one of those. If the
+  file lacks them, the lookup cannot be built from it as designed.
+- **Next.** Get one month's file exactly as the county sent it, then write an
+  importer into the same append-only archive.
+- **Cadence.** Monthly, on the county's reply, not weekly.
+
 ### Portal access (blocks all scraping)
 
 - **What happened.** On 2026-11-30 the county portal refused this scraper.
@@ -43,8 +60,9 @@ Written 2026-11-30.
 - `scraper/config.py` `FULL_BACKFILL_APPROVED = False`, `SAMPLE_LIMIT = 40`.
 - A run that would fetch more than 40 facilities raises
   `BackfillNotApproved` before fetching any.
-- To lift: set `FULL_BACKFILL_APPROVED = True` once the Health Department
-  question is settled.
+- Still on. Shereen's 2026-12-01 reply chose the monthly records request
+  instead of scraping; it did not approve a scrape. To lift: set
+  `FULL_BACKFILL_APPROVED = True` only if she says so and the portal allows it.
 
 ### Weekly schedule
 
@@ -70,6 +88,10 @@ Written 2026-11-30.
 - **Default:** plain "Retail Food - Serving Meals" only. Transient, Mobile,
   Mobile Base and DPI School are archived and not published.
 - **To change:** add the exact county type string to the tuple.
+- **Confirmed by Shereen, 2026-12-01:** restaurants and bars only; no food
+  trucks, no mobile or temporary stands. She noted churches appear during
+  Lent fish fries; those are expected to be Transient and so stay out. Check
+  that on real data.
 
 ### Priority Foundation wording
 
