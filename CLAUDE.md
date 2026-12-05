@@ -99,7 +99,9 @@ reports):
   to contact the Health Department: she requests the records from the county
   each month, and that file is the expected source (see DECISIONS.md). The
   portal blocks the scraper. Do not run a full backfill.
-- The format and fields of the county's monthly file.
+- The county's monthly file (seen 2026-12-05) lists only name, address,
+  visit type and date. It has no violations and no Facility ID, so it cannot
+  feed the archive on its own. See DECISIONS.md.
 
 The separate "Retail Food Establishments Not Serving Meals" module (grocery,
 convenience) is out of scope.

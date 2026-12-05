@@ -16,13 +16,24 @@ Written 2026-11-30.
   database is "nearly impossible".
 - **What that means here.** The monthly county file is the expected source,
   not the scraper. The scraper stays as it is: blocked, on hold, not run.
-- **Not known yet.** What the county sends: the file type, and whether it
-  carries the Facility ID, the Priority / Priority Foundation / Core label,
-  the REPEAT and CORRECTED DURING INSPECTION tags, follow-up visits and the
-  facility type. The editorial rules depend on every one of those. If the
-  file lacks them, the lookup cannot be built from it as designed.
-- **Next.** Get one month's file exactly as the county sent it, then write an
-  importer into the same append-only archive.
+- **Seen 2026-12-05.** Shereen forwarded the county's files for October and
+  November 2026 (records request 26-3730): one `.xlsx` per month, one sheet,
+  six columns: `Name`, `FacilityAddress1`, `FacilityCity1`,
+  `FacilityZipCode`, `InspectionType1`, `InspectionDate1`. 37 and 39 rows.
+  - It is a list of which places were inspected and when. It has **no
+    violations, no categories, no repeat or corrected tags, no Facility ID,
+    no facility type and no result of any kind.**
+  - It mixes in places outside the lookup's scope: convenience stores,
+    grocery and dollar stores, hotels.
+  - Its visit types are `Routine`, `Pre-inspection`, `Re-inspection` and
+    `Other`. The portal says `Follow Up`, not `Re-inspection`; `Other` is
+    not a type the parser knows.
+  - So the lookup cannot be built from this file. It can serve as each
+    month's list of reports to fetch or hand-save from the portal.
+- **Next.** Either ask the county for a fuller export (each violation with
+  its code, category, observation, correction and tags, plus Facility ID and
+  facility type), or hand-save the listed reports from the portal each month
+  and load them with `scraper.import_saved`.
 - **Cadence.** Monthly, on the county's reply, not weekly.
 
 ### Portal access (blocks all scraping)
