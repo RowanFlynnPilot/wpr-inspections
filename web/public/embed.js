@@ -21,13 +21,19 @@
   // is passed on to the lookup.
   var asked = new URLSearchParams(window.location.search).get('wpr_q')
 
+  // data-theme="dark" or "auto" (follow the reader's device). Leave it off on
+  // a light page: the embed is light unless told otherwise.
+  var theme = script.getAttribute('data-theme')
+
+  var query = []
+  if (card) query.push('card=' + encodeURIComponent(card))
+  else if (unit) query.push('mode=search')
+  else if (asked) query.push('q=' + encodeURIComponent(asked))
+  if (theme === 'dark' || theme === 'auto' || theme === 'light') query.push('theme=' + theme)
+
   var frame = document.createElement('iframe')
-  if (card) frame.src = base + '?card=' + encodeURIComponent(card)
-  else if (unit) frame.src = base + '?mode=search'
-  else {
-    frame.src = base + (asked ? '?q=' + encodeURIComponent(asked) : '')
-      + (record ? '#' + encodeURIComponent(record) : '')
-  }
+  frame.src = base + (query.length ? '?' + query.join('&') : '')
+    + (!card && !unit && record ? '#' + encodeURIComponent(record) : '')
   frame.title = card ? 'Restaurant inspection status'
     : unit ? 'Search restaurant inspections' : 'Restaurant inspections lookup'
   frame.loading = 'lazy'

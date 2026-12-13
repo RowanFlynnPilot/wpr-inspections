@@ -1,6 +1,7 @@
 import { render } from 'preact'
 import App from './App.jsx'
 import Card from './Card.jsx'
+import Graphic from './Graphic.jsx'
 import SearchUnit from './SearchUnit.jsx'
 import { getJson, usePostHeight } from './shared.js'
 import './styles.css'
@@ -12,6 +13,8 @@ import './styles.css'
 const params = new URLSearchParams(window.location.search)
 const cardId = params.get('card')
 const searchUnit = params.get('mode') === 'search'
+//   ?graphic=social|chart a fixed-size picture for the monthly story (&month=YYYY-MM)
+const graphic = ['social', 'chart'].includes(params.get('graphic')) ? params.get('graphic') : null
 
 function Small({ children }) {
   usePostHeight()
@@ -19,6 +22,7 @@ function Small({ children }) {
 }
 
 function Root() {
+  if (graphic) return <Graphic kind={graphic} month={params.get('month')} getJson={getJson} />
   if (cardId) return <Small><Card id={cardId} getJson={getJson} /></Small>
   if (searchUnit) return <Small><SearchUnit /></Small>
   return <App />

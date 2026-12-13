@@ -14,8 +14,8 @@ export default function Timeline({ inspections, onOpen }) {
   return (
     <section className="timeline" aria-label="Inspections over time">
       <ol>
-        {oldestFirst.map((i) => (
-          <li key={`${i.date}-${i.type}`}>
+        {oldestFirst.map((i, n) => (
+          <li key={`${i.date}-${i.type}`} style={{ '--i': n }}>
             <button type="button" onClick={() => onOpen(i)}>
               <span className={markerClass(i.type)} aria-hidden="true" />
               <span className="timeline-date">{apDate(i.date)}</span>

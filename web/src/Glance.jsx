@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { GLANCE_TOP_RULES, GLANCE_TREND_MONTHS } from './config.js'
 import { explainRule } from './glossary.js'
+import RuleIcon from './RuleIcon.jsx'
 import { apMonthYear, monthName, typeBreakdown } from './wording.js'
 
 /**
@@ -107,12 +108,15 @@ export default function Glance({ getJson }) {
                   const rule = explainRule(c.code)
                   return (
                     <li key={c.code}>
+                      <RuleIcon code={c.code} />
+                      <div className="cited-text">
                       <div className="cited-head">
                         <span className="cited-name">{rule ? rule.name : c.title}</span>
                         <span className="cited-count">{c.count} {c.count === 1 ? 'time' : 'times'}</span>
                       </div>
                       <div className="cited-bar"><span style={{ width: `${(c.count / most) * 100}%` }} /></div>
                       <div className="cited-code">Food code {c.code}{rule ? ` · ${c.title}` : ''}</div>
+                      </div>
                     </li>
                   )
                 })}

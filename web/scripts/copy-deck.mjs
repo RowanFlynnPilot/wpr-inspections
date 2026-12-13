@@ -91,6 +91,15 @@ export function buildDeck() {
     '**Before a restaurant is chosen**', '', quote(`${copy.EMPTY.title}. ${copy.EMPTY.body}`), '',
     '**When a search finds nothing**', '', quote(`${copy.NO_MATCH.body} ${copy.NO_MATCH.scope}`), '',
     '**When a link points to a record that is not there**', '', quote(`${copy.UNKNOWN_RECORD.title}. ${copy.UNKNOWN_RECORD.body}`), '',
+    '**Beside the drawn kitchen** (one line per category, shown when that category is chosen)', '',
+    quote(copy.KITCHEN.lit.priority), '', quote(copy.KITCHEN.lit.foundation), '', quote(copy.KITCHEN.lit.core), '',
+    quote(copy.KITCHEN.note), '',
+    '**Read out in place of the drawing, for a reader who cannot see it**', '', quote(copy.KITCHEN.alt), '',
+    '**At the foot of a printed record**', '', quote(`${copy.PRINT_FOOT} [web address]`), '',
+    '**On the monthly story graphics**', '',
+    quote(`${copy.GRAPHIC.kicker} · [month]`), '', quote(`[share] ${copy.GRAPHIC.claim}`), '',
+    quote(copy.GRAPHIC.cited), '', quote(copy.GRAPHIC.noneCited), '',
+    quote(copy.GRAPHIC.chartTitle), '', quote(copy.GRAPHIC.chartNote), '', quote(copy.GRAPHIC.source), '',
     '**On every record**', '', quote(`${copy.OWNER_NOTE.lead} ${copy.OWNER_NOTE.body} [editor's email].`), '',
     '**Footer**', '', quote(copy.FOOTER.labels), '', quote(copy.FOOTER.nonAffiliation), '')
 

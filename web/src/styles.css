@@ -333,3 +333,155 @@ body:has(.card-page) { background: transparent; }
   .flag-wordmark { height: 22px; }
   .flag-tagline { letter-spacing: 0.2em; }
 }
+
+/* ---- Rule icons: what a rule is about. One colour for all; never severity. ---- */
+.rule-icon { flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 8px; background: var(--cream); color: var(--slate); }
+.item-top { display: flex; gap: 12px; align-items: flex-start; }
+.item-top > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cited li { display: flex; gap: 12px; align-items: flex-start; }
+.cited-text { flex: 1; min-width: 0; }
+.categories .rule-icon, .glance .rule-icon { background: var(--cream); }
+
+/* ---- The drawn kitchen: the three categories on one picture. ---- */
+.categories { container-type: inline-size; }
+.kitchen { display: flex; flex-direction: column; gap: 10px; }
+.kitchen-body { display: flex; flex-direction: column; gap: 12px; }
+.kitchen-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
+@container (max-width: 640px) { .kitchen-keys { grid-template-columns: minmax(0, 1fr); } }
+.kitchen-art { display: block; width: 100%; height: auto; background: var(--white); border: 1px solid var(--line); border-radius: 8px; }
+.k-room { stroke: var(--line); stroke-width: 2; }
+.k { stroke: var(--muted); stroke-width: 1.5; opacity: 0.4; }
+.k .k-fill { fill: var(--white); }
+.kitchen[data-show='priority'] .k[data-cat='priority'],
+.kitchen[data-show='foundation'] .k[data-cat='foundation'],
+.kitchen[data-show='core'] .k[data-cat='core'] { stroke: var(--teal-dark); stroke-width: 2.25; opacity: 1; }
+.kitchen[data-show='priority'] .k[data-cat='priority'] .k-fill,
+.kitchen[data-show='foundation'] .k[data-cat='foundation'] .k-fill,
+.kitchen[data-show='core'] .k[data-cat='core'] .k-fill { fill: var(--teal-wash); }
+.kitchen-keys button {
+  text-align: left; cursor: pointer; min-height: 44px; padding: 10px 12px; border-radius: 8px;
+  border: 1.5px solid var(--line); background: var(--white);
+  display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45;
+}
+.kitchen-keys button:hover { border-color: var(--muted); }
+.kitchen-keys button[aria-pressed='true'] { border-color: var(--teal-dark); background: var(--teal-wash); }
+.kitchen-lit { display: none; font-size: 13px; color: var(--muted); }
+.kitchen-keys button[aria-pressed='true'] .kitchen-lit { display: block; }
+
+/* ---- The record: a larger name and status, set like a headline. ---- */
+@media (min-width: 961px) {
+  .head h2 { font-size: 34px; }
+  .status-sentence { font-size: 30px; line-height: 1.22; max-width: 22em; }
+}
+.status { border-top-width: 4px; padding-top: 18px; gap: 10px; }
+
+/* ---- Loading: placeholders in the shape of what is coming. ---- */
+.skeleton { background: linear-gradient(90deg, var(--hairline) 25%, var(--line) 50%, var(--hairline) 75%); background-size: 300% 100%; }
+.record-skeleton { display: flex; flex-direction: column; gap: 14px; }
+.record-skeleton .sk-title { height: 34px; width: 60%; }
+.record-skeleton .sk-line { height: 14px; width: 40%; }
+.record-skeleton .sk-status { height: 96px; margin-top: 8px; }
+.record-skeleton .sk-item { height: 132px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  .skeleton { animation: shimmer 1.4s linear infinite; }
+  .k, .k .k-fill { transition: opacity 220ms ease, stroke 220ms ease, fill 220ms ease, stroke-width 220ms ease; }
+  .kitchen-keys button { transition: border-color 120ms ease, background-color 120ms ease; }
+
+  /* The timeline draws itself: the line runs out, then each marker lands. */
+  @keyframes draw { from { transform: scaleX(0); } to { transform: none; } }
+  @keyframes land { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+  .timeline li::before { transform-origin: left; animation: draw 260ms ease-out both; animation-delay: calc(200ms + var(--i, 0) * 110ms); }
+  .timeline li .marker { animation: land 260ms cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(260ms + var(--i, 0) * 110ms); }
+  .timeline-date { animation: settle 260ms ease-out both; animation-delay: calc(300ms + var(--i, 0) * 110ms); }
+  .core ul { animation: settle 220ms ease-out both; }
+}
+
+/* Phone: the record rises over the list like a sheet. */
+@media (max-width: 960px) {
+  .has-selection .detail { border-radius: 16px 16px 8px 8px; box-shadow: 0 -2px 24px rgb(0 0 0 / 0.08); }
+  .back { position: sticky; top: 8px; z-index: 2; }
+}
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  @keyframes rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .has-selection .detail { animation: rise 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+}
+
+/* ---- Dark: set by index.html (follows the device when the page stands alone). ---- */
+:root { color-scheme: light; }
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --cream: #131918;
+    --white: #1C2422;
+    --ink: #ECE8DD;
+    --muted: #A9B3AF;
+    --teal: #5DB3A6;
+    --teal-dark: #8AD0C4;
+    --teal-wash: #213F3A;
+    --line: #3B4643;
+    --hairline: #2A3331;
+    --slate: #C5CBCC;
+  }
+  /* WPR's seal and wordmark are dark artwork: keep them on a light plate. */
+  :root[data-theme='dark'] .flag { background: #fff; border-color: #32373C; }
+  :root[data-theme='dark'] .flag-tagline { color: #32373C; }
+  :root[data-theme='dark'] footer img, :root[data-theme='dark'] .card-flag img { background: #fff; border-radius: 50%; }
+  :root[data-theme='dark'] .has-selection .detail { box-shadow: none; }
+}
+
+/* ---- Print: one clean sheet for the open record. ---- */
+.print-foot { font-size: 11px; line-height: 1.5; color: #444; border-top: 1px solid #999; padding-top: 8px; }
+@media print {
+  @page { margin: 14mm; }
+  .flag { border-top-width: 3px; padding: 6px 0; }
+  /* The demo banner and the footer (source, contact) always print. */
+  .flag-tagline, .glance, .kitchen-art, .kitchen-lit, .kitchen > .muted, .rule-icon, .owner { display: none !important; }
+  .wrap { gap: 12px; }
+  .masthead h1 { font-size: 14px; font-family: var(--body); text-transform: uppercase; letter-spacing: 0.08em; }
+  .record { gap: 14px; }
+  .head h2 { font-size: 26px; }
+  .status-sentence { font-size: 20px; }
+  .kitchen-body { display: block; }
+  .kitchen-keys button { border: 0; padding: 0; min-height: 0; background: none; }
+  .categories { padding: 0; background: none; font-size: 12px; }
+  .item { padding: 10px 12px; }
+}
+/* ---- Story graphics: fixed-size pictures, photographed by build/story_graphics.py. ---- */
+body:has(.graphic) { background: var(--cream); }
+.graphic {
+  position: relative; overflow: hidden; width: 1200px; font-family: var(--body); color: var(--ink);
+  background: var(--cream); padding: 44px 56px 36px; display: flex; flex-direction: column; gap: 28px;
+}
+.graphic-social { height: 630px; }
+.graphic-chart { height: 675px; }
+.graphic-flag { display: flex; align-items: center; gap: 16px; background: #fff; border-top: 6px solid var(--slate); border-bottom: 1px solid var(--slate); padding: 14px 20px 12px; }
+.graphic-wordmark { height: 30px; width: auto; }
+.graphic-flag span { margin-left: auto; font-family: var(--mono); font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.graphic-social-body { flex: 1; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.graphic-number { font-family: var(--display); font-weight: 600; font-size: 220px; line-height: 0.9; color: var(--teal-dark); font-variant-numeric: tabular-nums; }
+.graphic-claim { font-family: var(--display); font-weight: 500; font-size: 38px; line-height: 1.15; margin-top: 12px; max-width: 12em; }
+.graphic-of { font-family: var(--mono); font-size: 18px; color: var(--muted); margin-top: 10px; }
+.graphic-cited { display: flex; flex-direction: column; gap: 14px; }
+.graphic-label { font-family: var(--mono); font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.graphic-rule { display: flex; align-items: center; gap: 16px; background: var(--white); border-radius: 10px; padding: 14px 18px; }
+.graphic-rule .rule-icon { width: 52px; height: 52px; padding: 10px; }
+.graphic-rule-name { flex: 1; font-weight: 600; font-size: 24px; line-height: 1.2; }
+.graphic-rule-count { font-family: var(--mono); font-size: 18px; color: var(--muted); white-space: nowrap; }
+.graphic-foot { display: flex; justify-content: space-between; font-size: 16px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.graphic-demo {
+  position: absolute; top: 0; right: 0; background: var(--ink); color: var(--cream);
+  font-family: var(--mono); font-size: 15px; padding: 8px 18px; border-radius: 0 0 0 10px;
+}
+.graphic-chart-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.graphic-chart-body h1 { font-family: var(--display); font-weight: 600; font-size: 34px; line-height: 1.15; }
+.graphic-chart-body p { font-size: 16px; color: var(--muted); }
+.graphic-plot { flex: 1; min-height: 0; display: flex; gap: 12px; align-items: stretch; }
+.graphic-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.graphic-col-value { font-family: var(--mono); font-size: 18px; font-weight: 500; }
+.graphic-col-bar { flex: 1; width: 100%; display: flex; align-items: flex-end; border-bottom: 2px solid var(--slate); }
+.graphic-col-bar span { display: block; width: 100%; min-height: 3px; border-radius: 6px 6px 0 0; background: var(--line); }
+.graphic-col.is-current .graphic-col-bar span { background: var(--teal-dark); }
+.graphic-col-month { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+.graphic-col-n { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }

@@ -470,3 +470,85 @@ def test_editors_note_is_labelled_dated_and_only_on_its_record(page, site):
     page.reload()
     page.wait_for_selector(".head h2")
     assert page.locator(".ed-note").count() == 0
+
+
+# --- Illustration, icons, theme, loading and story graphics ---
+
+def test_kitchen_drawing_lights_one_category_at_a_time(page):
+    kitchen = page.locator(".kitchen")
+    assert kitchen.get_attribute("data-show") == "priority"
+    assert kitchen.locator("svg").get_attribute("aria-label").startswith("Drawing of a restaurant kitchen")
+    keys = kitchen.locator(".kitchen-keys button")
+    assert keys.count() == 3                                   # the county's three, no more
+    core = page.get_by_role("button", name="Core. General sanitation")
+    core.click()
+    assert kitchen.get_attribute("data-show") == "core"
+    assert core.get_attribute("aria-pressed") == "true"
+    assert kitchen.locator(".kitchen-keys button[aria-pressed='true']").count() == 1
+    assert "cracked tile" in core.inner_text()
+    assert "not a picture of any restaurant" in kitchen.inner_text()
+
+
+def test_rule_icons_are_decoration_and_share_one_colour(page, site):
+    page.goto(site + "#DEMO-RIVER5")
+    page.reload()
+    page.wait_for_selector(".items .item")
+    page.get_by_role("button", name="Show details for Oct. 6, 2026").click()
+    icons = page.locator(".item .rule-icon")
+    assert icons.count() >= 2
+    assert set(icons.evaluate_all("els => els.map(e => e.getAttribute('aria-hidden'))")) == {"true"}
+    # Priority, priority foundation and core items are drawn in the same colour.
+    assert len(set(icons.evaluate_all("els => els.map(e => getComputedStyle(e).color)"))) == 1
+
+
+def test_theme_is_light_unless_asked_or_standing_alone_on_a_dark_device(browser, site):
+    def theme(url, scheme):
+        context = browser.new_context(color_scheme=scheme)
+        pg = context.new_page()
+        pg.goto(url)
+        pg.wait_for_selector(".result")
+        found = pg.evaluate("[document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor]")
+        context.close()
+        return found
+
+    assert theme(site, "light") == ["light", "rgb(246, 242, 233)"]
+    assert theme(site, "dark")[0] == "dark"                    # standing alone: follows the device
+    assert theme(site + "?theme=light", "dark")[0] == "light"
+    assert theme(site + "?theme=dark", "light") == ["dark", "rgb(19, 25, 24)"]
+
+    # Inside an embed the page around it is light, so the lookup stays light.
+    context = browser.new_context(color_scheme="dark")
+    pg = context.new_page()
+    pg.set_content(f'<iframe src="{site}" style="width:900px;height:900px"></iframe>')
+    frame = pg.frame_locator("iframe")
+    frame.locator(".result").first.wait_for()
+    assert frame.locator("html").get_attribute("data-theme") == "light"
+    context.close()
+
+
+def test_a_loading_record_shows_placeholders_and_says_so(page, site):
+    held = []
+    page.route("**/data/facility/DEMO-MAPLE4.json", lambda route: held.append(route))
+    page.get_by_role("button", name="Maple Fork Diner").click()
+    waiting = page.locator(".record-skeleton")
+    waiting.wait_for()
+    assert waiting.get_attribute("role") == "status"
+    assert "Loading the record for Maple Fork Diner" in waiting.text_content()
+    held[0].continue_()
+    page.wait_for_selector(".head h2")
+    assert page.locator(".record-skeleton").count() == 0
+
+
+@pytest.mark.parametrize("kind,height", [("social", 630), ("chart", 675)])
+def test_story_graphics_are_fixed_size_countywide_and_stamped_as_demo(page, site, kind, height):
+    names_in_data = names(page)
+    page.goto(f"{site}?graphic={kind}&month=2026-11")
+    graphic = page.locator(".graphic[data-ready]")
+    graphic.wait_for()
+    box = graphic.bounding_box()
+    assert (round(box["width"]), round(box["height"])) == (1200, height)
+    text = graphic.inner_text()
+    assert "NOVEMBER 2026" in text.upper() and "40%" in text
+    assert "Every figure here is invented" in text             # demo data never passes as real
+    assert not [n for n in names_in_data if n in text]         # no restaurant is named
+    assert page.locator(".result").count() == 0

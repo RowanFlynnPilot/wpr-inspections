@@ -7,9 +7,11 @@ import {
 } from './config.js'
 import {
   CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NO_MATCH, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
-  SEARCH_HINT, UNKNOWN_RECORD,
+  PRINT_FOOT, SEARCH_HINT, UNKNOWN_RECORD,
 } from './copy.js'
 import Glance from './Glance.jsx'
+import Kitchen from './Kitchen.jsx'
+import RuleIcon from './RuleIcon.jsx'
 import Timeline from './Timeline.jsx'
 import { explainRule } from './glossary.js'
 import {
@@ -235,7 +237,13 @@ export default function App() {
             )}
             {!picked && <EmptyDetail unknown={Boolean(index && pickedId)} />}
             {!picked && SHOW_GLANCE && <Glance getJson={getJson} />}
-            {picked && !detail && !detailFailed && <p className="muted">Loading…</p>}
+            {picked && !detail && !detailFailed && (
+              <div className="record-skeleton" role="status">
+                <span className="sr-only">Loading the record for {picked.name}…</span>
+                <div className="skeleton sk-title" /><div className="skeleton sk-line" />
+                <div className="skeleton sk-status" /><div className="skeleton sk-item" />
+              </div>
+            )}
             {picked && detailFailed && (
               <div className="empty" role="alert">
                 <h2>{picked.name}</h2>
@@ -405,6 +413,10 @@ function Detail({ facility, threshold }) {
         <button type="button" className="toggle" onClick={() => window.print()}>Print this record</button>
       </div>
 
+      <p className="print-only print-foot">
+        {PRINT_FOOT} {`${window.location.origin}${window.location.pathname}#${encodeURIComponent(facility.id)}`}
+      </p>
+
       <aside className="owner">
         <strong>{OWNER_NOTE.lead}</strong> {OWNER_NOTE.body} <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Inspection record: ${facility.name}`)}`}>{CONTACT_EMAIL}</a>.
       </aside>
@@ -416,8 +428,13 @@ function Item({ violation: v, tags }) {
   const rule = SHOW_RULE_EXPLAINERS ? explainRule(v.code) : null
   return (
     <div className="item">
-      <div className="item-meta">{categoryLabel(v.category)} · Food code {v.code}</div>
-      <div className="item-title">{v.title}</div>
+      <div className="item-top">
+        <RuleIcon code={v.code} />
+        <div>
+          <div className="item-meta">{categoryLabel(v.category)} · Food code {v.code}</div>
+          <div className="item-title">{v.title}</div>
+        </div>
+      </div>
       {rule && <p className="rule"><span>What this rule covers</span> {rule.covers}</p>}
       <p>{v.observation}</p>
       {v.correction && <p className="correction"><strong>Correction:</strong> {v.correction}</p>}
@@ -494,7 +511,8 @@ function Tags({ tags }) {
 function Categories() {
   return (
     <section className="categories">
-      {GUIDE.map((group) => (
+      <Kitchen />
+      {GUIDE.slice(1).map((group) => (
         <div className="guide-group" key={group.heading}>
           <h3>{group.heading}</h3>
           {group.items.map(([lead, text]) => (

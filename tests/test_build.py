@@ -403,3 +403,36 @@ def test_notes_reach_only_their_own_record(tmp_path):
     plain = build_detail(json.loads(
         (FIXTURES / "demo_archive" / "DEMO-CEDAR7.json").read_text("utf-8")), demo=True)
     assert {k: v for k, v in cedar.items() if k != "notes"} == {k: v for k, v in plain.items() if k != "notes"}
+
+
+# --- Story graphics (build/story_graphics.py) ---
+
+def test_newsletter_block_is_countywide_stamped_and_links_only_when_given():
+    from build.story_graphics import newsletter_block
+    summary = {
+        "month": "2026-11", "inspections": 5, "no_priority_count": 2, "no_priority_share": 0.4,
+        "priority_codes": [{"code": "2-301.14", "title": "WHEN TO WASH", "count": 2},
+                           {"code": "3-501.16 (A)", "title": "TCS FOOD <COLD>", "count": 1}],
+        "persistent": [{"name": "Cedar Lane Grill"}],
+    }
+    block = newsletter_block(summary, demo=True)
+    assert "November 2026" in block and ">40%<" in block and "(2 of 5)" in block
+    assert "2 times" in block and "1 time<" in block
+    assert "&lt;Cold&gt;" in block                              # county text is escaped, never trusted as HTML
+    assert "Cedar Lane Grill" not in block                      # nothing but countywide figures
+    assert "Every figure here is invented" in block
+    assert "<a " not in block
+    real = newsletter_block(summary, demo=False, link="https://example.org/lookup?a=1&b=2")
+    assert "invented" not in real
+    assert 'href="https://example.org/lookup?a=1&amp;b=2"' in real
+
+
+def test_story_graphics_refuse_a_month_that_was_not_built(tmp_path):
+    from build.story_graphics import GraphicsProblem, load_summary
+    with pytest.raises(GraphicsProblem, match="Build the embed first"):
+        load_summary(tmp_path)
+    data = tmp_path / "data" / "month"
+    data.mkdir(parents=True)
+    (data / "index.json").write_text('{"months": ["2026-10"]}', "utf-8")
+    with pytest.raises(GraphicsProblem, match="no summary for 2026-11"):
+        load_summary(tmp_path, "2026-11")

@@ -90,3 +90,23 @@ def test_story_card(page, site):  # noqa: F811
     page.goto(site + "?card=DEMO-HALVO2")
     page.wait_for_selector(".card .status-sentence")
     audit(page)
+
+
+def test_dark_theme_record_and_list(page, site):  # noqa: F811
+    page.goto(site + "?theme=dark")
+    page.locator(".glance-number").wait_for()
+    page.get_by_role("button", name="Priority foundation.").click()
+    audit(page)
+    page.goto(site + "?theme=dark#DEMO-RIVER5")
+    page.reload()
+    page.wait_for_selector(".head h2")
+    page.get_by_role("button", name="Show details for Oct. 6, 2026 · Routine").click()
+    audit(page)
+
+
+def test_story_graphics(page, site):  # noqa: F811
+    for kind in ("social", "chart"):
+        page.set_viewport_size({"width": 1200, "height": 700})
+        page.goto(f"{site}?graphic={kind}")
+        page.locator(".graphic[data-ready]").wait_for()
+        audit(page)

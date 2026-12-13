@@ -4,7 +4,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <meta name="color-scheme" content="light" />
+    <script>
+      // Light or dark. ?theme=light|dark|auto decides. With no choice given,
+      // the page follows the device when it stands alone and stays light
+      // inside an embed, because the page around an embed is light.
+      (function () {
+        var params = new URLSearchParams(location.search)
+        // The story graphics are always light: they are made to be photographed.
+        var asked = params.get("graphic") ? "light" : params.get("theme")
+        var mode = /^(light|dark|auto)$/.test(asked) ? asked : (window.parent === window ? "auto" : "light")
+        var dark = window.matchMedia("(prefers-color-scheme: dark)")
+        function apply() {
+          document.documentElement.dataset.theme = mode === "dark" || (mode === "auto" && dark.matches) ? "dark" : "light"
+        }
+        apply()
+        if (mode === "auto") dark.addEventListener("change", apply)
+      })()
+    </script>
     <title>Restaurant inspections | Wausau Pilot &amp; Review</title>
     <meta name="description" content="Look up a Marathon County restaurant to see what health inspectors found, in the county's own terms. No scores, no rankings." />
     <meta property="og:title" content="Restaurant inspections | Wausau Pilot &amp; Review" />
@@ -29,7 +45,7 @@
       // script is still downloading; shared.js picks the responses up.
       (function () {
         var q = new URLSearchParams(location.search)
-        if (q.get("card") || q.get("mode") === "search") return
+        if (q.get("card") || q.get("mode") === "search" || q.get("graphic")) return
         window.__wprEarly = {}
         ;["index.json", "meta.json"].forEach(function (name) {
           window.__wprEarly[name] = fetch("data/" + name)

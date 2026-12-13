@@ -50,6 +50,40 @@ Source: `web/src/copy.js`
 
 > That record is not in the lookup. The link may be out of date, or the license may have changed. Search by name to find the current record.
 
+**Beside the drawn kitchen** (one line per category, shown when that category is chosen)
+
+> In the drawing: cooking on the range, keeping food cold in the cooler and washing hands at the sink.
+
+> In the drawing: the soap and paper towels at the hand sink, and the thermometers.
+
+> In the drawing: the floor with its cracked tile, the wall tile and the ceiling light.
+
+> The drawing shows the kind of thing each category covers. It is not a picture of any restaurant.
+
+**Read out in place of the drawing, for a reader who cannot see it**
+
+> Drawing of a restaurant kitchen: a cooler, a range with a pan on it, a hand sink with soap and paper towels, two thermometers, a tiled wall and floor, and a ceiling light.
+
+**At the foot of a printed record**
+
+> Printed from the Wausau Pilot & Review restaurant inspections lookup. Every item and label is from the Marathon County Health Department's inspection reports. An inspection records one visit on one day. This record online: [web address]
+
+**On the monthly story graphics**
+
+> Marathon County restaurant inspections · [month]
+
+> [share] of inspections recorded no priority violation
+
+> Rules inspectors cited most often
+
+> No priority violations were recorded this month.
+
+> Share of inspections with no priority violation, by month
+
+> Months with few inspections swing more. Months with none are left out.
+
+> Source: Marathon County Health Department inspection reports
+
 **On every record**
 
 > Own or manage this restaurant? This page repeats what the county's reports say. If it does not match your report, or you have a question about your record, write to [editor's email].

@@ -73,6 +73,19 @@ export const GUIDE = [
   },
 ]
 
+// The drawn kitchen beside the three categories. `lit` says which parts of the
+// drawing light up for each category; `alt` describes the drawing for a
+// reader who cannot see it.
+export const KITCHEN = {
+  alt: 'Drawing of a restaurant kitchen: a cooler, a range with a pan on it, a hand sink with soap and paper towels, two thermometers, a tiled wall and floor, and a ceiling light.',
+  lit: {
+    priority: 'In the drawing: cooking on the range, keeping food cold in the cooler and washing hands at the sink.',
+    foundation: 'In the drawing: the soap and paper towels at the hand sink, and the thermometers.',
+    core: 'In the drawing: the floor with its cracked tile, the wall tile and the ceiling light.',
+  },
+  note: 'The drawing shows the kind of thing each category covers. It is not a picture of any restaurant.',
+}
+
 // Followed by the editor's email address.
 export const OWNER_NOTE = {
   lead: 'Own or manage this restaurant?',
@@ -84,6 +97,21 @@ export const SEARCH_UNIT = {
   label: 'What did inspectors find at a Marathon County restaurant?',
   note: "County inspection reports, in the county's own terms. No scores, no rankings.",
 }
+
+// The pictures made for the monthly story (social card and chart).
+export const GRAPHIC = {
+  kicker: 'Marathon County restaurant inspections',
+  claim: 'of inspections recorded no priority violation',
+  cited: 'Rules inspectors cited most often',
+  noneCited: 'No priority violations were recorded this month.',
+  chartTitle: 'Share of inspections with no priority violation, by month',
+  chartNote: 'Months with few inspections swing more. Months with none are left out.',
+  source: 'Source: Marathon County Health Department inspection reports',
+  demo: 'Demonstration data. Every figure here is invented.',
+}
+
+// At the foot of a printed record, followed by the record's web address.
+export const PRINT_FOOT = "Printed from the Wausau Pilot & Review restaurant inspections lookup. Every item and label is from the Marathon County Health Department's inspection reports. An inspection records one visit on one day. This record online:"
 
 export const FOOTER = {
   labels: "Categories and the “repeat” and “corrected” labels are the inspector's. Wausau Pilot & Review does not score or rank restaurants.",
