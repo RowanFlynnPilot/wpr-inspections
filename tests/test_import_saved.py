@@ -118,3 +118,114 @@ def test_empty_folder_and_duplicates_raise(folder, tmp_path):
     shutil.copy(folder / "3 AMIGOS.html", folder / "copy.html")
     with pytest.raises(ImportProblem, match="in the folder twice"):
         import_saved(folder, tmp_path / "archive", "2026-12-01")
+
+
+# ------------------------------------------- the check and the county's list
+
+from scraper.county_list import (  # noqa: E402
+    COLUMNS, CountyListProblem, checklist, read_county_list, same_place)
+from scraper.import_saved import format_review, is_ready, main, review_folder  # noqa: E402
+
+
+def county_file(path, rows, header=COLUMNS):
+    from datetime import datetime
+    from openpyxl import Workbook
+    book = Workbook()
+    sheet = book.active
+    sheet.append(list(header))
+    for name, street, city, kind, day in rows:
+        sheet.append([name, street, city, "54448", kind, datetime.fromisoformat(day)])
+    book.save(path)
+    return path
+
+
+LISTED = [
+    ("3 Amigos", "668 Maratech Av", "MARATHON", "Routine", "2026-03-03"),
+    ("ZEPHYR MART", "1 MAIN ST", "WAUSAU", "Other", "2026-03-09"),
+    ("3 AMIGOS", "668 MARATECH AV", "MARATHON", "Re-inspection", "2026-03-20"),
+    ("3 AMIGOS", "12 OTHER RD", "WAUSAU", "Routine", "2026-03-05"),
+]
+
+
+def test_check_lists_every_gap_at_once_and_writes_nothing(tmp_path):
+    saved = tmp_path / "saved"
+    saved.mkdir()
+    shutil.copy(FIXTURES / FACILITY, saved / "facility.html")
+    shutil.copy(FIXTURES / REPORT, saved / "report.html")
+    (saved / "stray.html").write_text("<html>the list page</html>", encoding="utf-8")
+    out = tmp_path / "archive"
+    review = review_folder(saved, lambda fid: archive.load_facility(out, fid))
+    text = format_review(review)
+    assert not is_ready(review)
+    assert "stray.html: not a facility page or an inspection report" in text
+    for wanted in ("2025-03-11  Routine", "2024-05-13  Routine", "2023-05-01  Routine"):
+        assert wanted in text
+    assert "2026-03-03  Routine" not in text          # that one is in the folder
+    assert text.endswith("Not ready. Nothing has been written.")
+    assert not out.exists()
+
+
+def test_check_passes_a_folder_the_import_accepts(folder, tmp_path, capsys):
+    out = tmp_path / "archive"
+    review = review_folder(folder, lambda fid: archive.load_facility(out, fid))
+    assert is_ready(review)
+    assert "3 AMIGOS, 668 MARATECH AV, MARATHON, WI 54448: 1 saved, 0 already archived" in format_review(review)
+    with pytest.raises(SystemExit) as stop:
+        main([str(folder), "--archive", str(out), "--check"])
+    assert stop.value.code == 0 and "Ready to import." in capsys.readouterr().out
+    assert not out.exists()
+    import_saved(folder, out, "2026-12-01", log=lambda _: None)      # and the import agrees
+
+
+def test_check_reports_an_orphan_report_and_a_changed_archive(folder, tmp_path):
+    out = tmp_path / "archive"
+    import_saved(folder, out, "2026-12-01", log=lambda _: None)
+    html = (FIXTURES / REPORT).read_text(encoding="utf-8").replace(
+        'inspectionDateCF1">Mar 3, 2026<', 'inspectionDateCF1">Mar 4, 2026<')
+    (folder / "odd.html").write_text(html, encoding="utf-8")
+    review = review_folder(folder, lambda fid: archive.load_facility(out, fid))
+    assert any("no Routine on 2026-03-04 in its history" in p for p in review["problems"])
+    assert review["facilities"][0]["stored"] == [("2026-03-03", "Routine")]
+
+    (folder / "odd.html").unlink()
+    (folder / "3 AMIGOS.html").unlink()
+    review = review_folder(folder, lambda fid: archive.load_facility(out, fid))
+    assert any("that facility's page is not in the folder" in p for p in review["problems"])
+
+
+def test_county_list_is_read_strictly(tmp_path):
+    visits = read_county_list(county_file(tmp_path / "march.xlsx", LISTED))
+    assert visits[0] == {"name": "3 Amigos", "address": "668 Maratech Av", "city": "MARATHON",
+                         "zip": "54448", "type": "Routine", "date": "2026-03-03"}
+    assert [v["type"] for v in visits] == ["Routine", "Other", "Re-inspection", "Routine"]   # as the county wrote them
+    with pytest.raises(CountyListProblem, match="expected the columns"):
+        read_county_list(county_file(tmp_path / "bad.xlsx", LISTED, header=("Name", "Address") + COLUMNS[2:]))
+    with pytest.raises(CountyListProblem, match="lists no visits"):
+        read_county_list(county_file(tmp_path / "empty.xlsx", []))
+
+
+def test_checklist_is_alphabetical_and_marks_only_what_the_archive_holds(folder, tmp_path):
+    out = tmp_path / "archive"
+    import_saved(folder, out, "2026-12-01", log=lambda _: None)
+    visits = read_county_list(county_file(tmp_path / "march.xlsx", LISTED))
+    text = checklist(visits, archive.load_all(out), "March 2026")
+    assert "4 visits at 3 places" in text
+    heads = [line for line in text.splitlines() if line.startswith("## ")]
+    assert heads == ["## 3 AMIGOS", "## 3 Amigos", "## ZEPHYR MART"]
+    assert "668 Maratech Av, MARATHON (archived as RMEH-CANN2L)" in text
+    assert "- [x] 2026-03-03  Routine (an inspection on this date is already archived)" in text
+    assert "- [ ] 2026-03-20  Re-inspection" in text
+    # Same name at another address is another place: never matched to this record.
+    assert "12 OTHER RD, WAUSAU\n" in text and "- [ ] 2026-03-05  Routine" in text
+    assert not same_place(visits[3], archive.load_all(out)["RMEH-CANN2L"])
+    assert checklist(visits, {}).count("[x]") == 0
+
+
+def test_check_against_the_county_list_names_places_not_saved(folder, tmp_path):
+    visits = read_county_list(county_file(tmp_path / "march.xlsx", LISTED))
+    review = review_folder(folder, lambda fid: None)
+    text = format_review(review, visits)
+    assert "ZEPHYR MART, 1 MAIN ST, WAUSAU: 2026-03-09 Other" in text
+    assert "3 AMIGOS, 12 OTHER RD, WAUSAU: 2026-03-05 Routine" in text
+    assert "668 Maratech Av, MARATHON:" not in text
+    assert "Every place on the county's list has a page" in format_review(review, visits[:1])

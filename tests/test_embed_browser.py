@@ -681,3 +681,39 @@ def test_a_story_card_says_when_the_restaurant_has_replied(page, site):
     page.goto(site + "?card=DEMO-RIVER5")
     page.wait_for_selector(".card .status-sentence")
     assert "sent a reply" not in page.locator(".card").inner_text()
+
+
+def test_a_result_row_shows_it_opens_a_record_and_the_record_is_named(page, site):
+    page.goto(site)
+    row = page.locator(".result").first
+    row.wait_for()
+    edge = row.evaluate("el => { const s = getComputedStyle(el, '::after');"
+                        " return [s.content, s.borderTopWidth, s.position] }")
+    assert edge == ['""', "2px", "absolute"]
+    assert page.locator("article.detail").get_attribute("aria-label") == "Inspection record"
+    page.goto(site + "#DEMO-HALVO2")
+    page.reload()
+    page.wait_for_selector(".head h2")
+    assert (page.locator("article.detail").get_attribute("aria-label")
+            == "Inspection record for Halvorsen's Supper Club")
+
+
+def test_a_page_loaded_off_screen_shows_its_record_without_animating(browser, site):
+    """A hidden page never advances an entrance animation: it must not start one."""
+    names = "() => [...document.querySelectorAll('.record > *')].map(e => getComputedStyle(e).animationName)"
+    shown = browser.new_context().new_page()
+    shown.goto(site + "#DEMO-HALVO2")
+    shown.wait_for_selector(".head h2")
+    assert "motion" in shown.evaluate("document.documentElement.className")
+    assert set(shown.evaluate(names)) == {"settle"}
+    shown.context.close()
+
+    context = browser.new_context()
+    context.add_init_script("Object.defineProperty(Document.prototype, 'hidden', { get: () => true })")
+    hidden = context.new_page()
+    hidden.goto(site + "#DEMO-HALVO2")
+    hidden.wait_for_selector(".head h2")
+    assert "motion" not in hidden.evaluate("document.documentElement.className")
+    assert set(hidden.evaluate(names)) == {"none"}
+    assert hidden.locator(".status-sentence").first.evaluate("el => getComputedStyle(el).opacity") == "1"
+    context.close()

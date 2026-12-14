@@ -102,7 +102,15 @@ mark {
   text-align: left; cursor: pointer; min-height: 64px; padding: 12px 14px; border-radius: 6px;
   border: 1.5px solid var(--line); background: var(--white);
   display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
+  position: relative; padding-right: 40px;
 }
+/* A chevron at the row's edge: the row opens a record. */
+.result::after {
+  content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px;
+  border-top: 2px solid var(--muted); border-right: 2px solid var(--muted);
+  transform: translateY(-50%) rotate(45deg);
+}
+.result[aria-pressed='true']::after { border-color: var(--teal-dark); }
 .result:hover { border-color: var(--muted); }
 .result[aria-pressed='true'] { border-color: var(--teal-dark); background: var(--teal-wash); }
 .result-name { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
@@ -283,16 +291,19 @@ body:has(.card-page) { background: transparent; }
 .unit button { flex: none; height: 44px; padding: 0 16px; cursor: pointer; border-radius: 6px; border: 1.5px solid var(--teal-dark); background: var(--teal-dark); color: var(--white); font-weight: 600; }
 .unit button:hover { background: var(--ink); border-color: var(--ink); }
 
-/* Motion: a record settles in; bars grow once. Off for reduced motion. */
+/* Motion: a record settles in; bars grow once. Off for reduced motion, and
+   off unless the page was on screen when it loaded (html.motion, set in
+   index.html): a page that is not being shown does not advance animations,
+   and one stalled at its first frame would leave the record blank. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes settle { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
-  .record > *, .glance-body > *, .card > * { animation: settle 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .motion .record > *, .motion .glance-body > *, .motion .card > * { animation: settle 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .record > :nth-child(2), .glance-body > :nth-child(2), .card > :nth-child(2) { animation-delay: 40ms; }
   .record > :nth-child(3), .glance-body > :nth-child(3), .card > :nth-child(3) { animation-delay: 80ms; }
   .record > :nth-child(n+4), .glance-body > :nth-child(n+4), .card > :nth-child(n+4) { animation-delay: 120ms; }
-  .history-detail { animation: settle 220ms ease-out both; }
-  .meter span, .cited-bar span { transform-origin: left; animation: grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms both; }
+  .motion .history-detail { animation: settle 220ms ease-out both; }
+  .motion .meter span, .motion .cited-bar span { transform-origin: left; animation: grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms both; }
 }
 
 .print-only { display: none !important; }
@@ -395,10 +406,10 @@ body:has(.card-page) { background: transparent; }
   /* The timeline draws itself: the line runs out, then each marker lands. */
   @keyframes draw { from { transform: scaleX(0); } to { transform: none; } }
   @keyframes land { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
-  .timeline li::before { transform-origin: left; animation: draw 260ms ease-out both; animation-delay: calc(200ms + var(--i, 0) * 110ms); }
-  .timeline li .marker { animation: land 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(260ms + var(--i, 0) * 110ms); }
-  .timeline-date { animation: settle 260ms ease-out both; animation-delay: calc(300ms + var(--i, 0) * 110ms); }
-  .core ul { animation: settle 220ms ease-out both; }
+  .motion .timeline li::before { transform-origin: left; animation: draw 260ms ease-out both; animation-delay: calc(200ms + var(--i, 0) * 110ms); }
+  .motion .timeline li .marker { animation: land 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(260ms + var(--i, 0) * 110ms); }
+  .motion .timeline-date { animation: settle 260ms ease-out both; animation-delay: calc(300ms + var(--i, 0) * 110ms); }
+  .motion .core ul { animation: settle 220ms ease-out both; }
 }
 
 /* Phone: the record rises over the list like a sheet. */
@@ -407,7 +418,7 @@ body:has(.card-page) { background: transparent; }
 }
 @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
   @keyframes rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-  .has-selection .detail { animation: rise 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .motion .has-selection .detail { animation: rise 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 }
 
 /* ---- Dark: set by index.html (follows the device when the page stands alone). ---- */

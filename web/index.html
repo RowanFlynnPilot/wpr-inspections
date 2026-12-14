@@ -18,6 +18,8 @@
           document.documentElement.dataset.theme = mode === "dark" || (mode === "auto" && dark.matches) ? "dark" : "light"
         }
         apply()
+        // Entrance animations only when the page is on screen as it loads.
+        if (!document.hidden) document.documentElement.classList.add("motion")
         if (mode === "auto") dark.addEventListener("change", apply)
       })()
     </script>

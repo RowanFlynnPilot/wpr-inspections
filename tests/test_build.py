@@ -251,6 +251,26 @@ def test_story_notes_state_the_month_and_name_only_the_allowed_lists(demo_archiv
         assert word not in facts
 
 
+def test_story_notes_say_when_a_named_restaurant_has_replied(demo_archive):
+    from build.replies import load_replies
+    from build.story_notes import story_notes
+    replies = load_replies(FIXTURES / "demo_replies.json", demo_archive)
+    summary = build_month(demo_archive, "2026-11")
+    notes = story_notes(summary, replies=replies)
+    line = next(l for l in notes.splitlines() if l.startswith("- **Halvorsen's Supper Club**"))
+    assert line.endswith("The restaurant has replied about its Nov. 12, 2026 inspection; "
+                         "the reply is printed on its record. Read it before writing.")
+    # The reply's words and how it was confirmed stay out of the notes.
+    reply = json.loads((FIXTURES / "demo_replies.json").read_text("utf-8"))["DEMO-HALVO2"][0]
+    assert reply["text"] not in notes and reply["confirmed"] not in notes
+    # Nobody else gains a mention, and without replies the notes are unchanged.
+    assert notes.count("has replied") == 1
+    assert story_notes(summary) == notes.replace(line, line.split(" The restaurant has replied")[0])
+    # A reply for a restaurant the summary does not name adds nothing.
+    other = {"DEMO-NOBODY": replies["DEMO-HALVO2"]}
+    assert story_notes(summary, replies=other) == story_notes(summary)
+
+
 def test_story_notes_for_a_quiet_month(demo_archive):
     from build.story_notes import story_notes
     notes = story_notes(build_month(demo_archive, "2026-10"))

@@ -1,11 +1,15 @@
 """Monthly summary -> plain reporting notes for the monthly story.
 
-    python -m build.story_notes YYYY-MM [--archive DIR] [-o FILE]
+    python -m build.story_notes YYYY-MM [--archive DIR] [--replies FILE] [-o FILE]
 
 Prints Markdown notes built from the same summary build_month writes: the
 month's totals, the most-cited Priority sections, and the two lists allowed
 to name a restaurant. It is a fact sheet, not a draft. It adds no adjectives,
 no ranking and no restaurant that the summary does not already name.
+
+Where a restaurant named here has sent a reply that is printed on its record,
+the note says so and which inspection the reply answers, so the reporter
+reads it before writing. The reply's text is not repeated here.
 """
 
 import argparse
@@ -13,7 +17,8 @@ import sys
 from pathlib import Path
 
 from build.build_month import build_month, previous_month
-from build.build_public import DEFAULT_ARCHIVE
+from build.build_public import DEFAULT_ARCHIVE, DEFAULT_REPLIES
+from build.replies import load_replies
 from scraper.archive import load_all
 
 AP_MONTHS = ["Jan.", "Feb.", "March", "April", "May", "June",
@@ -46,8 +51,24 @@ def totals_line(summary):
             f"({percent(summary['no_priority_share'])}) recorded no priority violation.")
 
 
-def story_notes(summary, previous=None):
-    """Pure: Markdown notes for one month. `previous` is the month before, if built."""
+def reply_note(replies, facility_id):
+    """A sentence for a named restaurant that has a reply on its record, else ''."""
+    sent = (replies or {}).get(facility_id)
+    if not sent:
+        return ""
+    about = sorted({r["about"] for r in sent})
+    which = ", ".join(ap_date(day) for day in about)
+    plural = "inspections" if len(about) > 1 else "inspection"
+    return (f" The restaurant has replied about its {which} {plural}; "
+            f"the reply is printed on its record. Read it before writing.")
+
+
+def story_notes(summary, previous=None, replies=None):
+    """Pure: Markdown notes for one month. `previous` is the month before, if built.
+
+    `replies` is the checked replies by Facility ID. Only restaurants the
+    summary already names are looked up in it.
+    """
     lines = [f"# Restaurant inspections, {month_name(summary['month'])}: reporting notes", ""]
     lines += ["Built from the archive. Check each named record against the county's "
               "report before publishing.", ""]
@@ -71,7 +92,7 @@ def story_notes(summary, previous=None):
     lines += ["## Persistent problems (may be named)", ""]
     if summary["persistent"]:
         lines += [f"- **{p['name']}**, {p['address']}. {p['type']} inspection "
-                  f"{ap_date(p['date'])}. {p['reason']}."
+                  f"{ap_date(p['date'])}. {p['reason']}.{reply_note(replies, p['facility_id'])}"
                   for p in summary["persistent"]]
     else:
         lines.append("None this month.")
@@ -82,6 +103,7 @@ def story_notes(summary, previous=None):
               f"violation (may be named)", ""]
     if summary["streaks"]:
         lines += [f"- **{s['name']}**, {s['address']}. Routine inspection {ap_date(s['date'])}."
+                  f"{reply_note(replies, s['facility_id'])}"
                   for s in summary["streaks"]]
     else:
         lines.append("None this month.")
@@ -103,6 +125,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("month", help="YYYY-MM")
     parser.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+    parser.add_argument("--replies", type=Path, default=DEFAULT_REPLIES)
     parser.add_argument("-o", "--output", type=Path)
     args = parser.parse_args(argv)
 
@@ -110,7 +133,8 @@ def main(argv=None):
     first = date.fromisoformat(args.month + "-01")
     archived = load_all(args.archive)
     notes = story_notes(build_month(archived, args.month),
-                        build_month(archived, previous_month(first)))
+                        build_month(archived, previous_month(first)),
+                        load_replies(args.replies, archived))
     if args.output:
         args.output.write_text(notes, encoding="utf-8", newline="\n")
         print(f"wrote {args.output}")

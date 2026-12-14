@@ -261,7 +261,7 @@ export default function App() {
             </div>
           </div>
 
-          <article className="detail" ref={detailRef} tabIndex={-1} aria-label="Inspection record">
+          <article className="detail" ref={detailRef} tabIndex={-1} aria-label={picked ? `Inspection record for ${picked.name}` : 'Inspection record'}>
             {picked && (
               <button type="button" className="back" onClick={() => pick('')}>Back to search</button>
             )}

@@ -24,7 +24,7 @@ Live demo, invented data only: https://rowanflynnpilot.github.io/wpr-inspections
 | Parsers | Tested against three real pages: list page 1, one facility, one routine report. |
 | Follow Up reports, list pages 2 to 12 | Written to the structure in `CLAUDE.md`. Not yet checked against a real page. |
 | Scraper | Stops at the first request: the county portal refuses automated clients. See `DECISIONS.md`, "Portal access". |
-| Import of hand-saved pages | Tested on the real fixtures. The way to add real records while the scraper is blocked. |
+| Import of hand-saved pages | Tested on the real fixtures. The way to add real records while the scraper is blocked. Not yet run on a real month; the steps are in [docs/monthly-runbook.md](docs/monthly-runbook.md). |
 | Archive writer, status, public data, monthly summary, story notes | Tested. Build tests use invented data in `tests/fixtures/demo_archive/`. |
 | Embed | Tested in a real browser at desktop and phone width, on the invented data. |
 | Workflows | `ci.yml` tests every push. `scrape.yml` is manual only and has run in demo mode. |
@@ -54,6 +54,7 @@ scraper/
   archive.py           append-only archive reader and writer
   run.py               orchestrates a run
   import_saved.py      archive pages a person saved from their own browser
+  county_list.py       the county's monthly .xlsx -> a checklist of pages to save
 build/
   story_notes.py       monthly summary -> reporting notes
   digest.py            what the latest run added, for the newsroom
@@ -177,6 +178,36 @@ Nothing is written unless every page passes. If a report is missing, the
 message names the restaurant and the inspection dates still to save. This is
 also the way to capture a Follow Up report for a test fixture.
 
+The import stops at the first gap. To see every gap at once, without writing
+anything:
+
+```powershell
+python -m scraper.import_saved C:\path\to\folder --check
+```
+
+#### Working from the county's monthly list
+
+The county answers WPR's monthly records request with an `.xlsx` of visits:
+place, address, visit type and date, with no findings. It cannot feed the
+archive, but it says which places to open. This turns it into a checklist,
+A to Z, and ticks the visits the archive already holds:
+
+```powershell
+python -m scraper.county_list C:\path\to\county.xlsx -o out\checklist.md
+```
+
+Add the same file to the check to see which listed places have no page in
+the folder yet:
+
+```powershell
+python -m scraper.import_saved C:\path\to\folder --check --county-list C:\path\to\county.xlsx
+```
+
+A place on the list is matched to a saved page or an archived record by name
+and street address. That match only sorts the report; it archives nothing and
+joins no records. The whole month, step by step, is in
+[docs/monthly-runbook.md](docs/monthly-runbook.md).
+
 ### Notes for the monthly story
 
 ```powershell
@@ -185,7 +216,9 @@ python -m build.story_notes 2026-11
 
 Prints a fact sheet for one month: totals, the most-cited priority sections
 (no names attached), and the two lists that may name a restaurant. Add
-`-o notes.md` to save it.
+`-o notes.md` to save it. Where a restaurant named there has a reply printed
+on its record, the note says so and which inspection it answers; the reply's
+words are not repeated.
 
 ### Adding an editor's note to a record
 
