@@ -46,6 +46,18 @@ Source: `web/src/copy.js`
 
 > No restaurant matches that search. Check the spelling, or try one word of the name. Food trucks, festival stands and other mobile or temporary vendors are not in this lookup.
 
+**When a search finds nothing only because a town or letter is chosen** (example)
+
+> No restaurant matches that search in Athens. One restaurant matches when all of Marathon County is searched.
+
+> Button: Search all of Marathon County
+
+**Under the date of the most recent routine inspection** (examples)
+
+> Inspected about 2 months ago
+
+> Inspected more than a year ago
+
 **When a link points to a record that is not there**
 
 > That record is not in the lookup. The link may be out of date, or the license may have changed. Search by name to find the current record.
@@ -99,6 +111,7 @@ Source: `web/src/copy.js`
 - **Where it comes from.** Every record is an inspection report the Marathon County Health Department posted on its public portal. Each visit in a restaurant's history links to the county's own report.
 - **What is included.** Restaurants and bars the county licenses to serve meals at a fixed location. Food trucks, festival stands and other mobile or temporary vendors are not included.
 - **Whose words these are.** The category of each item, and the “repeat” and “corrected during inspection” labels, are the inspector's. Wausau Pilot & Review does not add to, soften or reclassify them. Short notes on what a rule covers are ours and are marked as such.
+- **What an inspection covers.** How food is handled, stored and kept at temperature, how clean the kitchen is, and the condition of the building and equipment, on the day of the visit. It does not rate the food, the service or the prices.
 - **What it does not do.** There is no score, grade or ranking, and no way to sort restaurants by violations. The list is alphabetical.
 - **What the status means.** It describes the most recent routine inspection and always shows that inspection's date. A follow-up visit is shown beside it with its own date.
 - **One license, one record.** History never carries over from a previous owner or license, even at the same address.
@@ -162,13 +175,13 @@ Source: `web/src/wording.js` `historySummary`
 | The visit recorded | The history line says |
 | --- | --- |
 | Nothing found | No violations found |
-| Core only | No priority violations; 2 facilities items |
+| Core only | No priority violations; 2 core items |
 | Priority foundation only | No priority violations; 1 priority foundation item |
-| Priority foundation and core | No priority violations; 1 priority foundation item, 1 facilities item |
-| Priority corrected, with core | 1 priority (corrected on site), 2 facilities items |
-| Priority repeat corrected, foundation and core | 1 priority (repeat, corrected on site), 1 priority foundation, 1 facilities item |
-| Several priority, some corrected, some repeat | 3 priority (1 marked repeat, 1 corrected on site) |
-| Priority, re-inspection required | 1 priority (follow-up required), 1 facilities item |
+| Priority foundation and core | No priority violations; 1 priority foundation item, 1 core item |
+| Priority corrected, with core | 1 priority (corrected during inspection), 2 core items |
+| Priority repeat corrected, foundation and core | 1 priority (repeat, corrected during inspection), 1 priority foundation, 1 core item |
+| Several priority, some corrected, some repeat | 3 priority (1 marked repeat, 1 corrected during inspection) |
+| Priority, re-inspection required | 1 priority (follow-up required), 1 core item |
 | Follow-up: earlier items corrected, nothing new | Earlier violations corrected; nothing new found |
 | Follow-up: an item still observed | 1 priority (follow-up required); 1 earlier item corrected |
 

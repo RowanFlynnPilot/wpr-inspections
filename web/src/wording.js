@@ -159,7 +159,7 @@ export function historySummary(inspection) {
       ? `${foundation} priority foundation`
       : `${foundation} priority foundation ${plural(foundation, 'item', 'items')}`)
   }
-  if (core) rest.push(`${core} facilities ${plural(core, 'item', 'items')}`)
+  if (core) rest.push(`${core} core ${plural(core, 'item', 'items')}`)
 
   let line
   if (priority.length === 0) {
@@ -170,8 +170,8 @@ export function historySummary(inspection) {
     const corrected = priority.filter((v) => v.corrected_during_inspection).length
     const notes = []
     if (repeats) notes.push(n === 1 ? 'repeat' : `${repeats} marked repeat`)
-    if (corrected === n) notes.push('corrected on site')
-    else if (corrected) notes.push(`${corrected} corrected on site`)
+    if (corrected === n) notes.push('corrected during inspection')
+    else if (corrected) notes.push(`${corrected} corrected during inspection`)
     if (inspection.reinspection_required) notes.push('follow-up required')
     line = [`${n} priority${notes.length ? ` (${notes.join(', ')})` : ''}`, ...rest].join(', ')
   }
@@ -197,4 +197,25 @@ export function violationTags(violation, inspection, followUp) {
 
 export function categoryLabel(category) {
   return category === 'Priority Foundation' ? 'Priority foundation' : category
+}
+
+/**
+ * How long ago a date was, in plain words: 'today', '3 days ago',
+ * 'about 5 weeks ago', 'about 9 months ago', 'more than 2 years ago'.
+ * A reader should see at once when a record is old.
+ */
+export function ageOf(iso, today = new Date()) {
+  const [year, month, day] = iso.split('-').map(Number)
+  const then = Date.UTC(year, month - 1, day)
+  const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+  const days = Math.round((now - then) / 86400000)
+  if (days < 0) return ''
+  if (days === 0) return 'today'
+  if (days === 1) return 'yesterday'
+  if (days < 14) return `${days} days ago`
+  if (days < 61) return `about ${Math.round(days / 7)} weeks ago`
+  const months = (today.getFullYear() - year) * 12 + (today.getMonth() + 1 - month) - (today.getDate() < day ? 1 : 0)
+  if (months < 12) return `about ${months} months ago`
+  if (months < 24) return months === 12 ? 'a year ago' : 'more than a year ago'
+  return `more than ${Math.floor(months / 12)} years ago`
 }

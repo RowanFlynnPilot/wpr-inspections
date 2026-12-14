@@ -13,9 +13,15 @@ function Trend({ trend, month, onPick }) {
   const shown = trend.slice(Math.max(0, upTo - GLANCE_TREND_MONTHS + 1), upTo + 1)
     .filter((t) => t.inspections > 0)
   if (shown.length < 3) return null
+  const current = shown.find((t) => t.month === month)
   return (
     <div className="trend">
       <h3>Month by month</h3>
+      {current && (
+        <div className="trend-now" aria-hidden="true">
+          {monthName(current.month)}: {Math.round(current.no_priority_share * 100)}% of {current.inspections} {current.inspections === 1 ? 'inspection' : 'inspections'}
+        </div>
+      )}
       <div className="trend-plot" role="group" aria-label="Share of inspections with no priority violation, by month">
         {shown.map((t) => {
           const percent = Math.round(t.no_priority_share * 100)
@@ -72,10 +78,7 @@ export default function Glance({ getJson }) {
   return (
     <section className="glance" aria-labelledby="glance-title">
       <div className="glance-top">
-        <div>
-          <div className="glance-kicker">Marathon County at a glance</div>
-          <h2 id="glance-title">{monthName(summary.month)}</h2>
-        </div>
+        <h2 id="glance-title">Marathon County, {monthName(summary.month)}</h2>
         <div className="glance-nav">
           <button type="button" disabled={at <= 0} onClick={() => setMonth(months[at - 1])}
             aria-label="Earlier month">&larr;</button>

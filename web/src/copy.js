@@ -30,6 +30,12 @@ export const EMPTY = {
 export const NO_MATCH = {
   body: 'No restaurant matches that search. Check the spelling, or try one word of the name.',
   scope: 'Food trucks, festival stands and other mobile or temporary vendors are not in this lookup.',
+  // The search found nothing only because a town or a letter is also chosen.
+  narrowed: (place, letter, n) => {
+    const where = [place && `in ${place}`, letter && `under ${letter === '#' ? 'numbers' : letter}`].filter(Boolean).join(' ')
+    return `No restaurant matches that search ${where}. ${n === 1 ? 'One restaurant matches' : `${n} restaurants match`} when all of Marathon County is searched.`
+  },
+  widen: 'Search all of Marathon County',
 }
 
 export const UNKNOWN_RECORD = {
@@ -42,6 +48,7 @@ export const HOW_IT_WORKS = [
   ['Where it comes from.', "Every record is an inspection report the Marathon County Health Department posted on its public portal. Each visit in a restaurant's history links to the county's own report."],
   ['What is included.', 'Restaurants and bars the county licenses to serve meals at a fixed location. Food trucks, festival stands and other mobile or temporary vendors are not included.'],
   ['Whose words these are.', "The category of each item, and the “repeat” and “corrected during inspection” labels, are the inspector's. Wausau Pilot & Review does not add to, soften or reclassify them. Short notes on what a rule covers are ours and are marked as such."],
+  ['What an inspection covers.', 'How food is handled, stored and kept at temperature, how clean the kitchen is, and the condition of the building and equipment, on the day of the visit. It does not rate the food, the service or the prices.'],
   ['What it does not do.', 'There is no score, grade or ranking, and no way to sort restaurants by violations. The list is alphabetical.'],
   ['What the status means.', "It describes the most recent routine inspection and always shows that inspection's date. A follow-up visit is shown beside it with its own date."],
   ['One license, one record.', 'History never carries over from a previous owner or license, even at the same address.'],

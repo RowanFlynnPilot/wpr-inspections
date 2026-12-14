@@ -19,7 +19,7 @@ import {
 } from './search.js'
 import { getJson, usePostHeight } from './shared.js'
 import {
-  apDate, categoryLabel, historySummary, statusSentence, streakLabel, typeLabel, violationTags,
+  ageOf, apDate, categoryLabel, historySummary, statusSentence, streakLabel, typeLabel, violationTags,
 } from './wording.js'
 
 const BASE_TITLE = document.title
@@ -141,6 +141,9 @@ export default function App() {
   }
 
   const suggestions = index && matches.length === 0 && query ? suggestFacilities(index, query) : []
+  // A town or letter can hide a restaurant the search would otherwise find.
+  const elsewhere = index && matches.length === 0 && query.trim() && (place || letter)
+    ? filterFacilities(index, query, '', '').length : 0
   const shown = matches.slice(0, limit)
   const more = Math.min(MAX_RESULTS, matches.length - shown.length)
   return (
@@ -202,10 +205,18 @@ export default function App() {
                   )}
                 </button>
               ))}
-              {index && matches.length === 0 && (
+              {index && matches.length === 0 && elsewhere > 0 && (
+                <>
+                  <p className="notice">{NO_MATCH.narrowed(place, letter, elsewhere)}</p>
+                  <button type="button" className="toggle" onClick={() => { setLetter(''); setPlace('') }}>
+                    {NO_MATCH.widen}
+                  </button>
+                </>
+              )}
+              {index && matches.length === 0 && elsewhere === 0 && (
                 <p className="notice">{NO_MATCH.body}{query.trim() && <span className="notice-scope"> {NO_MATCH.scope}</span>}</p>
               )}
-              {index && matches.length === 0 && suggestions.length > 0 && (
+              {index && matches.length === 0 && elsewhere === 0 && suggestions.length > 0 && (
                 <div className="suggest">
                   <span>Did you mean</span>
                   {suggestions.map((f) => (
@@ -215,7 +226,7 @@ export default function App() {
                   ))}
                 </div>
               )}
-              {index && matches.length === 0 && (query || letter || place) && (
+              {index && matches.length === 0 && elsewhere === 0 && (query || letter || place) && (
                 <button type="button" className="toggle" onClick={() => { setQuery(''); setLetter(''); setPlace(''); inputRef.current.focus() }}>
                   Clear the search
                 </button>
@@ -252,6 +263,9 @@ export default function App() {
               </div>
             )}
             {picked && detail && <Detail key={detail.id} facility={detail} threshold={meta.streak_threshold} />}
+            {picked && detail && (
+              <button type="button" className="back back-end" onClick={() => pick('')}>Back to search</button>
+            )}
             <Categories />
           </article>
         </div>
@@ -357,6 +371,7 @@ function Detail({ facility, threshold }) {
         <div className="status-label">
           {status ? `Most recent routine inspection · ${apDate(status.date)}` : 'Most recent routine inspection'}
         </div>
+        {status && ageOf(status.date) && <div className="status-age">Inspected {ageOf(status.date)}</div>}
         <p className="status-sentence">{statusSentence(status)}</p>
         {status && status.clean_streak >= threshold && (
           <div className="streak">{streakLabel(status.clean_streak)}</div>
@@ -431,8 +446,9 @@ function Item({ violation: v, tags }) {
       <div className="item-top">
         <RuleIcon code={v.code} />
         <div>
-          <div className="item-meta">{categoryLabel(v.category)} · Food code {v.code}</div>
+          <div className="item-cat">{categoryLabel(v.category)}</div>
           <div className="item-title">{v.title}</div>
+          <div className="item-meta">Food code {v.code}</div>
         </div>
       </div>
       {rule && <p className="rule"><span>What this rule covers</span> {rule.covers}</p>}

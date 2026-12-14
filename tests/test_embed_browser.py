@@ -182,7 +182,7 @@ def test_phone_width_shows_list_or_record_and_never_scrolls_sideways(browser, si
     page.get_by_role("button", name="Show details for Nov. 12, 2026 · Routine").click()
     assert page.evaluate(overflow) <= 0
 
-    page.get_by_role("button", name="Back to search").click()
+    page.get_by_role("button", name="Back to search").first.click()
     assert page.locator(".search-col").is_visible()
     page.wait_for_function("document.activeElement.id === 'q'", timeout=3000)
     context.close()
@@ -196,9 +196,14 @@ def test_letter_bar_narrows_and_combines_with_search(page):
     assert page.locator(".count").inner_text() == "1 of 8 restaurants, A to Z"
     page.fill("#q", "marathon")
     assert names(page) == []
+    # The letter is what hides the match, so the page says so and offers the way out.
+    assert "No restaurant matches that search under L." in page.locator(".results .notice").inner_text()
+    page.get_by_role("button", name="Search all of Marathon County").click()
+    assert bar.locator("[aria-pressed=true]").count() == 0
+    assert len(names(page)) >= 1
+    page.fill("#q", "zzzz")
     page.get_by_role("button", name="Clear the search").click()
     assert len(names(page)) == 8
-    assert bar.locator("[aria-pressed=true]").count() == 0
 
 
 def test_typed_words_are_marked_without_changing_the_text(page):
@@ -247,7 +252,7 @@ def test_embedded_record_comes_into_view_when_opened_from_far_down_the_list(brow
 def test_glance_panel_gives_county_context_and_names_no_restaurant(page):
     glance = page.locator(".glance")
     glance.locator(".glance-number").wait_for()
-    assert glance.locator("h2").inner_text() == "November 2026"
+    assert glance.locator("h2").inner_text() == "Marathon County, November 2026"
     assert glance.locator(".glance-number").inner_text() == "40%"
     assert "2 of 5" in glance.locator(".glance-claim").inner_text()
     assert glance.locator(".cited-name").all_inner_texts() == ["When to wash hands", "Hot and cold holding"]
@@ -256,7 +261,7 @@ def test_glance_panel_gives_county_context_and_names_no_restaurant(page):
         assert name not in text
 
     glance.get_by_role("button", name="Earlier month").click()
-    page.wait_for_function("document.querySelector('.glance h2').innerText === 'October 2026'")
+    page.wait_for_function("document.querySelector('.glance h2').innerText === 'Marathon County, October 2026'")
     assert glance.locator(".glance-number").inner_text() == "67%"
     assert glance.get_by_role("button", name="Later month").is_enabled()
 
@@ -341,7 +346,7 @@ def test_trend_chart_needs_three_months_and_picks_a_month(page):
     assert page.locator(".trend-plot [aria-pressed=true] .sr-only").inner_text() == \
         "November 2026: 40% of 5 inspections"
     columns.nth(columns.count() - 2).click()
-    page.wait_for_function("document.querySelector('.glance h2').innerText === 'October 2026'")
+    page.wait_for_function("document.querySelector('.glance h2').innerText === 'Marathon County, October 2026'")
 
 
 def test_a_record_that_fails_to_load_can_be_retried(page):
@@ -435,7 +440,7 @@ def test_one_line_embed_fits_its_content_both_ways(browser, site):
     ).json_value()
 
     # Back to the long list: the frame must grow again (web fonts may shift it a little).
-    frame.get_by_role("button", name="Back to search").click()
+    frame.get_by_role("button", name="Back to search").first.click()
     page.wait_for_function(f"({fits})() > {record} + 200")
     context.close()
 
@@ -552,3 +557,44 @@ def test_story_graphics_are_fixed_size_countywide_and_stamped_as_demo(page, site
     assert "Every figure here is invented" in text             # demo data never passes as real
     assert not [n for n in names_in_data if n in text]         # no restaurant is named
     assert page.locator(".result").count() == 0
+
+
+# --- Refinements after the design review ---
+
+def test_a_town_filter_that_hides_a_match_says_so_and_offers_the_county(page, site):
+    page.goto(site + "?place=Athens")
+    page.wait_for_selector(".result")
+    page.get_by_label("Search by restaurant name").fill("larkspur")
+    notice = page.locator(".results .notice")
+    assert "No restaurant matches that search in Athens." in notice.inner_text()
+    assert "One restaurant matches when all of Marathon County is searched." in notice.inner_text()
+    assert "Check the spelling" not in page.locator(".results").inner_text()
+    page.get_by_role("button", name="Search all of Marathon County").click()
+    assert names(page) == ["Larkspur Cafe"]
+
+
+def test_record_says_how_long_ago_it_was_inspected_and_leads_items_with_the_category(page, site):
+    page.goto(site + "#DEMO-RIVER5")
+    page.reload()
+    page.wait_for_selector(".items .item")
+    age = page.locator(".status-age").inner_text()
+    assert age.startswith("Inspected ") and age.endswith(" ago")
+    first = page.locator(".items .item").first
+    assert first.locator(".item-cat").inner_text() == "Priority"          # the county's label, verbatim
+    assert first.locator(".item-meta").inner_text().startswith("Food code ")
+    # The category is said in words and weight, never in a colour of its own.
+    cats = page.locator(".item-cat")
+    page.get_by_role("button", name="Show details for Oct. 6, 2026").click()
+    assert len(set(cats.evaluate_all("els => els.map(e => getComputedStyle(e).color)"))) == 1
+
+
+def test_phone_record_has_back_at_top_and_bottom_and_neither_floats(page, site):
+    page.set_viewport_size({"width": 375, "height": 812})
+    page.goto(site + "#DEMO-RIVER5")
+    page.reload()
+    page.wait_for_selector(".items .item")
+    backs = page.get_by_role("button", name="Back to search")
+    assert backs.count() == 2
+    assert set(backs.evaluate_all("els => els.map(e => getComputedStyle(e).position)")) == {"static"}
+    backs.last.click()
+    page.wait_for_selector(".result")

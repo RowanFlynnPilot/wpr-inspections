@@ -7,6 +7,7 @@
   --teal-dark: #2A6259;
   --teal-wash: #E3EFEC;
   --line: #D9D3C4;
+  --bar: #848E8A;   /* chart columns: 3:1 against white */
   --hairline: #E8E2D4;
   --white: #FFFFFF;
   --slate: #32373C;
@@ -61,7 +62,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* Search column */
 .search-col { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.search-col label { font-size: 14px; font-weight: 600; }
+.search-col label { font-family: var(--display); font-size: 21px; font-weight: 600; line-height: 1.2; }
 .search-col input {
   height: 48px; width: 100%; padding: 0 14px; font: inherit; font-size: 17px;
   border: 1.5px solid var(--ink); border-radius: 6px; background: var(--white); color: var(--ink);
@@ -136,6 +137,7 @@ mark {
 .detail h3 { font-size: 16px; font-weight: 600; }
 .items { display: flex; flex-direction: column; gap: 12px; }
 .item { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.item-cat { font-size: 14px; font-weight: 700; line-height: 1.3; }
 .item-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .item-title { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
 .item p { font-size: 15px; line-height: 1.5; }
@@ -202,7 +204,7 @@ footer a { overflow-wrap: anywhere; }
 .glance-nav button:not(:disabled):hover { border-color: var(--muted); }
 .glance-body { display: flex; flex-direction: column; gap: 12px; }
 .glance-figure { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.glance-number { font-family: var(--display); font-weight: 600; font-size: clamp(56px, 9vw, 84px); line-height: 0.95; color: var(--teal-dark); font-variant-numeric: tabular-nums; }
+.glance-number { font-family: var(--display); font-weight: 600; font-size: clamp(44px, 6vw, 56px); line-height: 0.95; color: var(--teal-dark); font-variant-numeric: tabular-nums; }
 .glance-claim { font-family: var(--display); font-weight: 500; font-size: 22px; line-height: 1.25; max-width: 15em; }
 .glance-of { display: block; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
 .meter { height: 10px; border-radius: 999px; background: var(--hairline); overflow: hidden; }
@@ -215,8 +217,9 @@ footer a { overflow-wrap: anywhere; }
   display: flex; position: relative;
 }
 .trend-bar { flex: 1; display: flex; align-items: flex-end; }
-.trend-bar span { display: block; width: 100%; border-radius: 3px 3px 0 0; background: var(--line); min-height: 2px; }
-.trend-plot button:hover .trend-bar span { background: var(--muted); }
+.trend-bar span { display: block; width: 100%; border-radius: 3px 3px 0 0; background: var(--bar); min-height: 2px; }
+.trend-now { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.trend-plot button:hover .trend-bar span { background: var(--ink); }
 .trend-plot button[aria-pressed='true'] .trend-bar span { background: var(--teal-dark); }
 .trend-axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .cited { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -393,7 +396,7 @@ body:has(.card-page) { background: transparent; }
   @keyframes draw { from { transform: scaleX(0); } to { transform: none; } }
   @keyframes land { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
   .timeline li::before { transform-origin: left; animation: draw 260ms ease-out both; animation-delay: calc(200ms + var(--i, 0) * 110ms); }
-  .timeline li .marker { animation: land 260ms cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(260ms + var(--i, 0) * 110ms); }
+  .timeline li .marker { animation: land 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(260ms + var(--i, 0) * 110ms); }
   .timeline-date { animation: settle 260ms ease-out both; animation-delay: calc(300ms + var(--i, 0) * 110ms); }
   .core ul { animation: settle 220ms ease-out both; }
 }
@@ -401,7 +404,6 @@ body:has(.card-page) { background: transparent; }
 /* Phone: the record rises over the list like a sheet. */
 @media (max-width: 960px) {
   .has-selection .detail { border-radius: 16px 16px 8px 8px; box-shadow: 0 -2px 24px rgb(0 0 0 / 0.08); }
-  .back { position: sticky; top: 8px; z-index: 2; }
 }
 @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
   @keyframes rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -421,6 +423,7 @@ body:has(.card-page) { background: transparent; }
     --teal-dark: #8AD0C4;
     --teal-wash: #213F3A;
     --line: #3B4643;
+    --bar: #7C8884;
     --hairline: #2A3331;
     --slate: #C5CBCC;
   }
@@ -485,3 +488,13 @@ body:has(.graphic) { background: var(--cream); }
 .graphic-col.is-current .graphic-col-bar span { background: var(--teal-dark); }
 .graphic-col-month { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
 .graphic-col-n { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+/* ---- Refinements after the design review ---- */
+.status-age { font-size: 14px; color: var(--muted); }
+.back-end { align-self: stretch; }
+/* The landing page leads with the search, so the placeholder heading steps back. */
+.page:not(.has-selection) .empty h2 { font-size: 20px; }
+/* The parts of the page the browser draws. */
+::selection { background: var(--teal-wash); color: var(--ink); }
+input[type='search'] { caret-color: var(--teal-dark); }
+a { text-underline-offset: 0.15em; }
+.results { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }

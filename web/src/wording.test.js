@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { apDate, historySummary, statusSentence, streakLabel, violationTags } from './wording.js'
+import { ageOf, apDate, historySummary, statusSentence, streakLabel, violationTags } from './wording.js'
 
 const base = {
   date: '2026-09-22', priority: 0, priority_foundation: 0, core: 0, priority_corrected: 0,
@@ -109,7 +109,7 @@ describe('statusSentence matches the mock-up', () => {
 describe('historySummary matches the mock-up', () => {
   it('nothing found', () => expect(historySummary(insp([]))).toBe('No violations found'))
   it('core only', () => {
-    expect(historySummary(insp([v('Core')]))).toBe('No priority violations; 1 facilities item')
+    expect(historySummary(insp([v('Core')]))).toBe('No priority violations; 1 core item')
   })
   it('priority foundation only', () => {
     expect(historySummary(insp([v('Priority Foundation')])))
@@ -118,17 +118,17 @@ describe('historySummary matches the mock-up', () => {
   it('priority corrected with core', () => {
     expect(historySummary(insp([
       v('Priority', { corrected_during_inspection: true }), v('Core'), v('Core'),
-    ]))).toBe('1 priority (corrected on site), 2 facilities items')
+    ]))).toBe('1 priority (corrected during inspection), 2 core items')
   })
   it('priority repeat, foundation and core', () => {
     expect(historySummary(insp([
       v('Priority', { repeat: true, corrected_during_inspection: true }),
       v('Priority Foundation'), v('Core'),
-    ]))).toBe('1 priority (repeat, corrected on site), 1 priority foundation, 1 facilities item')
+    ]))).toBe('1 priority (repeat, corrected during inspection), 1 priority foundation, 1 core item')
   })
   it('follow-up required', () => {
     expect(historySummary(insp([v('Priority'), v('Core')], { reinspection_required: true })))
-      .toBe('1 priority (follow-up required), 1 facilities item')
+      .toBe('1 priority (follow-up required), 1 core item')
   })
   it('follow-up with everything corrected', () => {
     expect(historySummary(insp([], { type: 'Follow Up', corrected_violations: [v('Priority')] })))
@@ -152,5 +152,23 @@ describe('labels', () => {
     expect(violationTags(item, routine, followUp)).toEqual([
       'Marked repeat by inspector', 'Correct by Oct. 20, 2026', 'Found corrected at follow-up, Oct. 27'])
     expect(violationTags(v('Core'), routine, null)).toEqual([])
+  })
+})
+
+describe('ageOf', () => {
+  const today = new Date(2026, 11, 14)
+  it.each([
+    ['2026-12-14', 'today'],
+    ['2026-12-13', 'yesterday'],
+    ['2026-12-04', '10 days ago'],
+    ['2026-11-09', 'about 5 weeks ago'],
+    ['2026-10-06', 'about 2 months ago'],
+    ['2026-03-10', 'about 9 months ago'],
+    ['2025-12-14', 'a year ago'],
+    ['2025-06-01', 'more than a year ago'],
+    ['2024-06-01', 'more than 2 years ago'],
+    ['2027-01-01', ''],
+  ])('%s -> %s', (iso, words) => {
+    expect(ageOf(iso, today)).toBe(words)
   })
 })
