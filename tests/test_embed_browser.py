@@ -539,6 +539,8 @@ def test_a_loading_record_shows_placeholders_and_says_so(page, site):
     waiting.wait_for()
     assert waiting.get_attribute("role") == "status"
     assert "Loading the record for Maple Fork Diner" in waiting.text_content()
+    while not held:                      # the route handler runs on the next turn of the loop
+        page.wait_for_timeout(50)
     held[0].continue_()
     page.wait_for_selector(".head h2")
     assert page.locator(".record-skeleton").count() == 0
