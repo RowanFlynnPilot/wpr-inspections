@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import badgeUrl from './assets/wpr-typewriter-badge.png'
 import wordmarkUrl from './assets/wpr-wordmark.png'
 import {
-  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_GLANCE, SHOW_LETTER_BAR, SHOW_PLACE_FILTER,
+  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_GLANCE, SHOW_LETTER_BAR, SHOW_OWNER_REPLIES,
+  SHOW_PLACE_FILTER,
   SHOW_RULE_EXPLAINERS, SHOW_STATUS_IN_RESULTS, SHOW_TIMELINE, SOURCE_URL, WPR_URL,
 } from './config.js'
 import {
   BROWSE, CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NO_MATCH, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
-  PRINT_FOOT, SEARCH_HINT, UNKNOWN_RECORD,
+  PRINT_FOOT, REPLY, SEARCH_HINT, UNKNOWN_RECORD,
 } from './copy.js'
 import Glance from './Glance.jsx'
 import Kitchen from './Kitchen.jsx'
@@ -23,6 +24,11 @@ import {
 } from './wording.js'
 
 const BASE_TITLE = document.title
+
+// The last item ends with the editor's address, so the replies line goes before it.
+const howItWorks = SHOW_OWNER_REPLIES
+  ? [...HOW_IT_WORKS.slice(0, -1), REPLY.how, HOW_IT_WORKS[HOW_IT_WORKS.length - 1]]
+  : HOW_IT_WORKS
 
 const idFromHash =() => decodeURIComponent(window.location.hash.slice(1))
 
@@ -286,10 +292,10 @@ export default function App() {
         <details className="how">
           <summary>How this lookup works</summary>
           <ul>
-            {HOW_IT_WORKS.map(([lead, text], n) => (
+            {howItWorks.map(([lead, text], n) => (
               <li key={lead}>
                 <strong>{lead}</strong> {text}
-                {n === HOW_IT_WORKS.length - 1 && <> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</>}
+                {n === howItWorks.length - 1 && <> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</>}
               </li>
             ))}
           </ul>
@@ -399,6 +405,15 @@ function Detail({ facility, threshold }) {
         </aside>
       ))}
 
+      {SHOW_OWNER_REPLIES && (facility.replies || []).map((r) => (
+        <aside className="reply" key={r.received + r.about} aria-label={REPLY.label}>
+          <div className="status-label">{REPLY.label} · received {apDate(r.received)}</div>
+          <blockquote>{r.text}</blockquote>
+          <div className="reply-from">{r.from}, about the {apDate(r.about)} inspection</div>
+          <p className="muted">{REPLY.note}</p>
+        </aside>
+      ))}
+
       {items.length > 0 && (
         <section className="items">
           <h3>What the inspector recorded</h3>
@@ -446,7 +461,7 @@ function Detail({ facility, threshold }) {
       </p>
 
       <aside className="owner">
-        <strong>{OWNER_NOTE.lead}</strong> {OWNER_NOTE.body} <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Inspection record: ${facility.name}`)}`}>{CONTACT_EMAIL}</a>.
+        <strong>{OWNER_NOTE.lead}</strong> {SHOW_OWNER_REPLIES && <>{REPLY.invite} </>}{OWNER_NOTE.body} <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Inspection record: ${facility.name}`)}`}>{CONTACT_EMAIL}</a>.
       </aside>
     </div>
   )

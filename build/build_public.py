@@ -1,6 +1,6 @@
 """archive -> the JSON the embed reads.
 
-    python -m build.build_public [--archive DIR] [--out DIR] [--notes FILE] [--date YYYY-MM-DD] [--demo]
+    python -m build.build_public [--archive DIR] [--out DIR] [--notes FILE] [--replies FILE] [--date YYYY-MM-DD] [--demo]
 
 Writes index.json (one row per in-scope facility, A to Z),
 facility/<facility_id>.json (full history for the detail view) and meta.json.
@@ -17,6 +17,7 @@ from pathlib import Path
 
 from build.config import ALLOWED_FACILITY_TYPES, STREAK_THRESHOLD
 from build.notes import DEFAULT_NOTES, load_notes
+from build.replies import DEFAULT_REPLIES, load_replies
 from build.place import place_of
 from build.status import facility_status
 from scraper.archive import load_all
@@ -51,7 +52,7 @@ def build_index(archived):
     return sorted(rows, key=lambda r: (r["name"].casefold(), r["id"]))
 
 
-def build_detail(facility, demo=False, notes=()):
+def build_detail(facility, demo=False, notes=(), replies=()):
     """Pure: one facility's detail file. History stays within this Facility ID."""
     inspections = sorted(facility["inspections"],
                          key=lambda i: (i["date"], i["type"]), reverse=True)
@@ -63,6 +64,7 @@ def build_detail(facility, demo=False, notes=()):
         "license_status": facility["status"],
         "status": facility_status(facility),
         "notes": list(notes),
+        "replies": list(replies),
         "inspections": [{
             "date": i["date"],
             "type": i["type"],
@@ -81,9 +83,11 @@ def write_json(path, data):
                     encoding="utf-8", newline="\n")
 
 
-def build(archive_dir, out_dir, updated, demo=False, notes_path=DEFAULT_NOTES):
+def build(archive_dir, out_dir, updated, demo=False, notes_path=DEFAULT_NOTES,
+          replies_path=DEFAULT_REPLIES):
     archived = load_all(archive_dir)
     notes = load_notes(notes_path, set(archived))
+    replies = load_replies(replies_path, archived)
     index = build_index(archived)
     if not index:
         raise NothingToPublish(f"no in-scope facility in {archive_dir}")
@@ -95,7 +99,8 @@ def build(archive_dir, out_dir, updated, demo=False, notes_path=DEFAULT_NOTES):
     write_json(staging / "index.json", {"facilities": index})
     for row in index:
         write_json(staging / "facility" / f"{row['id']}.json",
-                   build_detail(archived[row["id"]], demo, notes.get(row["id"], ())))
+                   build_detail(archived[row["id"]], demo, notes.get(row["id"], ()),
+                                replies.get(row["id"], ())))
     write_json(staging / "meta.json", {
         "updated": updated,
         "demo": demo,
@@ -119,10 +124,12 @@ def main(argv=None):
                         help="'last updated' date shown in the embed footer")
     parser.add_argument("--notes", type=Path, default=DEFAULT_NOTES,
                         help="editor's notes file (see build/notes.py)")
+    parser.add_argument("--replies", type=Path, default=DEFAULT_REPLIES,
+                        help="replies from restaurants (see build/replies.py)")
     parser.add_argument("--demo", action="store_true",
                         help="mark the output as invented demonstration data")
     args = parser.parse_args(argv)
-    count = build(args.archive, args.out, args.date, args.demo, args.notes)
+    count = build(args.archive, args.out, args.date, args.demo, args.notes, args.replies)
     print(f"wrote {count} facilities to {args.out}")
 
 

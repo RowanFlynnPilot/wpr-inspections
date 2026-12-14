@@ -8,6 +8,45 @@ Written 2026-11-30.
 
 ## Open: needs a person
 
+### Replies from restaurants (built 2026-12-14, not yet approved)
+
+The lookup can now print a restaurant's reply beside its record, and it
+invites owners to send one. That invitation is a promise WPR would have to
+keep, so **Shereen decides before the lookup goes on the WPR site**. Until
+then it runs on the demo only. To switch all of it off (the replies, the
+invitation and the line in "How this lookup works"), set
+`SHOW_OWNER_REPLIES = false` in `web/src/config.js`.
+
+Borrowed from the UK food hygiene scheme, which shows an owner's "right to
+reply" beside the rating. What the code enforces today:
+
+- An editor adds each reply by hand to `editorial/replies.json`. Nothing is
+  submitted through the page.
+- A reply names a person and their role, and the inspection it answers. That
+  inspection must be stored under the same Facility ID, so a reply never
+  attaches to a previous license at the same address.
+- The file must say how WPR confirmed who sent it. That line is never
+  published.
+- At most 120 words (`REPLY_MAX_WORDS` in `build/config.py` and
+  `web/src/config.js`).
+- The reply sits below the county's finding and the one-day caveat, under
+  "Reply from the restaurant", with a line saying WPR confirmed the sender
+  and has not checked what the reply says. The status sentence, the list and
+  the monthly summary are the same with or without a reply.
+
+Questions for Shereen:
+
+1. Does WPR want to offer this at all?
+2. Is 120 words right?
+3. What may a reply not say? The UK scheme limits replies to what was done
+   or the circumstances, and does not print criticism of the inspector. The
+   code cannot judge that; an editor would.
+4. Does a reply run exactly as sent, or may an editor trim it? The label now
+   says "Printed as the restaurant sent it".
+5. How long does a reply stay up: until the next routine inspection, or for
+   as long as the inspection it answers is in the history?
+6. Who confirms the sender, and how (a call to the number on the license)?
+
 ### Where the records come from (Shereen, 2026-12-01)
 
 - **Decided.** WPR will not contact the Health Department about the portal.

@@ -510,3 +510,10 @@ a { text-underline-offset: 0.15em; }
 .browse-toggle[aria-expanded='true']::after { content: ' \2212'; }
 .browse-toggle:hover { border-color: var(--muted); }
 @media (min-width: 961px) { .browse-toggle { display: none; } .browse[hidden] { display: flex; } }
+
+/* A reply from the restaurant: its words, set apart from the county's and from WPR's. */
+.reply { background: var(--cream); border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.reply blockquote { margin: 0; font-family: var(--display); font-size: 18px; line-height: 1.5; max-width: 68ch; }
+.reply-from { font-size: 15px; font-weight: 600; }
+.card-reply { font-size: 15px; font-weight: 600; }
+@media print { .reply { background: none; border: 1px solid #999; } }

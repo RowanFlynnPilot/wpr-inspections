@@ -1,3 +1,5 @@
+import { REPLY_MAX_WORDS } from './config.js'
+
 // Every fixed sentence Wausau Pilot & Review says on the lookup, in one place.
 //
 // Sentences that change with a record (status, history lines, tags) are
@@ -97,6 +99,15 @@ export const KITCHEN = {
 }
 
 // Followed by the editor's email address.
+// A reply from the restaurant, shown beside its record.
+export const REPLY = {
+  label: 'Reply from the restaurant',
+  note: "Printed as the restaurant sent it. Wausau Pilot & Review confirmed who sent it and has not checked what it says. It does not change the county's record.",
+  card: 'The restaurant has sent a reply. It is shown with the full record.',
+  invite: `You can also send a reply of up to ${REPLY_MAX_WORDS} words about an inspection, to be shown with your record.`,
+  how: ['Replies from restaurants.', `An owner or manager can send a reply of up to ${REPLY_MAX_WORDS} words about a specific inspection. We confirm who sent it and print it beside the record, marked as the restaurant's words. A reply does not change the county's record, and there is no charge.`],
+}
+
 export const OWNER_NOTE = {
   lead: 'Own or manage this restaurant?',
   body: "This page repeats what the county's reports say. If it does not match your report, or you have a question about your record, write to",

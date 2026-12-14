@@ -109,7 +109,7 @@ npm --prefix web test
 ## See the embed locally with invented data
 
 ```powershell
-python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --demo
+python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --replies tests/fixtures/demo_replies.json --demo
 ```
 
 ```powershell
@@ -203,6 +203,38 @@ Review` and its date. It never changes the county's record or the status.
 
 Then rebuild (`python -m build.build_public`). A note for a Facility ID that
 is not in the archive, a bad date, or empty text stops the build.
+
+### Printing a restaurant's reply beside its record
+
+`editorial/replies.json` holds replies from restaurants, keyed by Facility ID.
+A reply appears on that record under `Reply from the restaurant`, with who
+sent it and which inspection it answers. It never changes the county's
+record or the status.
+
+```json
+{
+  "RMEH-XXXXXX": [
+    {
+      "about": "2026-11-12",
+      "received": "2026-11-20",
+      "from": "Full name, owner",
+      "confirmed": "Called the number on the license and spoke to the owner.",
+      "text": "What the restaurant wants readers to know, up to 120 words."
+    }
+  ]
+}
+```
+
+- `about` is the date of the inspection the reply answers. It must be an
+  inspection stored under that Facility ID.
+- `confirmed` is how the newsroom checked who sent it. It is required and is
+  never published.
+- Paste the reply as sent. Do not edit it; if it cannot run as sent, ask the
+  owner for a new one.
+
+Then rebuild. A reply for an unknown Facility ID or inspection date, an
+unnamed sender, a missing `confirmed`, or more than 120 words stops the build.
+Whether WPR offers this at all is the publisher's call: see DECISIONS.md.
 
 ### Before publishing from a new archive
 

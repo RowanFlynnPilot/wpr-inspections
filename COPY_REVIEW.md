@@ -100,6 +100,20 @@ Source: `web/src/copy.js`
 
 > Source: Marathon County Health Department inspection reports
 
+**With a reply from the restaurant** (the reply itself is the restaurant's words)
+
+> Reply from the restaurant · received [date]
+
+> [name, role], about the [date] inspection
+
+> Printed as the restaurant sent it. Wausau Pilot & Review confirmed who sent it and has not checked what it says. It does not change the county's record.
+
+> On a story card: The restaurant has sent a reply. It is shown with the full record.
+
+> To owners: You can also send a reply of up to 120 words about an inspection, to be shown with your record.
+
+> Replies from restaurants. An owner or manager can send a reply of up to 120 words about a specific inspection. We confirm who sent it and print it beside the record, marked as the restaurant's words. A reply does not change the county's record, and there is no charge.
+
 **On every record**
 
 > Own or manage this restaurant? This page repeats what the county's reports say. If it does not match your report, or you have a question about your record, write to [editor's email].

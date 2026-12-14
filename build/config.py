@@ -13,6 +13,9 @@ ALLOWED_FACILITY_TYPES = ("Retail Food - Serving Meals",)
 # and the monthly summary mention a streak.
 STREAK_THRESHOLD = 3
 
+# Longest reply from a restaurant that the lookup will print beside its record.
+REPLY_MAX_WORDS = 120
+
 # How a Follow Up changes status.
 #   "annotate": status stays the most recent Routine's. A later Follow Up is
 #               attached beside it with its own date and outcome.

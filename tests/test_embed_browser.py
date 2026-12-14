@@ -2,7 +2,7 @@
 
 Needs web/dist built from the demo archive:
 
-    python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --demo
+    python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --replies tests/fixtures/demo_replies.json --demo
     npm --prefix web run build
 
 Skipped when web/dist is missing or holds other data, so `pytest tests`
@@ -644,3 +644,40 @@ def test_month_chart_is_one_tab_stop_and_arrow_keys_move_between_months(page):
     # The chart runs up to the month shown, so the keys walk further back from here.
     page.keyboard.press("ArrowLeft")
     page.wait_for_function("document.querySelector('.glance h2').innerText === 'Marathon County, September 2026'")
+
+
+# --- Replies from restaurants ---
+
+def test_a_reply_is_shown_as_the_restaurants_words_beside_its_record(page, site):
+    page.goto(site + "#DEMO-HALVO2")
+    page.reload()
+    page.wait_for_selector(".head h2")
+    reply = page.get_by_role("complementary", name="Reply from the restaurant")
+    text = reply.inner_text()
+    assert "RECEIVED NOV. 19, 2026" in text.upper()
+    assert "Sam Halvorsen, owner, about the Nov. 12, 2026 inspection" in text
+    assert "compressor was replaced" in text
+    assert "has not checked what it says" in text and "does not change the county's record" in text
+    assert "Demo data. A real entry" not in page.content()      # how it was confirmed stays in the newsroom
+    # The county's finding is unchanged and still comes first.
+    sentence = page.locator(".status-sentence")
+    assert "priority violation" in sentence.inner_text()
+    assert sentence.bounding_box()["y"] < reply.bounding_box()["y"]
+    assert "reply of up to 120 words" in page.locator(".owner").inner_text()
+    page.emulate_media(media="print")
+    assert reply.is_visible()
+
+    page.emulate_media(media="screen")
+    page.goto(site + "#DEMO-RIVER5")
+    page.reload()
+    page.wait_for_selector(".head h2")
+    assert page.locator(".reply").count() == 0
+
+
+def test_a_story_card_says_when_the_restaurant_has_replied(page, site):
+    page.goto(site + "?card=DEMO-HALVO2")
+    page.wait_for_selector(".card .status-sentence")
+    assert "The restaurant has sent a reply." in page.locator(".card").inner_text()
+    page.goto(site + "?card=DEMO-RIVER5")
+    page.wait_for_selector(".card .status-sentence")
+    assert "sent a reply" not in page.locator(".card").inner_text()

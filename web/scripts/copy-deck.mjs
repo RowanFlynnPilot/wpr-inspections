@@ -105,6 +105,10 @@ export function buildDeck() {
     quote(`${copy.GRAPHIC.kicker} · [month]`), '', quote(`[share] ${copy.GRAPHIC.claim}`), '',
     quote(copy.GRAPHIC.cited), '', quote(copy.GRAPHIC.noneCited), '',
     quote(copy.GRAPHIC.chartTitle), '', quote(copy.GRAPHIC.chartNote), '', quote(copy.GRAPHIC.source), '',
+    '**With a reply from the restaurant** (the reply itself is the restaurant\'s words)', '',
+    quote(`${copy.REPLY.label} · received [date]`), '', quote('[name, role], about the [date] inspection'), '',
+    quote(copy.REPLY.note), '', quote(`On a story card: ${copy.REPLY.card}`), '',
+    quote(`To owners: ${copy.REPLY.invite}`), '', quote(`${copy.REPLY.how[0]} ${copy.REPLY.how[1]}`), '',
     '**On every record**', '', quote(`${copy.OWNER_NOTE.lead} ${copy.OWNER_NOTE.body} [editor's email].`), '',
     '**Footer**', '', quote(copy.FOOTER.labels), '', quote(copy.FOOTER.nonAffiliation), '')
 

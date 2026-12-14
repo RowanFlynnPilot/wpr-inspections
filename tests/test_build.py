@@ -436,3 +436,61 @@ def test_story_graphics_refuse_a_month_that_was_not_built(tmp_path):
     (data / "index.json").write_text('{"months": ["2026-10"]}', "utf-8")
     with pytest.raises(GraphicsProblem, match="no summary for 2026-11"):
         load_summary(tmp_path, "2026-11")
+
+
+# ------------------------------------------------- replies from restaurants
+
+from build.replies import RepliesError, check_replies  # noqa: E402
+
+GOOD_REPLY = {"about": "2026-03-01", "received": "2026-03-04", "from": " Ann Example, owner ",
+              "confirmed": "Called the number on the license.", "text": " We fixed it. "}
+
+
+def test_replies_are_checked_and_never_publish_how_they_were_confirmed():
+    older = dict(GOOD_REPLY, about="2026-01-05", received="2026-01-09", text="Earlier.")
+    checked = check_replies({"A-1": [older, GOOD_REPLY]}, {"A-1": {"2026-03-01", "2026-01-05"}})
+    assert checked == {"A-1": [
+        {"about": "2026-03-01", "received": "2026-03-04", "from": "Ann Example, owner", "text": "We fixed it."},
+        {"about": "2026-01-05", "received": "2026-01-09", "from": "Ann Example, owner", "text": "Earlier."},
+    ]}
+
+
+@pytest.mark.parametrize("change", [
+    {"about": "2026-02-02"},                        # no such inspection under this Facility ID
+    {"received": "2026-02-01"},                     # received before the inspection it answers
+    {"from": "  "},                                 # unnamed
+    {"confirmed": ""},                              # nobody checked who sent it
+    {"text": "word " * 121},                        # over the limit
+    {"about": "March 1"},
+    {"extra": "field"},
+])
+def test_a_bad_reply_stops_the_build(change):
+    with pytest.raises(RepliesError):
+        check_replies({"A-1": [dict(GOOD_REPLY, **change)]}, {"A-1": {"2026-03-01"}})
+    with pytest.raises(RepliesError):
+        check_replies({"B-2": [GOOD_REPLY]}, {"A-1": {"2026-03-01"}})    # not in the archive
+    with pytest.raises(RepliesError):
+        check_replies({"A-1": [{k: v for k, v in GOOD_REPLY.items() if k != "confirmed"}]}, {"A-1": {"2026-03-01"}})
+
+
+def test_replies_reach_only_their_own_record_and_change_nothing_else(tmp_path):
+    out = tmp_path / "data"
+    build(FIXTURES / "demo_archive", out, "2026-11-30", demo=True,
+          replies_path=FIXTURES / "demo_replies.json")
+    halvo = json.loads((out / "facility" / "DEMO-HALVO2.json").read_text("utf-8"))
+    assert [(r["about"], r["from"]) for r in halvo["replies"]] == [("2026-11-12", "Sam Halvorsen, owner")]
+    assert "confirmed" not in halvo["replies"][0]
+    assert json.loads((out / "facility" / "DEMO-RIVER5.json").read_text("utf-8"))["replies"] == []
+    plain = build_detail(json.loads((FIXTURES / "demo_archive" / "DEMO-HALVO2.json").read_text("utf-8")), demo=True)
+    assert {k: v for k, v in halvo.items() if k != "replies"} == {k: v for k, v in plain.items() if k != "replies"}
+    # The status and the list are the same with or without a reply.
+    index = json.loads((out / "index.json").read_text("utf-8"))
+    assert all("replies" not in row and "reply" not in row for row in index["facilities"])
+
+
+def test_reply_word_limit_is_the_same_in_the_build_and_the_embed():
+    import re
+    from build.config import REPLY_MAX_WORDS
+    from build.build_public import ROOT
+    js = (ROOT / "web" / "src" / "config.js").read_text("utf-8")
+    assert int(re.search(r"REPLY_MAX_WORDS = (\d+)", js).group(1)) == REPLY_MAX_WORDS
