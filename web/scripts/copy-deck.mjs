@@ -83,6 +83,7 @@ export function buildDeck() {
   add('## 1. Fixed text', '', 'Source: `web/src/copy.js`', '',
     '**Under the headline**', '', quote(copy.DEK), '',
     '**Under the search box**', '', quote(copy.SEARCH_HINT), '',
+    '**On a phone, the button that opens the town and letter buttons**', '', quote(copy.BROWSE.label), '',
     '**The town or city buttons**', '', quote(`${copy.PLACE_FILTER.label}: ${copy.PLACE_FILTER.all}`), '', quote(copy.PLACE_FILTER.hint), '',
     "**Above an editor's note on a record**", '', quote(`${copy.NOTE_LABEL} · [date]`), '',
     '**Under every status**', '', quote(copy.CAUTION), '',

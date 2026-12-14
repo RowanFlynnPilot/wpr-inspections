@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { GLANCE_TOP_RULES, GLANCE_TREND_MONTHS } from './config.js'
 import { explainRule } from './glossary.js'
 import RuleIcon from './RuleIcon.jsx'
@@ -8,12 +8,31 @@ import { apMonthYear, monthName, typeBreakdown } from './wording.js'
  * The same countywide share, month by month, for the months up to the one
  * shown. One column per month; choosing a column shows that month.
  */
-function Trend({ trend, month, onPick }) {
+function Trend({ trend, month, onPick, refocus }) {
+  const plot = useRef(null)
+  // After an arrow key chose a month the panel is redrawn: put focus back on the chosen column.
+  useEffect(() => {
+    if (!refocus.current || !plot.current) return
+    refocus.current = false
+    const chosen = plot.current.querySelector('[aria-pressed="true"]')
+    if (chosen) chosen.focus({ preventScroll: true })
+  }, [])
   const upTo = trend.findIndex((t) => t.month === month)
   const shown = trend.slice(Math.max(0, upTo - GLANCE_TREND_MONTHS + 1), upTo + 1)
     .filter((t) => t.inspections > 0)
   if (shown.length < 3) return null
   const current = shown.find((t) => t.month === month)
+
+  /** One tab stop for the whole chart; arrow keys, Home and End move between months. */
+  function onKey(event) {
+    const at = shown.indexOf(current)
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: shown.length - 1 }[event.key]
+    if (to === undefined) return
+    event.preventDefault()
+    if (to < 0 || to >= shown.length || to === at) return
+    refocus.current = true
+    onPick(shown[to].month)
+  }
   return (
     <div className="trend">
       <h3>Month by month</h3>
@@ -22,11 +41,12 @@ function Trend({ trend, month, onPick }) {
           {monthName(current.month)}: {Math.round(current.no_priority_share * 100)}% of {current.inspections} {current.inspections === 1 ? 'inspection' : 'inspections'}
         </div>
       )}
-      <div className="trend-plot" role="group" aria-label="Share of inspections with no priority violation, by month">
+      <div className="trend-plot" ref={plot} role="group" onKeyDown={onKey}
+        aria-label="Share of inspections with no priority violation, by month. Arrow keys move between months.">
         {shown.map((t) => {
           const percent = Math.round(t.no_priority_share * 100)
           return (
-            <button type="button" key={t.month} aria-pressed={t.month === month}
+            <button type="button" key={t.month} aria-pressed={t.month === month} tabIndex={t.month === month ? 0 : -1}
               onClick={() => onPick(t.month)} title={`${monthName(t.month)}: ${percent}% of ${t.inspections}`}>
               <span className="sr-only">{monthName(t.month)}: {percent}% of {t.inspections} {t.inspections === 1 ? 'inspection' : 'inspections'}</span>
               <span className="trend-bar" aria-hidden="true"><span style={{ height: `${percent}%` }} /></span>
@@ -52,6 +72,7 @@ export default function Glance({ getJson }) {
   const [trend, setTrend] = useState([])
   const [month, setMonth] = useState(null)
   const [summary, setSummary] = useState(null)
+  const refocus = useRef(false)
 
   useEffect(() => {
     getJson('month/index.json')
@@ -101,7 +122,7 @@ export default function Glance({ getJson }) {
           </div>
           <p className="muted">{total} {total === 1 ? 'inspection' : 'inspections'} that month: {typeBreakdown(summary.inspections_by_type)}.</p>
 
-          <Trend trend={trend} month={summary.month} onPick={setMonth} />
+          <Trend trend={trend} month={summary.month} onPick={setMonth} refocus={refocus} />
 
           <h3>Rules inspectors cited most often</h3>
           {cited.length === 0 ? <p className="muted">No priority violations were recorded this month.</p> : (

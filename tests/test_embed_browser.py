@@ -600,3 +600,47 @@ def test_phone_record_has_back_at_top_and_bottom_and_neither_floats(page, site):
     assert set(backs.evaluate_all("els => els.map(e => getComputedStyle(e).position)")) == {"static"}
     backs.last.click()
     page.wait_for_selector(".result")
+
+
+# --- Lighter landing page ---
+
+def test_phone_folds_town_and_letter_buttons_behind_one_toggle(page, site):
+    page.set_viewport_size({"width": 375, "height": 812})
+    page.goto(site)
+    page.wait_for_selector(".result")
+    toggle = page.get_by_role("button", name="Browse by town or first letter")
+    assert toggle.get_attribute("aria-expanded") == "false"
+    assert not page.get_by_role("group", name="Town or city").is_visible()
+    assert not page.get_by_role("group", name="Jump to names starting with").is_visible()
+    # The search box and the first result are what a phone reader meets.
+    assert page.locator(".result").first.bounding_box()["y"] < 812
+    toggle.click()
+    page.get_by_role("button", name="Athens", exact=True).click()
+    assert len(names(page)) >= 1
+    toggle.click()                                             # folded again, the choice stays in view
+    assert "Athens" in toggle.inner_text()
+
+    # A shared link with a town chosen arrives with the buttons open.
+    page.goto(site + "?place=Wausau")
+    page.wait_for_selector(".result")
+    assert page.get_by_role("group", name="Town or city").is_visible()
+
+
+def test_wide_screen_keeps_the_town_and_letter_buttons_open_with_no_toggle(page):
+    assert page.get_by_role("group", name="Town or city").is_visible()
+    assert not page.get_by_role("button", name="Browse by town or first letter").is_visible()
+
+
+def test_month_chart_is_one_tab_stop_and_arrow_keys_move_between_months(page):
+    plot = page.locator(".trend-plot")
+    plot.wait_for()
+    assert plot.locator("button[tabindex='0']").count() == 1
+    assert plot.locator("button[tabindex='-1']").count() == plot.locator("button").count() - 1
+    plot.locator("button[aria-pressed='true']").focus()
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_function("document.querySelector('.glance h2').innerText === 'Marathon County, October 2026'")
+    # Focus follows to the newly chosen column, so the keys keep working.
+    page.wait_for_function("document.activeElement.matches('.trend-plot button[aria-pressed=\"true\"]')")
+    # The chart runs up to the month shown, so the keys walk further back from here.
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_function("document.querySelector('.glance h2').innerText === 'Marathon County, September 2026'")

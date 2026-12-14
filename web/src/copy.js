@@ -21,6 +21,9 @@ export const CORE_NOTE = 'Upkeep, cleaning and building items. The food code doe
 
 export const HISTORY_NOTE = 'History covers this license only. A restaurant that changed owners or licenses starts a new record.'
 
+// Opens the town and first-letter buttons under the search box.
+export const BROWSE = { label: 'Browse by town or first letter' }
+
 export const EMPTY = {
   title: 'Choose a restaurant',
   body: 'Search by name, then select a restaurant to see its most recent inspection and its history.',

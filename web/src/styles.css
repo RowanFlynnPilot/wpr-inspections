@@ -498,3 +498,15 @@ body:has(.graphic) { background: var(--cream); }
 input[type='search'] { caret-color: var(--teal-dark); }
 a { text-underline-offset: 0.15em; }
 .results { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
+
+/* Town and letter buttons fold away on a phone; on a wide screen they are always open. */
+.browse { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.browse[hidden] { display: none; }
+.browse-toggle {
+  align-self: flex-start; cursor: pointer; min-height: 44px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600;
+  color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 6px;
+}
+.browse-toggle::after { content: ' +'; font-family: var(--mono); color: var(--muted); }
+.browse-toggle[aria-expanded='true']::after { content: ' \2212'; }
+.browse-toggle:hover { border-color: var(--muted); }
+@media (min-width: 961px) { .browse-toggle { display: none; } .browse[hidden] { display: flex; } }

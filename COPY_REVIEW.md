@@ -16,6 +16,10 @@ Source: `web/src/copy.js`
 
 > A street or town works too.
 
+**On a phone, the button that opens the town and letter buttons**
+
+> Browse by town or first letter
+
 **The town or city buttons**
 
 > Town or city: All of Marathon County

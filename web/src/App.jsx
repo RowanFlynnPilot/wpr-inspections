@@ -6,7 +6,7 @@ import {
   SHOW_RULE_EXPLAINERS, SHOW_STATUS_IN_RESULTS, SHOW_TIMELINE, SOURCE_URL, WPR_URL,
 } from './config.js'
 import {
-  CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NO_MATCH, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
+  BROWSE, CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NO_MATCH, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
   PRINT_FOOT, SEARCH_HINT, UNKNOWN_RECORD,
 } from './copy.js'
 import Glance from './Glance.jsx'
@@ -38,6 +38,10 @@ export default function App() {
   const [letter, setLetter] = useState('')
   const [place, setPlace] = useState(() => new URLSearchParams(window.location.search).get('place') || '')
   const [limit, setLimit] = useState(MAX_RESULTS)
+  // Town and letter buttons: open on a wide screen, folded away on a phone
+  // unless a link arrived with a town already chosen.
+  const [browseOpen, setBrowseOpen] = useState(
+    () => Boolean(new URLSearchParams(window.location.search).get('place')) || !window.matchMedia('(max-width: 960px)').matches)
   const detailRef = useRef(null)
   const inputRef = useRef(null)
   const resultsRef = useRef(null)
@@ -145,6 +149,7 @@ export default function App() {
   const elsewhere = index && matches.length === 0 && query.trim() && (place || letter)
     ? filterFacilities(index, query, '', '').length : 0
   const shown = matches.slice(0, limit)
+  const hasBrowse = (SHOW_PLACE_FILTER && places.length > 1) || (SHOW_LETTER_BAR && letters.length > 1)
   const more = Math.min(MAX_RESULTS, matches.length - shown.length)
   return (
     <div ref={rootRef} className={`page${picked ? ' has-selection' : ''}`}>
@@ -166,6 +171,13 @@ export default function App() {
               autocomplete="off" spellcheck={false} aria-describedby="q-hint"
               onInput={(e) => setQuery(e.target.value)} onKeyDown={onInputKey} />
             <div id="q-hint" className="hint">{SEARCH_HINT}</div>
+            {hasBrowse && (
+              <button type="button" className="browse-toggle" aria-expanded={browseOpen} aria-controls="browse"
+                onClick={() => setBrowseOpen(!browseOpen)}>
+                {BROWSE.label}{!browseOpen && (place || letter) ? `: ${[place, letter].filter(Boolean).join(', ')}` : ''}
+              </button>
+            )}
+            <div id="browse" className="browse" hidden={!browseOpen}>
             {SHOW_PLACE_FILTER && places.length > 1 && (
               <>
                 <div className="places" role="group" aria-label={PLACE_FILTER.label} aria-describedby="place-hint">
@@ -187,6 +199,7 @@ export default function App() {
                 ))}
               </div>
             )}
+            </div>
             <div className="count" role="status">
               {index ? `${matches.length} of ${index.length} restaurants, A to Z` : 'Loading…'}
             </div>
