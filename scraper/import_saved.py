@@ -245,7 +245,8 @@ def import_saved(folder, archive_dir, run_date, log=print):
     for facility in planned:
         archive.write_facility(archive_dir, facility)
         log(f"{facility['facility_id']}  {facility['name']}: "
-            f"{len(facility['inspections'])} inspections archived")
+            f"{len(facility['inspections'])} "
+            f"{'inspection' if len(facility['inspections']) == 1 else 'inspections'} archived")
     return planned
 
 

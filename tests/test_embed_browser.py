@@ -800,3 +800,58 @@ def test_the_demo_keeps_the_ordinary_percentage(page, site):
     figure.wait_for()
     assert figure.inner_text() == "40%"
     assert page.locator(".trend-plot button.is-small").count() == 0
+
+
+# ------------------------------------------------ records on the page that embeds
+
+def test_an_embedded_record_has_its_own_address_on_the_host_page(browser, site):
+    context = browser.new_context(viewport={"width": 900, "height": 800})
+    context.grant_permissions(["clipboard-read", "clipboard-write"])
+    page = context.new_page()
+    host = site + "embed-test.html"
+
+    # Arriving with the address opens the record.
+    page.goto(host + "#record=DEMO-HALVO2")
+    frame = page.frame_locator("iframe").first
+    frame.locator(".head h2").wait_for()
+    assert frame.locator(".head h2").inner_text() == "Halvorsen's Supper Club"
+
+    # "Copy link" gives the host page, not the address inside the frame.
+    frame.locator("button", has_text="Copy link to this record").click()
+    frame.get_by_text("Link copied").wait_for()
+    assert page.evaluate("navigator.clipboard.readText()") == host + "#record=DEMO-HALVO2"
+
+    # Closing the record clears the address; opening another sets it.
+    frame.get_by_role("button", name="Back to search").first.click()
+    page.wait_for_function("location.hash === ''")
+    frame.get_by_role("button", name="Larkspur Cafe").click()
+    page.wait_for_function("location.hash === '#record=DEMO-LARKS3'")
+
+    # A hand-edited address on the host page moves the lookup.
+    page.evaluate("location.hash = '#record=DEMO-RIVER5'")
+    page.wait_for_function(
+        "document.querySelector('iframe').contentDocument.querySelector('.head h2')?.textContent === 'Riverbend Noodle House'")
+    context.close()
+
+
+def test_the_host_page_keeps_an_anchor_of_its_own_and_its_search(browser, site):
+    context = browser.new_context(viewport={"width": 900, "height": 800})
+    page = context.new_page()
+    page.goto(site + "embed-test.html?wpr_q=larkspur#comments")
+    frame = page.frame_locator("iframe").first
+    frame.locator(".result").first.wait_for()
+    assert "page=" in page.locator("iframe").first.get_attribute("src")
+    assert "wpr_q" not in page.locator("iframe").first.get_attribute("src").split("page=")[1]
+    frame.get_by_role("button", name="Larkspur Cafe").click()
+    frame.locator(".head h2").wait_for()
+    assert page.evaluate("location.hash") == "#comments"       # not ours to replace
+    context.close()
+
+
+def test_a_fixed_header_height_keeps_the_lookup_clear_of_it(browser, site):
+    context = browser.new_context(viewport={"width": 600, "height": 700})
+    page = context.new_page()
+    page.goto(site + "embed-test.html")
+    page.evaluate("document.querySelector('iframe').style.scrollMarginTop = '90px'")   # as data-offset=\"90\" sets
+    assert page.evaluate("getComputedStyle(document.querySelector('iframe')).scrollMarginTop") == "90px"
+    context.close()

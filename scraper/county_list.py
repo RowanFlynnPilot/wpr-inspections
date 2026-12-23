@@ -140,6 +140,7 @@ def main(argv=None):
     except CountyListProblem as problem:
         sys.exit(f"Not read: {problem}")
     if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(text, encoding="utf-8", newline="\n")
         print(f"wrote {args.output}")
     else:

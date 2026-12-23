@@ -229,3 +229,17 @@ def test_check_against_the_county_list_names_places_not_saved(folder, tmp_path):
     assert "3 AMIGOS, 12 OTHER RD, WAUSAU: 2026-03-05 Routine" in text
     assert "668 Maratech Av, MARATHON:" not in text
     assert "Every place on the county's list has a page" in format_review(review, visits[:1])
+
+
+def test_a_checklist_can_be_written_into_a_folder_that_does_not_exist_yet(tmp_path):
+    from scraper.county_list import main as checklist_main
+    out = tmp_path / "out" / "new" / "checklist.md"
+    checklist_main([str(county_file(tmp_path / "march.xlsx", LISTED)), "--archive", str(tmp_path / "archive"),
+                    "-o", str(out)])
+    assert out.read_text("utf-8").startswith("# Pages to save from the county portal: march")
+
+
+def test_the_import_reports_one_inspection_in_the_singular(folder, tmp_path):
+    said = []
+    import_saved(folder, tmp_path / "archive", "2026-12-01", log=said.append)
+    assert said == ["RMEH-CANN2L  3 AMIGOS: 1 inspection archived"]

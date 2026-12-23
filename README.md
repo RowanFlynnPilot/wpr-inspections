@@ -13,9 +13,10 @@ and corrected-on-site labels. It does not score, grade or rank restaurants.
   Generated; regenerate with `npm --prefix web run copy`.
 - `docs/health-department-brief.md`: a draft for the access conversation.
 
-## Status (2026-11-30)
+## Status (2026-12-22)
 
-The code is complete and tested. It has **not** run on real data.
+The code is complete and tested. It has **not** run on real data: the
+archive in this repository is empty and the public page shows invented data.
 
 Live demo, invented data only: https://rowanflynnpilot.github.io/wpr-inspections/
 
@@ -23,10 +24,12 @@ Live demo, invented data only: https://rowanflynnpilot.github.io/wpr-inspections
 | --- | --- |
 | Parsers | Tested against three real pages: list page 1, one facility, one routine report. |
 | Follow Up reports, list pages 2 to 12 | Written to the structure in `CLAUDE.md`. Not yet checked against a real page. |
-| Scraper | Stops at the first request: the county portal refuses automated clients. See `DECISIONS.md`, "Portal access". |
-| Import of hand-saved pages | Tested on the real fixtures. The way to add real records while the scraper is blocked. Not yet run on a real month; the steps are in [docs/monthly-runbook.md](docs/monthly-runbook.md). |
-| Archive writer, status, public data, monthly summary, story notes | Tested. Build tests use invented data in `tests/fixtures/demo_archive/`. |
-| Embed | Tested in a real browser at desktop and phone width, on the invented data. |
+| Scraper | Stops at the first request: the county portal refuses automated clients. On hold; see `DECISIONS.md`, "Portal access". |
+| County's monthly file | It lists visits only, with no findings. `scraper/county_list.py` turns it into a checklist of pages to save. Tested on files the tests build, not on the county's own. |
+| Import of hand-saved pages | The way real records get in. Tested on the real fixtures and walked through once with them ([docs/monthly-runbook.md](docs/monthly-runbook.md)). Not yet run on a real month. |
+| Archive writer, status, public data, monthly summary, story notes, story graphics | Tested. Build tests use invented data in `tests/fixtures/demo_archive/`. |
+| Replies from restaurants, editor's notes | Approved by Shereen on 2026-12-15. Added with `python -m build.add`. No real reply exists yet. |
+| Embed | Tested in a real browser at desktop and phone width and inside a page that stands in for an article, on the invented data. Not yet placed on the WordPress site. |
 | Workflows | `ci.yml` tests every push. `scrape.yml` is manual only and has run in demo mode. |
 | GitHub Pages | Live, serving the demo build. |
 
@@ -380,6 +383,18 @@ The script puts the lookup in an iframe where the tag sits and keeps the
 iframe exactly as tall as its content. To open on one record, add
 `data-record="<Facility ID>"` to the tag.
 
+On the page that holds the lookup, each record has its own address:
+`<page address>#record=<Facility ID>`. Opening a record puts that in the
+address bar, "Copy link to this record" copies it, and a story can link to
+it. The reader's Back button closes the record.
+
+If the site has a header that stays fixed to the top of the window, give its
+height in pixels so the lookup is not scrolled underneath it:
+
+```html
+<script src="https://rowanflynnpilot.github.io/wpr-inspections/embed.js" data-offset="90" async></script>
+```
+
 For a story about one restaurant, the same script with `data-card` shows a
 compact card with just that restaurant's current status and a link to its
 full record:
@@ -398,22 +413,54 @@ search box that opens the full lookup with the search filled in:
 Set `LOOKUP_PAGE_URL` in `web/src/config.js` to the WordPress page that
 holds the lookup, so the card and the search box both lead there.
 
+#### The day the WordPress page exists
+
+1. Make the page, add a Custom HTML block, paste the first line above, and
+   publish. Use a full-width or one-column template if there is one: at
+   article width (about 780 pixels) the lookup shows one column, list first,
+   then the record in its place.
+2. Set `LOOKUP_PAGE_URL` in `web/src/config.js` to that page's address, run
+   the tests, push and deploy. Story cards and the small search box then lead
+   to the page.
+3. Check on the published page, on a phone and a computer: the lookup has no
+   scrollbar of its own; opening a record changes the address bar to
+   `#record=...`; that address opens the record in a new tab; "Back to
+   search" returns to the list.
+
+If WordPress removes the `<script>` line when the page is saved (it does for
+accounts that may not post unfiltered HTML), an administrator has to save the
+block, or use the plain frame below. The plain frame works everywhere but has
+a fixed height and its own scrollbar, and record addresses stay inside it:
+
+```html
+<iframe src="https://rowanflynnpilot.github.io/wpr-inspections/" title="Restaurant inspections lookup" style="width:100%;height:1400px;border:0" loading="lazy"></iframe>
+```
+
+A plugin that delays or combines scripts is fine: the script finds its own
+tag either way.
+
 - Test page that stands in for an article:
   https://rowanflynnpilot.github.io/wpr-inspections/embed-test.html
-- A story can link straight to one record: add `#<Facility ID>` to the
-  lookup's URL. Each record also has a "Copy link to this record" button.
+- On the lookup's own address (not embedded), a record is `#<Facility ID>`.
 - Each record prints cleanly (the "Print this record" button, or Ctrl+P).
 
 ## Before launch
 
-See the end of `DECISIONS.md` section "Open: needs a person". In short:
+Open decisions are in `DECISIONS.md`, "Open: needs a person". In order:
 
-1. Settle access with the Health Department. Nothing can be scraped until then.
-2. Meanwhile, save a few restaurants by hand and import them, including a
-   Follow Up where a violation persisted. Add that report to
-   `tests/fixtures/` and confirm the Follow Up parsing against it.
-3. On the first permitted run: scrape the 40-facility sample, look at any
-   check that raises, and save a fixture of a later list page.
-4. Confirm or change the four editorial defaults.
-5. Lift the backfill hold, run the backfill, switch on the cron.
-6. Replace the demo build on Pages with the real archive.
+1. Save five restaurants by hand and import them
+   ([docs/monthly-runbook.md](docs/monthly-runbook.md)), including a Follow
+   Up where a violation persisted. Add that report to `tests/fixtures/` and
+   confirm the Follow Up parsing against it. Look at any check that raises.
+2. Import one full month from the county's list. Time it.
+3. Shereen confirms or changes the editorial defaults (wording for a
+   Priority Foundation-only result, the streak length, which facility types
+   appear, how a Follow Up changes status, the small-month minimum) and an
+   editor reads `COPY_REVIEW.md`.
+4. Make the WordPress page and set `LOOKUP_PAGE_URL` (see "Embedding in
+   WordPress").
+5. Replace the demo build on Pages with the real archive: run the workflow
+   with data set to `archive` and scrape unticked.
+6. If the county ever supplies a fuller export or permits the reader, the
+   hand-saving goes away. Until then the backfill hold and the commented
+   cron stay as they are.

@@ -141,6 +141,7 @@ def main(argv=None):
                         build_month(archived, previous_month(first)),
                         load_replies(args.replies, archived))
     if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(notes, encoding="utf-8", newline="\n")
         print(f"wrote {args.output}")
     else:

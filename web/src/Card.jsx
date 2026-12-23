@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import badgeUrl from './assets/wpr-typewriter-badge.png'
 import { LOOKUP_PAGE_URL, SHOW_OWNER_REPLIES } from './config.js'
+import { recordLink } from './shared.js'
 import { CAUTION, REPLY } from './copy.js'
 import { apDate, statusSentence, streakLabel } from './wording.js'
 
@@ -54,7 +55,7 @@ export default function Card({ id, getJson }) {
       </div>
       {SHOW_OWNER_REPLIES && facility.replies && facility.replies.length > 0 && <p className="card-reply">{REPLY.card}</p>}
       <p className="card-more">
-        <a href={`${lookup}#${encodeURIComponent(facility.id)}`} target="_blank" rel="noreferrer">See the full record and history</a>
+        <a href={recordLink(facility.id, LOOKUP_PAGE_URL)} target="_blank" rel="noreferrer">See the full record and history</a>
         <span className="muted"> Source: Marathon County Health Department. Updated {apDate(meta.updated)}.</span>
       </p>
     </article>

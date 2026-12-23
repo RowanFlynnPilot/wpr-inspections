@@ -4,8 +4,11 @@ How one month's inspections get from the county into the lookup and the
 story while the county portal refuses the scraper. Written for whoever does
 it that month. Every command runs from the repository folder in PowerShell.
 
-Not yet run on a real month. The first person through should note what was
-wrong or slow here and fix this page.
+Walked through once on 2026-12-22 with the saved test pages and an invented
+county file: every command below ran as written, and steps 1 and 3 to 5 took
+seconds each. It has not been run on a real month, so nobody has timed step
+2. The first person through should note what was wrong or slow and fix this
+page.
 
 **Publishing real records is a launch decision.** Until Shereen says the
 lookup is live, stop after step 5: the public page keeps showing the invented

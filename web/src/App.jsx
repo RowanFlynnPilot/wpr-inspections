@@ -18,7 +18,7 @@ import { explainRule } from './glossary.js'
 import {
   filterFacilities, lettersIn, markMatches, placesIn, suggestFacilities, withSearchKeys,
 } from './search.js'
-import { getJson, usePostHeight } from './shared.js'
+import { getJson, recordLink, usePostHeight } from './shared.js'
 import {
   ageOf, apDate, categoryLabel, historySummary, monthName, statusSentence, streakLabel, typeLabel, violationTags,
 } from './wording.js'
@@ -75,6 +75,23 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  // Embedded: the page around the lookup keeps its own address in step with
+  // the open record, and tells the lookup when that address changes.
+  useEffect(() => {
+    if (window.parent === window) return undefined
+    const onMessage = (event) => {
+      if (event.source !== window.parent || !event.data || event.data.type !== 'wpr-inspections:open') return
+      if (typeof event.data.id === 'string' && event.data.id !== idFromHash()) {
+        window.location.hash = encodeURIComponent(event.data.id)
+      }
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+  useEffect(() => {
+    if (window.parent !== window) window.parent.postMessage({ type: 'wpr-inspections:record', id: pickedId || '' }, '*')
+  }, [pickedId])
 
   const picked = index && index.find((f) => f.id === pickedId)
 
@@ -546,7 +563,7 @@ function HistoryRow({ inspection: i, open, onToggle }) {
 
 function CopyLink({ id }) {
   const [copied, setCopied] = useState(false)
-  const url = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(id)}`
+  const url = recordLink(id)
   async function copy() {
     try {
       await navigator.clipboard.writeText(url)

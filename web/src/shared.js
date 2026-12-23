@@ -25,3 +25,27 @@ export function usePostHeight() {
     return () => observer.disconnect()
   }, [])
 }
+
+/**
+ * The address of the page this lookup is embedded in, as embed.js passed it
+ * (`?page=`). '' when the lookup stands alone or the value is not a web address.
+ */
+export function hostPage() {
+  if (window.parent === window) return ''
+  try {
+    const url = new URL(new URLSearchParams(window.location.search).get('page') || '')
+    return /^https?:$/.test(url.protocol) ? url.origin + url.pathname + url.search : ''
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * A link that opens one record. On a page that embeds the lookup a record is
+ * `<page>#record=<id>`; on the lookup's own address it is `#<id>`.
+ */
+export function recordLink(id, page = hostPage()) {
+  return page
+    ? `${page}#record=${encodeURIComponent(id)}`
+    : `${window.location.origin}${window.location.pathname}#${encodeURIComponent(id)}`
+}

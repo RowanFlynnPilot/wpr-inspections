@@ -89,6 +89,7 @@ def main(argv=None):
         sys.exit("The archive has no dated records yet.")
     text = digest(archived, since)
     if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(text, encoding="utf-8", newline="\n")
         print(f"wrote {args.output}")
     else:
