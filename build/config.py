@@ -14,7 +14,7 @@ ALLOWED_FACILITY_TYPES = ("Retail Food - Serving Meals",)
 STREAK_THRESHOLD = 3
 
 # Longest reply from a restaurant that the lookup will print beside its record.
-REPLY_MAX_WORDS = 120
+REPLY_MAX_WORDS = 200
 
 # How a Follow Up changes status.
 #   "annotate": status stays the most recent Routine's. A later Follow Up is

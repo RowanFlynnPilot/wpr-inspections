@@ -36,7 +36,7 @@ export const GLANCE_TREND_MONTHS = 24   // columns in the month-by-month chart
 // remove the replies, the invitation and the line in "How this lookup works".
 export const SHOW_OWNER_REPLIES = true
 // Must match REPLY_MAX_WORDS in build/config.py (a test checks it).
-export const REPLY_MAX_WORDS = 120
+export const REPLY_MAX_WORDS = 200
 
 // WPR's one-line note on what a cited rule covers (web/src/glossary.js),
 // shown under the county's own title. Needs an editor's read before launch.

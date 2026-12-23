@@ -106,13 +106,13 @@ Source: `web/src/copy.js`
 
 > [name, role], about the [date] inspection
 
-> Printed as the restaurant sent it. Wausau Pilot & Review confirmed who sent it and has not checked what it says. It does not change the county's record.
+> Lightly edited for brevity and clarity. Wausau Pilot & Review confirmed who sent it and has not checked what it says. It does not change the county's record.
 
 > On a story card: The restaurant has sent a reply. It is shown with the full record.
 
-> To owners: You can also send a reply of up to 120 words about an inspection, to be shown with your record.
+> To owners: You can also send a reply of up to 200 words about an inspection, to be shown with your record.
 
-> Replies from restaurants. An owner or manager can send a reply of up to 120 words about a specific inspection. We confirm who sent it and print it beside the record, marked as the restaurant's words. A reply does not change the county's record, and there is no charge.
+> Replies from restaurants. An owner or manager can send a reply of up to 200 words about a specific inspection. We confirm who sent it and print it beside the record, marked as the restaurant's words. We do not print criticism of the inspector, or anything abusive or promotional, and we may edit a reply lightly for brevity and clarity. A reply stays with its inspection for as long as that inspection is shown. It does not change the county's record, and there is no charge.
 
 **On every record**
 

@@ -461,6 +461,7 @@ def test_story_graphics_refuse_a_month_that_was_not_built(tmp_path):
 # ------------------------------------------------- replies from restaurants
 
 from build.replies import RepliesError, check_replies  # noqa: E402
+from build.config import REPLY_MAX_WORDS  # noqa: E402
 
 GOOD_REPLY = {"about": "2026-03-01", "received": "2026-03-04", "from": " Ann Example, owner ",
               "confirmed": "Called the number on the license.", "text": " We fixed it. "}
@@ -480,10 +481,16 @@ def test_replies_are_checked_and_never_publish_how_they_were_confirmed():
     {"received": "2026-02-01"},                     # received before the inspection it answers
     {"from": "  "},                                 # unnamed
     {"confirmed": ""},                              # nobody checked who sent it
-    {"text": "word " * 121},                        # over the limit
+    {"text": "word " * (REPLY_MAX_WORDS + 1)},      # over the limit
     {"about": "March 1"},
     {"extra": "field"},
 ])
+def test_a_reply_at_the_word_limit_is_accepted():
+    assert REPLY_MAX_WORDS == 200          # Shereen, 2026-12-15
+    full = dict(GOOD_REPLY, text="word " * REPLY_MAX_WORDS)
+    assert check_replies({"A-1": [full]}, {"A-1": {"2026-03-01"}})["A-1"]
+
+
 def test_a_bad_reply_stops_the_build(change):
     with pytest.raises(RepliesError):
         check_replies({"A-1": [dict(GOOD_REPLY, **change)]}, {"A-1": {"2026-03-01"}})

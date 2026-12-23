@@ -8,45 +8,6 @@ Written 2026-11-30.
 
 ## Open: needs a person
 
-### Replies from restaurants (built 2026-12-14, not yet approved)
-
-The lookup can now print a restaurant's reply beside its record, and it
-invites owners to send one. That invitation is a promise WPR would have to
-keep, so **Shereen decides before the lookup goes on the WPR site**. Until
-then it runs on the demo only. To switch all of it off (the replies, the
-invitation and the line in "How this lookup works"), set
-`SHOW_OWNER_REPLIES = false` in `web/src/config.js`.
-
-Borrowed from the UK food hygiene scheme, which shows an owner's "right to
-reply" beside the rating. What the code enforces today:
-
-- An editor adds each reply by hand to `editorial/replies.json`. Nothing is
-  submitted through the page.
-- A reply names a person and their role, and the inspection it answers. That
-  inspection must be stored under the same Facility ID, so a reply never
-  attaches to a previous license at the same address.
-- The file must say how WPR confirmed who sent it. That line is never
-  published.
-- At most 120 words (`REPLY_MAX_WORDS` in `build/config.py` and
-  `web/src/config.js`).
-- The reply sits below the county's finding and the one-day caveat, under
-  "Reply from the restaurant", with a line saying WPR confirmed the sender
-  and has not checked what the reply says. The status sentence, the list and
-  the monthly summary are the same with or without a reply.
-
-Questions for Shereen:
-
-1. Does WPR want to offer this at all?
-2. Is 120 words right?
-3. What may a reply not say? The UK scheme limits replies to what was done
-   or the circumstances, and does not print criticism of the inspector. The
-   code cannot judge that; an editor would.
-4. Does a reply run exactly as sent, or may an editor trim it? The label now
-   says "Printed as the restaurant sent it".
-5. How long does a reply stay up: until the next routine inspection, or for
-   as long as the inspection it answers is in the history?
-6. Who confirms the sender, and how (a call to the number on the license)?
-
 ### Where the records come from (Shereen, 2026-12-01)
 
 - **Decided.** WPR will not contact the Health Department about the portal.
@@ -129,6 +90,29 @@ Questions for Shereen:
   `build_public` refuses to publish while the archive is empty.
 
 ## Editorial defaults
+
+### Replies from restaurants (approved by Shereen, 2026-12-15)
+
+The lookup prints a restaurant's reply beside its record and invites owners
+to send one. Borrowed from the UK food hygiene scheme's "right to reply".
+Shereen's answers, in her words where quoted:
+
+| Question | Decision | Where it lives |
+| --- | --- | --- |
+| Offer it at all? | Yes. | `web/src/config.js` `SHOW_OWNER_REPLIES = true`. `false` removes the replies, the invitation and the explainer line together. |
+| Length | 200 words. | `REPLY_MAX_WORDS` in `build/config.py` and `web/src/config.js` (a test checks they match). A longer reply stops the build. |
+| What a reply may not say | Criticism of the inspector, anything abusive or promotional. | Stated to owners in `copy.js` `REPLY.how`. The code cannot judge it; the editor adding the reply does. |
+| As sent, or edited? | "Lightly edited for brevity and clarity." | Printed under every reply: `copy.js` `REPLY.note`. |
+| How long it stays | As long as that inspection is shown. | Nothing expires a reply; it is tied to its inspection date under one Facility ID. |
+| Confirming the sender | "Either email or phone call." | The `confirmed` field in `editorial/replies.json`: required, never published. Which editor does it is not assigned yet. |
+
+What the code enforces: an editor adds each reply by hand; it names a person,
+their role and the inspection it answers; that inspection must be stored
+under the same Facility ID; the status sentence, the list and the monthly
+summary are the same with or without a reply.
+
+Still open: the new wording has not had an editor's read (`COPY_REVIEW.md`),
+and no real reply exists yet.
 
 ### Which facility types are public
 

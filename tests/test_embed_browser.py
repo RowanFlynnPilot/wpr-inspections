@@ -663,7 +663,7 @@ def test_a_reply_is_shown_as_the_restaurants_words_beside_its_record(page, site)
     sentence = page.locator(".status-sentence")
     assert "priority violation" in sentence.inner_text()
     assert sentence.bounding_box()["y"] < reply.bounding_box()["y"]
-    assert "reply of up to 120 words" in page.locator(".owner").inner_text()
+    assert "reply of up to 200 words" in page.locator(".owner").inner_text()
     page.emulate_media(media="print")
     assert reply.is_visible()
 

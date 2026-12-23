@@ -251,8 +251,8 @@ record or the status.
       "about": "2026-11-12",
       "received": "2026-11-20",
       "from": "Full name, owner",
-      "confirmed": "Called the number on the license and spoke to the owner.",
-      "text": "What the restaurant wants readers to know, up to 120 words."
+      "confirmed": "Phone call to the number on the license; spoke to the owner.",
+      "text": "What the restaurant wants readers to know, up to 200 words."
     }
   ]
 }
@@ -260,14 +260,18 @@ record or the status.
 
 - `about` is the date of the inspection the reply answers. It must be an
   inspection stored under that Facility ID.
-- `confirmed` is how the newsroom checked who sent it. It is required and is
-  never published.
-- Paste the reply as sent. Do not edit it; if it cannot run as sent, ask the
-  owner for a new one.
+- `confirmed` is how the newsroom checked who sent it: by email or by a phone
+  call. It is required and is never published.
+- A reply may be lightly edited for brevity and clarity, and the page says
+  so. Do not change what it means.
+- Do not print criticism of the inspector, or anything abusive or
+  promotional. The build cannot judge that; the editor adding the reply does.
+- A reply stays for as long as the inspection it answers is shown. There is
+  nothing to remove later.
 
 Then rebuild. A reply for an unknown Facility ID or inspection date, an
-unnamed sender, a missing `confirmed`, or more than 120 words stops the build.
-Whether WPR offers this at all is the publisher's call: see DECISIONS.md.
+unnamed sender, a missing `confirmed`, or more than 200 words stops the build.
+Shereen approved this on 2026-12-15 and set these rules: see DECISIONS.md.
 
 ### Before publishing from a new archive
 
