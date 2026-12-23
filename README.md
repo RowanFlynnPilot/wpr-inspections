@@ -114,11 +114,12 @@ npm --prefix web test
 ## See the embed locally with invented data
 
 ```powershell
-python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --replies tests/fixtures/demo_replies.json --demo
+python -m demo.make_launch_demo
+python -m build.build_public --archive out/demo_archive --notes tests/fixtures/demo_notes.json --replies tests/fixtures/demo_replies.json --demo --small-month 10 --date 2026-11-30
 ```
 
 ```powershell
-python -m build.build_month --all --archive tests/fixtures/demo_archive
+python -m build.build_month --all --archive out/demo_archive
 ```
 
 ```powershell

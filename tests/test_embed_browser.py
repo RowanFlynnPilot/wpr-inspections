@@ -255,7 +255,7 @@ def test_glance_panel_gives_county_context_and_names_no_restaurant(page):
     assert glance.locator("h2").inner_text() == "Marathon County, November 2026"
     assert glance.locator(".glance-number").inner_text() == "40%"
     assert "2 of 5" in glance.locator(".glance-claim").inner_text()
-    assert glance.locator(".cited-name").all_inner_texts() == ["When to wash hands", "Hot and cold holding"]
+    assert glance.locator(".cited-name").all_inner_texts() == ["When to wash hands", "Cold holding"]
     text = glance.inner_text()
     for name in names(page):
         assert name not in text

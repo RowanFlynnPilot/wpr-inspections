@@ -85,7 +85,7 @@ def write_json(path, data):
 
 
 def build(archive_dir, out_dir, updated, demo=False, notes_path=DEFAULT_NOTES,
-          replies_path=DEFAULT_REPLIES):
+          replies_path=DEFAULT_REPLIES, small_month=None):
     archived = load_all(archive_dir)
     notes = load_notes(notes_path, set(archived))
     replies = load_replies(replies_path, archived)
@@ -109,7 +109,9 @@ def build(archive_dir, out_dir, updated, demo=False, notes_path=DEFAULT_NOTES,
         "complete": LOOKUP_COMPLETE,
         "earliest_inspection": min(
             (i["date"] for row in index for i in archived[row["id"]]["inspections"]), default=None),
-        "small_month": 0 if demo else SMALL_MONTH,
+        # The nine-facility test data has only small months, so it shows percentages;
+        # a demo the size of a launch asks for the real rule with --small-month.
+        "small_month": small_month if small_month is not None else (0 if demo else SMALL_MONTH),
         # The day a record was last added to an in-scope facility: ours, not the county's.
         "last_added": max(
             (i["archived_on"] for row in index for i in archived[row["id"]]["inspections"]
@@ -138,8 +140,11 @@ def main(argv=None):
                         help="replies from restaurants (see build/replies.py)")
     parser.add_argument("--demo", action="store_true",
                         help="mark the output as invented demonstration data")
+    parser.add_argument("--small-month", type=int, default=None,
+                        help="override the small-month minimum (demo builds default to 0, off)")
     args = parser.parse_args(argv)
-    count = build(args.archive, args.out, args.date, args.demo, args.notes, args.replies)
+    count = build(args.archive, args.out, args.date, args.demo, args.notes, args.replies,
+                  args.small_month)
     print(f"wrote {count} facilities to {args.out}")
 
 

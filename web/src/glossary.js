@@ -83,8 +83,17 @@ export function sectionOf(code) {
   return match ? match[0] : null
 }
 
+// Paragraphs of one section that the county cites separately and that would
+// otherwise share a short name in the "cited most often" list.
+const PARAGRAPHS = {
+  '3-501.16 (A) (1)': 'Hot holding',
+  '3-501.16 (A) (2)': 'Cold holding',
+}
+
 /** { name, covers } for a county code string, or null when WPR has no note for it. */
 export function explainRule(code) {
   const rule = RULES[sectionOf(code)]
-  return rule ? { name: rule[0], covers: rule[1] } : null
+  if (!rule) return null
+  const paragraph = Object.keys(PARAGRAPHS).find((start) => code.trim().startsWith(start))
+  return { name: paragraph ? PARAGRAPHS[paragraph] : rule[0], covers: rule[1] }
 }

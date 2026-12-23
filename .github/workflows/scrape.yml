@@ -73,8 +73,11 @@ jobs:
       - name: Build public data from the invented demo archive
         if: ${{ inputs.data == 'demo' }}
         run: |
-          python -m build.build_public --archive tests/fixtures/demo_archive --notes tests/fixtures/demo_notes.json --replies tests/fixtures/demo_replies.json --demo
-          python -m build.build_month --all --archive tests/fixtures/demo_archive
+          # About 40 invented restaurants: the size of a first launch. The small-month
+          # rule is on, as it will be with real records.
+          python -m demo.make_launch_demo
+          python -m build.build_public --archive out/demo_archive --notes tests/fixtures/demo_notes.json --replies tests/fixtures/demo_replies.json --demo --small-month 10 --date 2026-11-30
+          python -m build.build_month --all --archive out/demo_archive
 
       - uses: actions/setup-node@v7
         with:

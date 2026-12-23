@@ -9,7 +9,7 @@ describe('rule explainers', () => {
     expect(sectionOf('4-601.11 (C)')).toBe('4-601.11')
     expect(sectionOf('4-501.114 (A)')).toBe('4-501.114')
     expect(sectionOf('not a code')).toBe(null)
-    expect(explainRule('3-501.16 (A) (2) AND (B)').name).toBe('Hot and cold holding')
+    expect(explainRule('3-501.16 (A) (2) AND (B)').name).toBe('Cold holding')
   })
   it('says nothing when WPR has no note for a section', () => {
     expect(explainRule('9-999.99')).toBe(null)
@@ -53,5 +53,14 @@ describe('glance and timeline wording', () => {
     expect(apMonthYear('2026-09-22')).toBe('Sept. 2026')
     expect(typeBreakdown({ 'Follow Up': 1, 'Pre-inspection': 1, Routine: 3 }))
       .toBe('one follow-up, one pre-inspection and three routine')
+  })
+})
+
+describe('paragraphs cited separately', () => {
+  it('names hot and cold holding apart, with the same note', () => {
+    expect(explainRule('3-501.16 (A) (1)').name).toBe('Hot holding')
+    expect(explainRule('3-501.16 (A) (2) AND (B)').name).toBe('Cold holding')
+    expect(explainRule('3-501.16').name).toBe('Hot and cold holding')
+    expect(explainRule('3-501.16 (A) (1)').covers).toBe(explainRule('3-501.16').covers)
   })
 })

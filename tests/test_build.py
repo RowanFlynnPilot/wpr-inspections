@@ -540,3 +540,20 @@ def test_reply_word_limit_is_the_same_in_the_build_and_the_embed():
     from build.build_public import ROOT
     js = (ROOT / "web" / "src" / "config.js").read_text("utf-8")
     assert int(re.search(r"REPLY_MAX_WORDS = (\d+)", js).group(1)) == REPLY_MAX_WORDS
+
+
+def test_the_launch_sized_demo_is_repeatable_and_passes_the_preflight(tmp_path):
+    from build.check import check
+    from demo.make_launch_demo import make
+    from scraper.archive import load_all
+    assert make(tmp_path / "a") == make(tmp_path / "b") == 41
+    first = {p.name: p.read_bytes() for p in (tmp_path / "a").glob("*.json")}
+    assert first == {p.name: p.read_bytes() for p in (tmp_path / "b").glob("*.json")}
+    # The nine hand-written test facilities are carried over untouched.
+    for original in (FIXTURES / "demo_archive").glob("*.json"):
+        assert first[original.name] == original.read_bytes()
+    result = check(load_all(tmp_path / "a"), set())
+    assert result["must_fix"] == []
+    assert "40 facilities will be in the public lookup." in result["facts"]
+    assert build(tmp_path / "a", tmp_path / "data", "2026-11-30", demo=True, small_month=10) == 40
+    assert json.loads((tmp_path / "data" / "meta.json").read_text("utf-8"))["small_month"] == 10
