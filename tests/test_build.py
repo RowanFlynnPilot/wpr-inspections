@@ -176,11 +176,14 @@ def test_build_writes_files_and_swaps_whole(tmp_path):
         # The lookup says it is partial, and how far back it goes.
         "complete": False, "earliest_inspection": "2024-08-21",
         # Invented data keeps the ordinary display; a real build gets the minimum.
-        "small_month": 0}
+        "small_month": 0,
+        # When a record was last added, and no "out of date" line on invented data.
+        "last_added": "2026-11-30", "stale_after_days": 0}
     from build.config import SMALL_MONTH
     build(FIXTURES / "demo_archive", tmp_path / "real", "2026-11-30", demo=False,
           notes_path=FIXTURES / "demo_notes.json", replies_path=FIXTURES / "demo_replies.json")
     assert json.loads((tmp_path / "real" / "meta.json").read_text("utf-8"))["small_month"] == SMALL_MONTH == 10
+    assert json.loads((tmp_path / "real" / "meta.json").read_text("utf-8"))["stale_after_days"] == 45
     assert len(json.loads((out / "index.json").read_text("utf-8"))["facilities"]) == 8
     assert len(list((out / "facility").glob("*.json"))) == 8
     assert not (out / "facility" / "STALE-000001.json").exists()

@@ -62,7 +62,8 @@ def digest(archived, since):
     if not pairs:
         return "\n".join(lines + ["Nothing new was archived.", ""])
     facilities = {f["facility_id"] for f, _ in pairs}
-    lines += [f"{len(pairs)} inspections at {len(facilities)} facilities. "
+    lines += [f"{len(pairs)} {'inspection' if len(pairs) == 1 else 'inspections'} at "
+              f"{len(facilities)} {'facility' if len(facilities) == 1 else 'facilities'}. "
               "Listed A to Z; the order means nothing. "
               "Check any record against the county's report before naming it.", ""]
     for facility, inspection in pairs:

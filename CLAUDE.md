@@ -126,12 +126,21 @@ scraper/
   fetch_inspection.py  # one report -> inspection record
   parse.py             # pure HTML -> dict functions, no network
   run.py               # orchestrates a run
+  import_saved.py      # archive pages a person saved by hand (the working path)
+  county_list.py       # county's monthly .xlsx -> checklist of pages to save
 archive/
   facilities/<facility_id>.json   # append-only, source of truth
 build/
   status.py            # inspection -> status enum (pure)
   build_public.py      # archive -> web/public/data/*.json
   build_month.py       # archive -> monthly summary JSON
+  check.py, digest.py, story_notes.py, story_graphics.py   # newsroom outputs
+  notes.py, replies.py # editor's notes and restaurant replies (checked, pure)
+  add.py               # add a note or reply without editing JSON
+editorial/
+  notes.json, replies.json
+docs/
+  monthly-runbook.md   # the month, step by step
 web/                   # Preact/Vite embed
 tests/
   fixtures/            # saved HTML from the portal
@@ -272,6 +281,35 @@ Nothing else is named in the summary.
 
 WPR design system: teal `#3A867C`, cream `#F6F2E9`, Fraunces display, Public
 Sans body, JetBrains Mono for data.
+
+## Where things stand (2026-12-22)
+
+Read this before the build order below; the order is history now.
+
+- Everything in the build order is built and tested except a real backfill.
+  The archive is empty and the public page shows invented demo data
+  (`tests/fixtures/demo_archive`).
+- **How real records get in:** a person saves pages from the portal and runs
+  `python -m scraper.import_saved`. The county's monthly file becomes the
+  checklist (`scraper.county_list`). Steps: `docs/monthly-runbook.md`. The
+  scraper stays blocked and on hold. Never solve, bypass or reuse a session
+  past the portal's human check.
+- **Next proof needed:** a five-restaurant hand-saved trial, including a
+  `Follow Up` where a problem persisted. Follow-up status logic waits on it.
+- **Replies from restaurants** are approved (Shereen, 2026-12-15): 200 words,
+  no criticism of the inspector, nothing abusive or promotional, "lightly
+  edited for brevity and clarity", kept as long as the inspection is shown,
+  sender confirmed by email or phone. A reply never changes a status, the
+  list or the monthly summary. Add with `python -m build.add reply`.
+- **Thin launch:** `LOOKUP_COMPLETE`, `SMALL_MONTH` and `STALE_AFTER_DAYS` in
+  `build/config.py` control what the page says while the archive is partial,
+  a month is small, or nothing has been added lately. The demo build turns
+  the last two off.
+- **Embed on WordPress:** a record's address on the host page is
+  `<page>#record=<Facility ID>`. `LOOKUP_PAGE_URL` is still unset.
+- Every sentence the lookup can say is in `web/src/copy.js` and listed in
+  `COPY_REVIEW.md` (`npm --prefix web run copy`; a test fails if it is stale).
+- Every default and who decided it: `DECISIONS.md`. Log new ones there.
 
 ## Build order
 

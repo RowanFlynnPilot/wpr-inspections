@@ -41,6 +41,12 @@ export const COVERAGE = {
   smallColumns: 'An outlined column is a month with too few inspections for a percentage to be fair.',
 }
 
+// Near the top when no record has been added for longer than the build allows.
+export const STALE = {
+  body: (date) => `The newest record in this lookup was added ${date}. Inspections since then are not here yet.`,
+  county: "The county's site has the latest reports",
+}
+
 // Shown when a search finds nothing. The second line says what the lookup leaves out.
 export const NO_MATCH = {
   body: 'No restaurant matches that search. Check the spelling, or try one word of the name.',

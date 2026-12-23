@@ -25,6 +25,11 @@ LOOKUP_COMPLETE = False
 # can show the ordinary display from its handful of inspections.
 SMALL_MONTH = 10
 
+# Days since a record was last added before the lookup says so near the top.
+# The import is monthly, so 45 days means a month was missed. The invented
+# demo data is published with 0 (never), since its dates are fixed.
+STALE_AFTER_DAYS = 45
+
 # Longest reply from a restaurant that the lookup will print beside its record.
 REPLY_MAX_WORDS = 200
 

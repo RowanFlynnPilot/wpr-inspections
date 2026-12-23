@@ -169,5 +169,6 @@ look.
   nothing abusive or promotional, 200 words at most, light edits only
   (Shereen, 2026-12-15).
 
+When pasting a reply, one empty line starts a new paragraph and two finish.
 Both commands ask for each field, show what will print and write nothing
 until you type yes. Commit `editorial/` afterwards.

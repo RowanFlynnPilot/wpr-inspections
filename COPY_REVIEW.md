@@ -102,6 +102,10 @@ Source: `web/src/copy.js`
 
 > Source: Marathon County Health Department inspection reports
 
+**When no record has been added for more than 45 days**
+
+> The newest record in this lookup was added Nov. 30, 2026. Inspections since then are not here yet. The county's site has the latest reports.
+
 **While the lookup holds only part of the county's list**
 
 > Under the list: This lookup holds 38 restaurants so far, with inspections back to May 2023. It does not yet list every restaurant in Marathon County, and more are added each month.

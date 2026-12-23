@@ -299,12 +299,14 @@ Shereen approved this on 2026-12-15 and set these rules: see DECISIONS.md.
 
 ### While the lookup is still filling in
 
-Two values in `build/config.py` cover a launch with only some of the county
+Three values in `build/config.py` cover a launch with only some of the county
 archived:
 
 - `LOOKUP_COMPLETE = False`: the page says how many restaurants it holds so
   far, and tells a reader whose search finds nothing that the restaurant has
   not been added yet. Set it to `True` after a full pass of the county's list.
+- `STALE_AFTER_DAYS = 45`: when no record has been added for longer than
+  this, the page says so above the search and points to the county's site.
 - `SMALL_MONTH = 10`: a month with fewer inspections is shown as a count
   ("2 of 5"), not a percentage, in the lookup, the story graphics and the
   story notes.

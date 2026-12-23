@@ -72,6 +72,13 @@ def one_line(text):
     return " ".join(text.split())
 
 
+def paragraphs(text):
+    """Tidy pasted text: single spaces within a paragraph, one blank line between."""
+    import re
+    parts = (one_line(part) for part in re.split(r"\n\s*\n", text.replace("\r\n", "\n")))
+    return "\n\n".join(part for part in parts if part)
+
+
 class Asker:
     """Takes each answer from the command line if given, else asks for it."""
 
@@ -88,17 +95,15 @@ class Asker:
 
     def text(self, question):
         if self.args.text is not None:
-            return one_line(self.args.text)
+            return paragraphs(self.args.text)
         if self.args.text_file is not None:
-            return one_line(Path(self.args.text_file).read_text(encoding="utf-8-sig"))
-        self.say(f"{question} Paste it, then press Enter on an empty line.")
+            return paragraphs(Path(self.args.text_file).read_text(encoding="utf-8-sig"))
+        self.say(f"{question} Paste it. One empty line starts a new paragraph; "
+                 f"press Enter on two empty lines to finish.")
         lines = []
-        while True:
-            line = self.ask("")
-            if not line.strip():
-                break
-            lines.append(line)
-        return one_line(" ".join(lines))
+        while lines[-2:] != ["", ""]:
+            lines.append(self.ask("").strip())
+        return paragraphs("\n".join(lines))
 
     def restaurant(self, archived):
         term = self.field("restaurant", "Restaurant (part of the name, or the Facility ID)")
@@ -148,7 +153,7 @@ def add_reply(asker, archived, path, today):
     except RepliesError as problem:
         raise Stop(str(problem)) from None
     asker.say(f"\nReply from the restaurant, received {entry['received']}\n"
-              f"  \"{entry['text']}\"\n"
+              + "".join(f"  {part}\n" for part in entry["text"].split("\n\n")) +
               f"  {entry['from']}, about the {entry['about']} inspection\n"
               f"  ({len(entry['text'].split())} of {REPLY_MAX_WORDS} words)\n")
     asker.confirm()

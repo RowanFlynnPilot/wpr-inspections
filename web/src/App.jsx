@@ -7,7 +7,7 @@ import {
   SHOW_RULE_EXPLAINERS, SHOW_STATUS_IN_RESULTS, SHOW_TIMELINE, SOURCE_URL, WPR_URL,
 } from './config.js'
 import {
-  BROWSE, CAUTION, CORE_NOTE, COVERAGE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NO_MATCH, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
+  BROWSE, CAUTION, CORE_NOTE, COVERAGE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NO_MATCH, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER, STALE,
   PRINT_FOOT, REPLY, SEARCH_HINT, UNKNOWN_RECORD,
 } from './copy.js'
 import Glance from './Glance.jsx'
@@ -20,7 +20,7 @@ import {
 } from './search.js'
 import { getJson, recordLink, usePostHeight } from './shared.js'
 import {
-  ageOf, apDate, categoryLabel, historySummary, monthName, statusSentence, streakLabel, typeLabel, violationTags,
+  ageOf, apDate, categoryLabel, historySummary, isStale, monthName, statusSentence, streakLabel, typeLabel, violationTags,
 } from './wording.js'
 
 const BASE_TITLE = document.title
@@ -182,6 +182,7 @@ export default function App() {
     ? filterFacilities(index, query, '', '').length : 0
   const shown = matches.slice(0, limit)
   const coverage = coverageOf(meta)
+  const stale = isStale(meta)
   // "What is here so far" goes right after "What is included".
   const how = coverage
     ? [...howItWorks.slice(0, 2), COVERAGE.how(coverage.count, coverage.since), ...howItWorks.slice(2)]
@@ -200,6 +201,12 @@ export default function App() {
           <h1>Restaurant inspections</h1>
           <p>{DEK}</p>
         </header>
+        {stale && (
+          <p className="stale" role="note">
+            {STALE.body(apDate(meta.last_added))}{' '}
+            <a href={SOURCE_URL} target="_blank" rel="noopener">{STALE.county}</a>.
+          </p>
+        )}
 
         <div className="columns">
           <div className="search-col">
@@ -264,13 +271,15 @@ export default function App() {
                 </>
               )}
               {index && matches.length === 0 && elsewhere === 0 && (
-                <p className="notice">{NO_MATCH.body}{query.trim() && <span className="notice-scope"> {NO_MATCH.scope}</span>}</p>
-              )}
-              {index && matches.length === 0 && elsewhere === 0 && coverage && query.trim() && (
-                <p className="notice coverage-miss">
-                  {COVERAGE.soFar(coverage.count, coverage.since)} {COVERAGE.missing}{' '}
-                  <a href={SOURCE_URL} target="_blank" rel="noopener">{COVERAGE.county}</a>.
-                </p>
+                <div className="notice">
+                  <p>{NO_MATCH.body}{query.trim() && <span className="notice-scope"> {NO_MATCH.scope}</span>}</p>
+                  {coverage && query.trim() && (
+                    <p className="coverage-miss">
+                      {COVERAGE.soFar(coverage.count, coverage.since)} {COVERAGE.missing}{' '}
+                      <a href={SOURCE_URL} target="_blank" rel="noopener">{COVERAGE.county}</a>.
+                    </p>
+                  )}
+                </div>
               )}
               {index && matches.length === 0 && elsewhere === 0 && suggestions.length > 0 && (
                 <div className="suggest">
@@ -448,7 +457,7 @@ function Detail({ facility, threshold }) {
       {SHOW_OWNER_REPLIES && (facility.replies || []).map((r) => (
         <aside className="reply" key={r.received + r.about} aria-label={REPLY.label}>
           <div className="status-label">{REPLY.label} · received {apDate(r.received)}</div>
-          <blockquote>{r.text}</blockquote>
+          <blockquote>{r.text.split(/\n\s*\n/).map((part, n) => <p key={n}>{part}</p>)}</blockquote>
           <div className="reply-from">{r.from}, about the {apDate(r.about)} inspection</div>
           <p className="muted">{REPLY.note}</p>
         </aside>

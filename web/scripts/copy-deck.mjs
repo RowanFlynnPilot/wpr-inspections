@@ -106,6 +106,8 @@ export function buildDeck() {
     quote(`[count] of [count] ${copy.GRAPHIC.claimCount}`), '',
     quote(copy.GRAPHIC.cited), '', quote(copy.GRAPHIC.noneCited), '',
     quote(copy.GRAPHIC.chartTitle), '', quote(copy.GRAPHIC.chartNote), '', quote(copy.GRAPHIC.source), '',
+    '**When no record has been added for more than 45 days**', '',
+    quote(`${copy.STALE.body('Nov. 30, 2026')} ${copy.STALE.county}.`), '',
     '**While the lookup holds only part of the county\'s list**', '',
     quote(`Under the list: ${copy.COVERAGE.soFar(38, 'May 2023')}`), '',
     quote(`When a search finds nothing: ${copy.COVERAGE.soFar(38, 'May 2023')} ${copy.COVERAGE.missing} ${copy.COVERAGE.county}.`), '',

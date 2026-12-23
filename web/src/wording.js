@@ -24,6 +24,17 @@ export function monthName(month) {
   return `${FULL_MONTHS[number - 1]} ${year}`
 }
 
+/**
+ * True when no record has been added for longer than the build allows
+ * (meta.stale_after_days; 0 or missing means never say so).
+ */
+export function isStale(meta, today = new Date()) {
+  if (!meta || !meta.last_added || !(meta.stale_after_days > 0)) return false
+  const [y, m, d] = meta.last_added.split('-').map(Number)
+  const days = Math.floor((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(y, m - 1, d)) / 86400000)
+  return days > meta.stale_after_days
+}
+
 /** True when a month has inspections, but too few for a percentage to be fair. */
 export function isSmallMonth(inspections, smallMonth) {
   return inspections > 0 && inspections < (smallMonth || 0)

@@ -747,6 +747,8 @@ def test_a_partial_lookup_says_what_it_holds_and_that_missing_is_not_a_finding(p
     assert "has not been added yet. That says nothing about its inspections." in text
     assert "healthspace.com" in miss.locator("a").get_attribute("href")
     assert page.locator(".coverage").count() == 0          # said once, not twice
+    assert page.locator(".results .notice").count() == 1   # one box, not two
+    assert miss.evaluate("el => el.parentElement.className") == "notice"
 
     page.fill("#q", "")
     page.locator("details.how summary").click()
@@ -855,3 +857,37 @@ def test_a_fixed_header_height_keeps_the_lookup_clear_of_it(browser, site):
     page.evaluate("document.querySelector('iframe').style.scrollMarginTop = '90px'")   # as data-offset=\"90\" sets
     assert page.evaluate("getComputedStyle(document.querySelector('iframe')).scrollMarginTop") == "90px"
     context.close()
+
+
+def test_a_lookup_nobody_has_added_to_lately_says_so_near_the_top(page, site):
+    _with_meta(page, last_added="2026-01-05", stale_after_days=45)
+    page.goto(site)
+    note = page.locator(".stale")
+    note.wait_for()
+    assert note.inner_text() == ("The newest record in this lookup was added Jan. 5, 2026. Inspections since "
+                                 "then are not here yet. The county's site has the latest reports.")
+    assert "healthspace.com" in note.locator("a").get_attribute("href")
+    assert note.bounding_box()["y"] < page.locator("#q").bounding_box()["y"]
+    page.emulate_media(media="print")
+    assert note.is_visible()
+
+
+def test_no_out_of_date_line_on_fresh_or_invented_data(page, site):
+    page.goto(site)                                         # the demo: never
+    page.locator(".result").first.wait_for()
+    assert page.locator(".stale").count() == 0
+    _with_meta(page, last_added="2999-01-01", stale_after_days=45)
+    page.reload()
+    page.locator(".result").first.wait_for()
+    assert page.locator(".stale").count() == 0
+
+
+def test_a_reply_keeps_its_paragraphs(page, site):
+    def handle(route):
+        body = json.loads((DIST / "data" / "facility" / "DEMO-HALVO2.json").read_text("utf-8"))
+        body["replies"][0]["text"] = "First paragraph.\n\nSecond paragraph."
+        route.fulfill(json=body)
+    page.route("**/data/facility/DEMO-HALVO2.json", handle)
+    page.goto(site + "#DEMO-HALVO2")
+    page.wait_for_selector(".reply blockquote p")
+    assert page.locator(".reply blockquote p").all_inner_texts() == ["First paragraph.", "Second paragraph."]

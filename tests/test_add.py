@@ -38,18 +38,20 @@ def run(argv, ask=answers(), said=None):
 def test_a_reply_is_asked_for_checked_shown_and_written(files, tmp_path):
     replies, notes = files
     ask = answers("halvorsen", "", "2026-11-20", "Sam Halvorsen, owner", "Phone call to the number on the license",
-                  "We replaced the cooler the same week", "and retrained the line staff.", "", "yes")
+                  "We replaced the cooler the same week", "and retrained the line staff.", "",
+                  "Thank you to our customers.", "", "", "yes")
     shown = run(["reply", "--file", str(replies)], ask)
     assert ask.left == []
     assert "No criticism of the inspector" in shown                  # the rules come first
     assert "2026-11-12  Routine" in shown                            # the inspections to choose from
-    assert '"We replaced the cooler the same week and retrained the line staff."' in shown
+    assert "  We replaced the cooler the same week and retrained the line staff.\n  Thank you to our customers.\n" in shown
     assert "Sam Halvorsen, owner, about the 2026-11-12 inspection" in shown   # default: the most recent
-    assert "(12 of 200 words)" in shown
+    assert "(17 of 200 words)" in shown
     assert json.loads(replies.read_text("utf-8")) == {"DEMO-HALVO2": [{
         "about": "2026-11-12", "received": "2026-11-20", "from": "Sam Halvorsen, owner",
         "confirmed": "Phone call to the number on the license",
-        "text": "We replaced the cooler the same week and retrained the line staff."}]}
+        # One empty line while pasting is a paragraph break, and it is kept.
+        "text": "We replaced the cooler the same week and retrained the line staff.\n\nThank you to our customers."}]}
     # And the build accepts the file as written.
     build(ARCHIVE, tmp_path / "out", "2026-12-22", demo=True, notes_path=notes, replies_path=replies)
     detail = json.loads((tmp_path / "out" / "facility" / "DEMO-HALVO2.json").read_text("utf-8"))
@@ -63,7 +65,7 @@ def test_everything_can_be_given_on_the_command_line(files, tmp_path):
     run(["reply", "--file", str(replies), "--restaurant", "DEMO-HALVO2", "--about", "2026-11-12",
          "--received", "2026-11-19", "--from", "Sam Halvorsen, owner", "--confirmed", "Email",
          "--text-file", str(text), "--yes"])
-    assert json.loads(replies.read_text("utf-8"))["DEMO-HALVO2"][0]["text"] == "First line. Second line."
+    assert json.loads(replies.read_text("utf-8"))["DEMO-HALVO2"][0]["text"] == "First line.\n\nSecond line."
 
 
 @pytest.mark.parametrize("change, reason", [
@@ -104,7 +106,7 @@ def test_saying_no_or_repeating_an_entry_writes_nothing(files):
 def test_a_name_that_matches_several_offers_a_numbered_choice(files):
     _, notes = files
     said = []
-    ask = answers("sample", "2", "2026-12-20", "The county corrected the address on this record.", "", "yes")
+    ask = answers("sample", "2", "2026-12-20", "The county corrected the address on this record.", "", "", "yes")
     run(["note", "--file", str(notes)], ask, said)
     picked = find_facilities({f["facility_id"]: f for f in map(json.loads, (p.read_text("utf-8") for p in sorted(ARCHIVE.glob("*.json"))))}, "sample")[1]
     assert f"  2. {picked['name']}, {picked['address']}  ({picked['facility_id']})" in said

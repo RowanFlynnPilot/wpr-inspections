@@ -44,8 +44,11 @@ def check(archived, noted_sections):
     inspections = [(f, i) for f in facilities for i in f["inspections"]]
     public = [f for f in facilities if in_scope(f)]
 
-    facts.append(f"{len(facilities)} facilities, {len(inspections)} inspections archived.")
-    facts.append(f"{len(public)} facilities will be in the public lookup.")
+    def count(number, one, many):
+        return f"{number} {one if number == 1 else many}"
+    facts.append(f"{count(len(facilities), 'facility', 'facilities')}, "
+                 f"{count(len(inspections), 'inspection', 'inspections')} archived.")
+    facts.append(f"{count(len(public), 'facility', 'facilities')} will be in the public lookup.")
     if inspections:
         dates = sorted(i["date"] for _, i in inspections)
         facts.append(f"Inspections run from {dates[0]} to {dates[-1]}.")

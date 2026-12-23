@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ageOf, apDate, historySummary, isSmallMonth, shareLabel, statusSentence, streakLabel, violationTags } from './wording.js'
+import { ageOf, apDate, historySummary, isSmallMonth, isStale, shareLabel, statusSentence, streakLabel, violationTags } from './wording.js'
 
 const base = {
   date: '2026-09-22', priority: 0, priority_foundation: 0, core: 0, priority_corrected: 0,
@@ -185,5 +185,20 @@ describe('a month too small for a percentage', () => {
     expect(shareLabel(0.4, 5, 10)).toBe('2 of 5')
     expect(shareLabel(0.72, 25, 10)).toBe('72%')
     expect(shareLabel(0.4, 5, 0)).toBe('40%')
+  })
+})
+
+describe('isStale', () => {
+  const today = new Date(2027, 0, 20)
+  it('is true only past the allowed days since a record was last added', () => {
+    expect(isStale({ last_added: '2026-11-30', stale_after_days: 45 }, today)).toBe(true)    // 51 days
+    expect(isStale({ last_added: '2026-12-06', stale_after_days: 45 }, today)).toBe(false)   // exactly 45
+    expect(isStale({ last_added: '2026-12-05', stale_after_days: 45 }, today)).toBe(true)
+  })
+  it('is never true when the build turns it off or has no date', () => {
+    expect(isStale({ last_added: '2020-01-01', stale_after_days: 0 }, today)).toBe(false)
+    expect(isStale({ last_added: null, stale_after_days: 45 }, today)).toBe(false)
+    expect(isStale({ last_added: '2020-01-01' }, today)).toBe(false)
+    expect(isStale(null, today)).toBe(false)
   })
 })
