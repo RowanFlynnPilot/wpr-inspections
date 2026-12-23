@@ -13,7 +13,7 @@ and corrected-on-site labels. It does not score, grade or rank restaurants.
   Generated; regenerate with `npm --prefix web run copy`.
 - `docs/health-department-brief.md`: a draft for the access conversation.
 
-## Status (2026-12-22)
+## Status (2026-12-23)
 
 The code is complete and tested. It has **not** run on real data: the
 archive in this repository is empty and the public page shows invented data.
@@ -28,6 +28,7 @@ Live demo, invented data only: https://rowanflynnpilot.github.io/wpr-inspections
 | County's monthly file | It lists visits only, with no findings. `scraper/county_list.py` turns it into a checklist of pages to save. Tested on files the tests build, not on the county's own. |
 | Import of hand-saved pages | The way real records get in. Tested on the real fixtures and walked through once with them ([docs/monthly-runbook.md](docs/monthly-runbook.md)). Not yet run on a real month. |
 | Archive writer, status, public data, monthly summary, story notes, story graphics | Tested. Build tests use invented data in `tests/fixtures/demo_archive/`. |
+| Editorial defaults | Shereen approved all seven on 2026-12-23 with no changes: priority foundation wording, streak of three, restaurants and bars only, follow-ups shown beside the routine status, small-month floor of 10, quiet notice at 45 days, partial-launch wording. `COPY_REVIEW.md` is with her for an editor's read. |
 | Replies from restaurants, editor's notes | Approved by Shereen on 2026-12-15. Added with `python -m build.add`. No real reply exists yet. |
 | Embed | Tested in a real browser at desktop and phone width and inside a page that stands in for an article, on the invented data. Not yet placed on the WordPress site. |
 | Workflows | `ci.yml` tests every push. `scrape.yml` is manual only and has run in demo mode. |

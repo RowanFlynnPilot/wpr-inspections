@@ -122,6 +122,8 @@ and no real reply exists yet.
 - **Default:** plain "Retail Food - Serving Meals" only. Transient, Mobile,
   Mobile Base and DPI School are archived and not published.
 - **To change:** add the exact county type string to the tuple.
+- **Confirmed again by Shereen, 2026-12-23:** "Keep schools out for now;
+  restaurants and bars is the right scope."
 - **Confirmed by Shereen, 2026-12-01:** restaurants and bars only; no food
   trucks, no mobile or temporary stands. She noted churches appear during
   Lent fish fries; those are expected to be Transient and so stay out. Check
@@ -138,6 +140,7 @@ and no real reply exists yet.
   and is dropped when the items have no shared correct-by date.
 - **To change:** edit the three strings. `web/src/wording.test.js` pins the
   current sentences.
+- **Approved by Shereen, 2026-12-23.** "Yes, this is fine."
 
 ### Streak threshold
 
@@ -146,6 +149,7 @@ and no real reply exists yet.
   with no priority violations", and which facilities the monthly summary
   lists under `streaks` (the month the streak reaches exactly this number).
 - **To change:** edit the number. The embed reads it from `meta.json`.
+- **Approved by Shereen, 2026-12-23.** "Three is fine."
 
 ### How a Follow Up changes status
 
@@ -164,6 +168,11 @@ and no real reply exists yet.
   Confirm with a real report before launch.
 - **To change:** `"ignore"` keeps Follow Ups out of status entirely; they
   still appear in the history list.
+- **Approved by Shereen, 2026-12-23.** "This approach is perfect. It provides full transparency."
+  Her approval covers the rule (status stays the routine visit's; the
+  follow-up is added with its own date). The unverified assumption above is
+  about how the county's page lists a problem that persisted, and still
+  needs a real report.
 
 ### Rule explainers (needs an editor's read)
 
@@ -245,12 +254,12 @@ and no real reply exists yet.
 | The county's monthly file becomes a checklist | `scraper/county_list.py` | Reads the six columns the county sent on 2026-12-05 and stops if they differ. Lists places A to Z with their visits, in the county's own visit words (`Re-inspection`, `Other`), and ticks a visit when a record with the same name and street address already holds an inspection on that date. The match is a convenience for the person saving pages: it archives nothing and never joins two Facility IDs. Not yet run on the county's real files in this repository; the tests build their own. Adds `openpyxl`. |
 | The import can report every gap at once | `scraper/import_saved.py --check` | The import still stops at the first problem and writes nothing unless all pass. `--check` reads the whole folder, lists unusable pages, reports still to save and, with `--county-list`, listed places with no page saved, then exits. It is a report, not a second way in. |
 | Story notes say when a named restaurant has replied | `build/story_notes.py` `reply_note` | Only for restaurants the summary already names. It gives the inspection the reply answers and tells the reporter to read it; the reply's text and how it was confirmed are not repeated. |
-| A partial lookup says so | `build/config.py` `LOOKUP_COMPLETE = False`; `copy.js` `COVERAGE` | While the archive holds only part of the county's list, the page states how many restaurants it has and how far back, under the list, in "How this lookup works", and when a search finds nothing. The no-match message adds that a missing restaurant "has not been added yet. That says nothing about its inspections" and links to the county's list. Set `LOOKUP_COMPLETE = True` once a full pass of the county's list is archived; all three lines then disappear. |
-| A small month is a count, not a percentage | `build/config.py` `SMALL_MONTH = 10` | Under 10 in-scope inspections, the at-a-glance figure, the chart columns (outlined) and both story graphics show "2 of 5", and the story notes tell the reporter to use counts. 10 is my default, not Shereen's; change the one value. The invented demo is published with 0 so its handful of inspections still shows the ordinary display. |
+| A partial lookup says so | `build/config.py` `LOOKUP_COMPLETE = False`; `copy.js` `COVERAGE` | While the archive holds only part of the county's list, the page states how many restaurants it has and how far back, under the list, in "How this lookup works", and when a search finds nothing. The no-match message adds that a missing restaurant "has not been added yet. That says nothing about its inspections" and links to the county's list. Set `LOOKUP_COMPLETE = True` once a full pass of the county's list is archived; all three lines then disappear. Shereen approved the wording on 2026-12-23 ("It sets the right expectation"). |
+| A small month is a count, not a percentage | `build/config.py` `SMALL_MONTH = 10` | Under 10 in-scope inspections, the at-a-glance figure, the chart columns (outlined) and both story graphics show "2 of 5", and the story notes tell the reporter to use counts. Shereen approved 10 on 2026-12-23 ("the right floor"); change the one value. The invented demo is published with 0 so its handful of inspections still shows the ordinary display. |
 | Replies and notes are added with a command | `build/add.py` | `python -m build.add reply` or `note` asks for each field, runs the build's own checks, shows the entry as it will print and writes only after a yes. Hand-editing the JSON still works. It prints Shereen's reply rules first; it cannot judge a reply's content. |
 | An embedded record has an address on the host page | `web/public/embed.js`, `web/src/shared.js` `recordLink` | `<page>#record=<Facility ID>`. The loader passes the page's address to the lookup, keeps the address bar in step as records open and close, and never replaces an anchor that is not its own. "Copy link to this record" used to copy the address inside the frame, which a reader could not have used on the WPR site. |
 | A fixed site header can be allowed for | `embed.js` `data-offset` | Pixels to keep clear at the top when the page is scrolled back to the lookup. Unset by default: whether the WPR site's header stays fixed has not been checked. |
-| The lookup says when it has gone quiet | `build/config.py` `STALE_AFTER_DAYS = 45`; `copy.js` `STALE` | `meta.json` carries `last_added`, the day a record was last added to a published restaurant. Past 45 days the page says so above the search and points to the county's site. It measures records added, not rebuilds, so redeploying does not hide it. 45 is my default for a monthly import, not Shereen's. Off on the invented demo. |
+| The lookup says when it has gone quiet | `build/config.py` `STALE_AFTER_DAYS = 45`; `copy.js` `STALE` | `meta.json` carries `last_added`, the day a record was last added to a published restaurant. Past 45 days the page says so above the search and points to the county's site. It measures records added, not rebuilds, so redeploying does not hide it. Shereen approved 45 days on 2026-12-23. Off on the invented demo. |
 | A reply keeps its paragraphs | `build/add.py` `paragraphs`, `App.jsx` | One blank line in the reply's text is a paragraph break, on the page and in the file. |
 | A search that finds nothing is one message | `App.jsx` | The "check the spelling" line and the "not added yet" line share one box. |
 | Reader-facing sentences follow AP style on numbers | `wording.js` `countWord` | One through nine are spelled out in sentences ("about two months ago", "Three routine inspections in a row") and no sentence starts with a figure. Compact history lines ("1 priority, 2 core items"), the list counter, chart labels and the large graphic figure keep numerals as tabular matter; an editor may rule otherwise. |

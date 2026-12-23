@@ -241,13 +241,22 @@ Separate boolean `has_repeat_priority`: any Priority item tagged REPEAT.
 Separate integer `clean_streak`: consecutive most-recent Routine inspections
 with no Priority item, counted only within this Facility ID's archive.
 
-Open editorial decisions (do not guess; ask Rowan):
-- Reader-facing wording for `PF_ONLY`.
-- Streak length that earns a mention.
-- Which facility types appear in the public lookup. Archive everything; filter
-  in `build_public.py` from one explicit allow-list.
-- How a `Follow Up` modifies status. `corrected_violations` uses the same
-  item shape as `violations`.
+Editorial decisions, settled by Shereen on 2026-12-23 (details and her words
+in DECISIONS.md). Change one only on her say:
+- `PF_ONLY` wording: "No priority violations. One priority foundation item,
+  corrected during the inspection."
+- Streak length that earns a mention: three.
+- Public lookup: restaurants and bars only ("Retail Food - Serving Meals").
+  Schools stay out for now. Archive everything; filter in `build_public.py`
+  from one explicit allow-list.
+- `Follow Up`: status stays the most recent Routine's; the follow-up is added
+  beside it with its own date and never erases the routine finding.
+  `corrected_violations` uses the same item shape as `violations`.
+- Small month floor 10, quiet notice after 45 days, partial-launch wording.
+
+Still open (do not guess; ask Rowan):
+- How the county's page lists a problem that persisted at a `Follow Up`. No
+  real report has been seen.
 
 ## Public data
 
@@ -282,7 +291,7 @@ Nothing else is named in the summary.
 WPR design system: teal `#3A867C`, cream `#F6F2E9`, Fraunces display, Public
 Sans body, JetBrains Mono for data.
 
-## Where things stand (2026-12-22)
+## Where things stand (2026-12-23)
 
 Read this before the build order below; the order is history now.
 
@@ -309,6 +318,8 @@ Read this before the build order below; the order is history now.
   `<page>#record=<Facility ID>`. `LOOKUP_PAGE_URL` is still unset.
 - Every sentence the lookup can say is in `web/src/copy.js` and listed in
   `COPY_REVIEW.md` (`npm --prefix web run copy`; a test fails if it is stale).
+- Shereen approved the seven editorial defaults on 2026-12-23 with no
+  changes and asked to be sent the sentence sheet (`COPY_REVIEW.md`) to read.
 - Every default and who decided it: `DECISIONS.md`. Log new ones there.
 
 ## Build order

@@ -10,7 +10,7 @@ value here and nowhere else.
 ALLOWED_FACILITY_TYPES = ("Retail Food - Serving Meals",)
 
 # Consecutive Routine inspections with no Priority item before the lookup
-# and the monthly summary mention a streak.
+# and the monthly summary mention a streak. Shereen approved three, 2026-12-23.
 STREAK_THRESHOLD = 3
 
 # False while the archive holds only part of the county's list (the backfill
@@ -22,12 +22,14 @@ LOOKUP_COMPLETE = False
 # A month with fewer in-scope inspections than this is shown as a count
 # ("2 of 5 inspections"), not a percentage, in the lookup, the story graphics
 # and the story notes. The invented demo data is published with 0 so the demo
-# can show the ordinary display from its handful of inspections.
+# can show the ordinary display from its handful of inspections. Shereen
+# approved 10 on 2026-12-23.
 SMALL_MONTH = 10
 
 # Days since a record was last added before the lookup says so near the top.
 # The import is monthly, so 45 days means a month was missed. The invented
-# demo data is published with 0 (never), since its dates are fixed.
+# demo data is published with 0 (never), since its dates are fixed. Shereen
+# approved 45 on 2026-12-23.
 STALE_AFTER_DAYS = 45
 
 # Longest reply from a restaurant that the lookup will print beside its record.
