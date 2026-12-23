@@ -476,6 +476,12 @@ def test_replies_are_checked_and_never_publish_how_they_were_confirmed():
     ]}
 
 
+def test_a_reply_at_the_word_limit_is_accepted():
+    assert REPLY_MAX_WORDS == 200          # Shereen, 2026-12-15
+    full = dict(GOOD_REPLY, text="word " * REPLY_MAX_WORDS)
+    assert check_replies({"A-1": [full]}, {"A-1": {"2026-03-01"}})["A-1"]
+
+
 @pytest.mark.parametrize("change", [
     {"about": "2026-02-02"},                        # no such inspection under this Facility ID
     {"received": "2026-02-01"},                     # received before the inspection it answers
@@ -485,12 +491,6 @@ def test_replies_are_checked_and_never_publish_how_they_were_confirmed():
     {"about": "March 1"},
     {"extra": "field"},
 ])
-def test_a_reply_at_the_word_limit_is_accepted():
-    assert REPLY_MAX_WORDS == 200          # Shereen, 2026-12-15
-    full = dict(GOOD_REPLY, text="word " * REPLY_MAX_WORDS)
-    assert check_replies({"A-1": [full]}, {"A-1": {"2026-03-01"}})["A-1"]
-
-
 def test_a_bad_reply_stops_the_build(change):
     with pytest.raises(RepliesError):
         check_replies({"A-1": [dict(GOOD_REPLY, **change)]}, {"A-1": {"2026-03-01"}})
