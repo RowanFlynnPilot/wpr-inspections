@@ -66,6 +66,10 @@ This writes nothing. It lists, all at once:
   address, so a place the county spells differently on the portal shows here
   even when its page is saved. Check those by eye.
 
+- **Same address, different name**: a saved page at an address the county
+  lists under another name. Usually a spelling difference. If the business
+  really has changed, you have the earlier owner's page: find the new one.
+
 Save what is missing and run it again until the last line reads
 `Ready to import.`
 

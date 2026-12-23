@@ -53,6 +53,8 @@ export const LOOKUP_PAGE_URL = ''
 export const SOURCE_URL =
   'https://www.healthspace.com/Clients/WI/Marathon/Web.nsf/module_facilities.xsp?module=Food'
 export const WPR_URL = 'https://wausaupilotandreview.com/'
+// The county's page for the public: licensing, and its food illness report form.
+export const COUNTY_FOOD_URL = 'https://www.marathoncounty.gov/services/licenses-permits/food-restaurants'
 export const CONTACT_PHONE = '715-301-5539'
 export const CONTACT_EMAIL = 'editor@wausaupilotandreview.com'
 export const CONTACT_POST = 'P.O. Box 117, Wausau, WI 54402'

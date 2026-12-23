@@ -243,3 +243,21 @@ def test_the_import_reports_one_inspection_in_the_singular(folder, tmp_path):
     said = []
     import_saved(folder, tmp_path / "archive", "2026-12-01", log=said.append)
     assert said == ["RMEH-CANN2L  3 AMIGOS: 1 inspection archived"]
+
+
+def test_check_flags_a_saved_page_whose_address_the_county_lists_under_another_name(folder, tmp_path):
+    from scraper.county_list import read_county_list
+    from scraper.import_saved import format_review, other_names, review_folder
+    review = review_folder(folder, lambda fid: None)
+    renamed = read_county_list(county_file(tmp_path / "a.xlsx", [
+        ("CUATRO AMIGOS", "668 MARATECH AV", "MARATHON", "Routine", "2026-03-03")]))
+    assert other_names(review, renamed) == [
+        ("3 AMIGOS", "668 MARATECH AV, MARATHON, WI 54448", "CUATRO AMIGOS")]
+    text = format_review(review, renamed)
+    assert "Same address, different name" in text
+    assert "saved page: 3 AMIGOS, 668 MARATECH AV, MARATHON, WI 54448; county's list: CUATRO AMIGOS" in text
+    # Same name, however the county capitalizes it: nothing to flag.
+    same = read_county_list(county_file(tmp_path / "b.xlsx", [
+        ("3 Amigos", "668 Maratech Av", "MARATHON", "Routine", "2026-03-03")]))
+    assert other_names(review, same) == []
+    assert "Same address, different name" not in format_review(review, same)

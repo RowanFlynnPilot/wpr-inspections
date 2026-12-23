@@ -767,7 +767,7 @@ def test_a_complete_lookup_says_none_of_it(page, site):
     assert page.locator(".coverage-miss").count() == 0
     page.fill("#q", "")
     page.locator("details.how summary").click()
-    assert "What is here so far" not in page.locator("details.how").inner_text()
+    assert "What is here so far" not in page.locator("details.how").text_content()
 
 
 def test_a_small_month_is_shown_as_a_count_not_a_percentage(page, site):
@@ -891,3 +891,13 @@ def test_a_reply_keeps_its_paragraphs(page, site):
     page.goto(site + "#DEMO-HALVO2")
     page.wait_for_selector(".reply blockquote p")
     assert page.locator(".reply blockquote p").all_inner_texts() == ["First paragraph.", "Second paragraph."]
+
+
+def test_the_footer_sends_a_concern_to_the_county_and_the_method_says_why_no_score(page, site):
+    page.goto(site)
+    concern = page.locator("footer .concern")
+    assert concern.inner_text().startswith("To report a concern about a restaurant, or an illness after eating at one, "
+                                           "contact the Marathon County Health Department at 715-261-1900")
+    assert concern.locator("a").get_attribute("href") == \
+        "https://www.marathoncounty.gov/services/licenses-permits/food-restaurants"
+    assert "did not meaningfully predict cleanliness later" in page.locator("details.how").text_content()

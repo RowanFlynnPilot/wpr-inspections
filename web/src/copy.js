@@ -71,7 +71,7 @@ export const HOW_IT_WORKS = [
   ['What is included.', 'Restaurants and bars the county licenses to serve meals at a fixed location. Food trucks, festival stands and other mobile or temporary vendors are not included.'],
   ['Whose words these are.', "The category of each item, and the “repeat” and “corrected during inspection” labels, are the inspector's. Wausau Pilot & Review does not add to, soften or reclassify them. Short notes on what a rule covers are ours and are marked as such."],
   ['What an inspection covers.', 'How food is handled, stored and kept at temperature, how clean the kitchen is, and the condition of the building and equipment, on the day of the visit. It does not rate the food, the service or the prices.'],
-  ['What it does not do.', 'There is no score, grade or ranking, and no way to sort restaurants by violations. The list is alphabetical.'],
+  ['What it does not do.', 'There is no score, grade or ranking, and no way to sort restaurants by violations. The list is alphabetical. A single score hides what the inspector found, and a 2012 Yale Law Journal study of more than 700,000 inspections in 10 jurisdictions found that a good score did not meaningfully predict cleanliness later.'],
   ['What the status means.', "It describes the most recent routine inspection and always shows that inspection's date. A follow-up visit is shown beside it with its own date."],
   ['One license, one record.', 'History never carries over from a previous owner or license, even at the same address.'],
   ['If something looks wrong.', "Compare it with the county's report, linked from each visit. If ours differs, tell us at"],
@@ -155,4 +155,7 @@ export const PRINT_FOOT = "Printed from the Wausau Pilot & Review restaurant ins
 export const FOOTER = {
   labels: "Categories and the “repeat” and “corrected” labels are the inspector's. Wausau Pilot & Review does not score or rank restaurants.",
   nonAffiliation: 'Not affiliated with or endorsed by the Marathon County Health Department.',
+  // Checked on the county's site 2026-12-22: the page has its illness report form.
+  concern: 'To report a concern about a restaurant, or an illness after eating at one, contact the Marathon County Health Department at 715-261-1900 or through its',
+  concernLink: 'Food & Restaurants page',
 }

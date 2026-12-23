@@ -203,6 +203,23 @@ def not_in_folder(review, visits):
             if not any(same_place(group[0], f) for f in review["facilities"])]
 
 
+def other_names(review, visits):
+    """Saved pages whose street address is on the county's list under a different name.
+
+    [(saved name, address, county's name)]. Not a stop: the county may only spell
+    it differently. But a new owner at an old address is a new record, and a
+    page for the earlier one must not stand in for it.
+    """
+    from scraper.county_list import norm, places
+    found = []
+    for facility in review["facilities"]:
+        here = [name for name, _, group in places(visits)
+                if norm(group[0]["address"]) and norm(facility["address"]).startswith(norm(group[0]["address"]))]
+        if here and norm(facility["name"]) not in {norm(name) for name in here}:
+            found += [(facility["name"], facility["address"], name) for name in here]
+    return found
+
+
 def format_review(review, visits=None):
     """Pure: the review as plain text for the person saving pages."""
     lines = []
@@ -232,6 +249,13 @@ def format_review(review, visits=None):
         else:
             lines.append("Every place on the county's list has a page in the folder.")
         lines.append("")
+        renamed = other_names(review, visits)
+        if renamed:
+            lines.append("Same address, different name (a new owner or license is a new record: "
+                         "confirm each saved page is the place the county inspected):")
+            lines += [f"  - saved page: {saved}, {address}; county's list: {listed}"
+                      for saved, address, listed in renamed]
+            lines.append("")
     lines.append("Ready to import." if is_ready(review)
                  else "Not ready. Nothing has been written.")
     return "\n".join(lines)

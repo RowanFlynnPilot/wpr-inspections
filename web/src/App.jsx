@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import badgeUrl from './assets/wpr-typewriter-badge.png'
 import wordmarkUrl from './assets/wpr-wordmark.png'
 import {
-  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, MAX_RESULTS, SHOW_GLANCE, SHOW_LETTER_BAR, SHOW_OWNER_REPLIES,
+  CONTACT_EMAIL, CONTACT_PHONE, CONTACT_POST, COUNTY_FOOD_URL, MAX_RESULTS, SHOW_GLANCE, SHOW_LETTER_BAR, SHOW_OWNER_REPLIES,
   SHOW_PLACE_FILTER,
   SHOW_RULE_EXPLAINERS, SHOW_STATUS_IN_RESULTS, SHOW_TIMELINE, SOURCE_URL, WPR_URL,
 } from './config.js'
@@ -360,6 +360,7 @@ export default function App() {
             </p>
             <p>{FOOTER.nonAffiliation}</p>
             <p>Owners with a question about their record can write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or {CONTACT_POST}.</p>
+            <p className="concern">{FOOTER.concern} <a href={COUNTY_FOOD_URL} target="_blank" rel="noopener">{FOOTER.concernLink}</a>.</p>
             <p>Wausau Pilot &amp; Review · {CONTACT_PHONE}</p>
           </div>
         </footer>

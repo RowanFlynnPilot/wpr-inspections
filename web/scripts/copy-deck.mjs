@@ -119,7 +119,8 @@ export function buildDeck() {
     quote(copy.REPLY.note), '', quote(`On a story card: ${copy.REPLY.card}`), '',
     quote(`To owners: ${copy.REPLY.invite}`), '', quote(`${copy.REPLY.how[0]} ${copy.REPLY.how[1]}`), '',
     '**On every record**', '', quote(`${copy.OWNER_NOTE.lead} ${copy.OWNER_NOTE.body} [editor's email].`), '',
-    '**Footer**', '', quote(copy.FOOTER.labels), '', quote(copy.FOOTER.nonAffiliation), '')
+    '**Footer**', '', quote(copy.FOOTER.labels), '', quote(copy.FOOTER.nonAffiliation), '',
+    quote(`${copy.FOOTER.concern} ${copy.FOOTER.concernLink}.`), '')
 
   add('### How this lookup works', '')
   copy.HOW_IT_WORKS.forEach(([lead, text], n) => {
