@@ -276,7 +276,7 @@ Nothing else is named in the summary.
   "Facilities and maintenance"; complexity rating; prior inspections by date.
 - One-line plain-language definition for each category.
 - Footer: source link to the county portal, last updated date, and how an
-  owner contacts WPR (editor@wausaupilotandreview.com, PO Box 117, Wausau, WI
+  owner contacts WPR (editor@wausaupilotandreview.com, P.O. Box 117, Wausau, WI
   54402).
 
 WPR design system: teal `#3A867C`, cream `#F6F2E9`, Fraunces display, Public

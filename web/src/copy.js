@@ -1,4 +1,5 @@
 import { REPLY_MAX_WORDS } from './config.js'
+import { countWord } from './wording.js'
 
 // Every fixed sentence Wausau Pilot & Review says on the lookup, in one place.
 //
@@ -33,10 +34,10 @@ export const EMPTY = {
 
 // While the archive holds only part of the county's list (meta.complete is false).
 export const COVERAGE = {
-  soFar: (count, since) => `This lookup holds ${count === 1 ? 'one restaurant' : `${count} restaurants`} so far${since ? `, with inspections back to ${since}` : ''}. It does not yet list every restaurant in Marathon County, and more are added each month.`,
+  soFar: (count, since) => `This lookup holds ${count === 1 ? 'one restaurant' : `${countWord(count)} restaurants`} so far${since ? `, with inspections back to ${since}` : ''}. It does not yet list every restaurant in Marathon County, and more are added each month.`,
   missing: 'A restaurant that is not here has not been added yet. That says nothing about its inspections.',
   county: "The county's own site lists every licensed restaurant",
-  how: (count, since) => ['What is here so far.', `${count === 1 ? 'One restaurant' : `${count} restaurants`}${since ? `, with inspections back to ${since}` : ''}. The lookup is being filled in month by month and does not yet list every restaurant in the county. A restaurant that is missing has not been added yet; that says nothing about its inspections.`],
+  how: (count, since) => ['What is here so far.', `The lookup holds ${count === 1 ? 'one restaurant' : `${countWord(count)} restaurants`}${since ? `, with inspections back to ${since}` : ''}. It is being filled in month by month and does not yet list every restaurant in the county. A restaurant that is missing has not been added yet; that says nothing about its inspections.`],
   smallMonth: 'Too few inspections are on record for this month for a percentage to be fair, so this is a count.',
   smallColumns: 'An outlined column is a month with too few inspections for a percentage to be fair.',
 }
@@ -105,10 +106,10 @@ export const GUIDE = [
 // drawing light up for each category; `alt` describes the drawing for a
 // reader who cannot see it.
 export const KITCHEN = {
-  alt: 'Drawing of a restaurant kitchen: a cooler, a range with a pan on it, a hand sink with soap and paper towels, two thermometers, a tiled wall and floor, and a ceiling light.',
+  alt: 'Drawing of a restaurant kitchen: a cooler, a range with a pan on it, a handwashing sink with soap and paper towels, two thermometers, a tiled wall and floor, and a ceiling light.',
   lit: {
     priority: 'In the drawing: cooking on the range, keeping food cold in the cooler and washing hands at the sink.',
-    foundation: 'In the drawing: the soap and paper towels at the hand sink, and the thermometers.',
+    foundation: 'In the drawing: the soap and paper towels at the handwashing sink, and the thermometers.',
     core: 'In the drawing: the floor with its cracked tile, the wall tile and the ceiling light.',
   },
   note: 'The drawing shows the kind of thing each category covers. It is not a picture of any restaurant.',

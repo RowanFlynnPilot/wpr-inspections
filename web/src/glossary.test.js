@@ -52,6 +52,6 @@ describe('glance and timeline wording', () => {
     expect(monthName('2026-11')).toBe('November 2026')
     expect(apMonthYear('2026-09-22')).toBe('Sept. 2026')
     expect(typeBreakdown({ 'Follow Up': 1, 'Pre-inspection': 1, Routine: 3 }))
-      .toBe('1 follow-up, 1 pre-inspection, 3 routine')
+      .toBe('one follow-up, one pre-inspection and three routine')
   })
 })

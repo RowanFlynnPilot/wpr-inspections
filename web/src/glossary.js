@@ -9,7 +9,7 @@
 // Numbering follows the FDA Food Code, which the Wisconsin Food Code adopts.
 
 export const RULES = {
-  '2-101.11': ['Person in charge', 'Someone responsible for food safety must be on site whenever the kitchen is operating.'],
+  '2-101.11': ['Person in charge', 'Someone responsible for food safety must be present whenever the kitchen is operating.'],
   '2-102.11': ['Food safety knowledge', 'The person in charge must be able to show they know the food safety rules that apply to the operation.'],
   '2-102.12': ['Certified food protection manager', 'At least one employee with management responsibility must hold a food protection manager certification.'],
   '2-103.11': ['Duties of the person in charge', 'The person in charge must make sure staff follow the rules on handwashing, temperatures, cleaning and illness.'],

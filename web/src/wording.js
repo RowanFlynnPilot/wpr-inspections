@@ -55,9 +55,8 @@ export function apMonthYear(iso) {
 
 /** "3 routine, 1 follow-up" from the monthly summary's counts by type. */
 export function typeBreakdown(byType) {
-  return Object.entries(byType)
-    .map(([type, n]) => `${n} ${typeLabel(type).toLowerCase()}`)
-    .join(', ')
+  const parts = Object.entries(byType).map(([type, n]) => `${countWord(n)} ${typeLabel(type).toLowerCase()}`)
+  return parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
 }
 
 export function countWord(n, capital = false) {
@@ -157,7 +156,7 @@ export function statusSentence(status) {
 }
 
 export function streakLabel(n) {
-  return `${n} routine inspections in a row with no priority violations`
+  return `${countWord(n, true)} routine inspections in a row with no priority violations`
 }
 
 const ofCategory = (inspection, category) =>
@@ -235,10 +234,10 @@ export function ageOf(iso, today = new Date()) {
   if (days < 0) return ''
   if (days === 0) return 'today'
   if (days === 1) return 'yesterday'
-  if (days < 14) return `${days} days ago`
-  if (days < 61) return `about ${Math.round(days / 7)} weeks ago`
+  if (days < 14) return `${countWord(days)} days ago`
+  if (days < 61) return `about ${countWord(Math.round(days / 7))} weeks ago`
   const months = (today.getFullYear() - year) * 12 + (today.getMonth() + 1 - month) - (today.getDate() < day ? 1 : 0)
-  if (months < 12) return `about ${months} months ago`
+  if (months < 12) return `about ${countWord(months)} months ago`
   if (months < 24) return months === 12 ? 'a year ago' : 'more than a year ago'
-  return `more than ${Math.floor(months / 12)} years ago`
+  return `more than ${countWord(Math.floor(months / 12))} years ago`
 }

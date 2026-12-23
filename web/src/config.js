@@ -55,4 +55,4 @@ export const SOURCE_URL =
 export const WPR_URL = 'https://wausaupilotandreview.com/'
 export const CONTACT_PHONE = '715-301-5539'
 export const CONTACT_EMAIL = 'editor@wausaupilotandreview.com'
-export const CONTACT_POST = 'PO Box 117, Wausau, WI 54402'
+export const CONTACT_POST = 'P.O. Box 117, Wausau, WI 54402'

@@ -153,7 +153,7 @@ def test_streak_label_only_at_the_threshold(page, site):
     page.reload()
     page.wait_for_selector(".head h2")
     assert page.locator(".streak").inner_text() == \
-        "3 routine inspections in a row with no priority violations"
+        "Three routine inspections in a row with no priority violations"
     page.goto(site + "#DEMO-PINES6")
     page.wait_for_function("document.querySelector('.head h2')?.innerText === 'Three Pines Tavern'")
     assert page.locator(".streak").count() == 0
@@ -734,7 +734,7 @@ def test_a_partial_lookup_says_what_it_holds_and_that_missing_is_not_a_finding(p
     page.goto(site)
     page.locator(".result").first.wait_for()
     line = page.locator(".coverage")
-    assert line.inner_text() == ("This lookup holds 8 restaurants so far, with inspections back to August 2024. "
+    assert line.inner_text() == ("This lookup holds eight restaurants so far, with inspections back to August 2024. "
                                  "It does not yet list every restaurant in Marathon County, and more are added each month.")
     last = page.locator(".result").last
     assert line.bounding_box()["y"] > last.bounding_box()["y"]
@@ -743,7 +743,7 @@ def test_a_partial_lookup_says_what_it_holds_and_that_missing_is_not_a_finding(p
     miss = page.locator(".coverage-miss")
     miss.wait_for()
     text = miss.inner_text()
-    assert "holds 8 restaurants so far" in text
+    assert "holds eight restaurants so far" in text
     assert "has not been added yet. That says nothing about its inspections." in text
     assert "healthspace.com" in miss.locator("a").get_attribute("href")
     assert page.locator(".coverage").count() == 0          # said once, not twice
@@ -753,7 +753,7 @@ def test_a_partial_lookup_says_what_it_holds_and_that_missing_is_not_a_finding(p
     page.fill("#q", "")
     page.locator("details.how summary").click()
     how = page.locator("details.how").inner_text()
-    assert "What is here so far. 8 restaurants, with inspections back to August 2024." in how
+    assert "What is here so far. The lookup holds eight restaurants, with inspections back to August 2024." in how
     assert how.index("What is included.") < how.index("What is here so far.") < how.index("Whose words these are.")
 
 

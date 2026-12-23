@@ -154,7 +154,7 @@ export function buildDeck() {
   add('## 5. What each rule covers', '',
     'Source: `web/src/glossary.js`. Drafted from the FDA Food Code, which the Wisconsin Food Code adopts. ',
     '**Not yet checked against the Wisconsin text.** Confirm temperatures and times in particular.', '',
-    `${Object.keys(RULES).length} sections. Shown under the county's title, labelled "What this rule covers".`, '',
+    `${Object.keys(RULES).length} sections. Shown under the county's title, labeled "What this rule covers".`, '',
     '| Section | Short name | Note |', '| --- | --- | --- |')
   for (const [section, [name, covers]] of Object.entries(RULES)) add(`| ${section} | ${name} | ${covers} |`)
   add('')

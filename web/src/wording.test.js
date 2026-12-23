@@ -143,7 +143,7 @@ describe('historySummary matches the mock-up', () => {
 
 describe('labels', () => {
   it('streak', () => {
-    expect(streakLabel(3)).toBe('3 routine inspections in a row with no priority violations')
+    expect(streakLabel(3)).toBe('Three routine inspections in a row with no priority violations')
   })
   it('tags restate county labels only', () => {
     const item = v('Priority', { item: '16', code: '4-501.114 (A)', repeat: true, correct_by: '2026-10-20' })
@@ -161,12 +161,12 @@ describe('ageOf', () => {
     ['2026-12-14', 'today'],
     ['2026-12-13', 'yesterday'],
     ['2026-12-04', '10 days ago'],
-    ['2026-11-09', 'about 5 weeks ago'],
-    ['2026-10-06', 'about 2 months ago'],
-    ['2026-03-10', 'about 9 months ago'],
+    ['2026-11-09', 'about five weeks ago'],
+    ['2026-10-06', 'about two months ago'],
+    ['2026-03-10', 'about nine months ago'],
     ['2025-12-14', 'a year ago'],
     ['2025-06-01', 'more than a year ago'],
-    ['2024-06-01', 'more than 2 years ago'],
+    ['2024-06-01', 'more than two years ago'],
     ['2027-01-01', ''],
   ])('%s -> %s', (iso, words) => {
     expect(ageOf(iso, today)).toBe(words)

@@ -70,7 +70,7 @@ Source: `web/src/copy.js`
 
 > In the drawing: cooking on the range, keeping food cold in the cooler and washing hands at the sink.
 
-> In the drawing: the soap and paper towels at the hand sink, and the thermometers.
+> In the drawing: the soap and paper towels at the handwashing sink, and the thermometers.
 
 > In the drawing: the floor with its cracked tile, the wall tile and the ceiling light.
 
@@ -78,7 +78,7 @@ Source: `web/src/copy.js`
 
 **Read out in place of the drawing, for a reader who cannot see it**
 
-> Drawing of a restaurant kitchen: a cooler, a range with a pan on it, a hand sink with soap and paper towels, two thermometers, a tiled wall and floor, and a ceiling light.
+> Drawing of a restaurant kitchen: a cooler, a range with a pan on it, a handwashing sink with soap and paper towels, two thermometers, a tiled wall and floor, and a ceiling light.
 
 **At the foot of a printed record**
 
@@ -112,7 +112,7 @@ Source: `web/src/copy.js`
 
 > When a search finds nothing: This lookup holds 38 restaurants so far, with inspections back to May 2023. It does not yet list every restaurant in Marathon County, and more are added each month. A restaurant that is not here has not been added yet. That says nothing about its inspections. The county's own site lists every licensed restaurant.
 
-> What is here so far. 38 restaurants, with inspections back to May 2023. The lookup is being filled in month by month and does not yet list every restaurant in the county. A restaurant that is missing has not been added yet; that says nothing about its inspections.
+> What is here so far. The lookup holds 38 restaurants, with inspections back to May 2023. It is being filled in month by month and does not yet list every restaurant in the county. A restaurant that is missing has not been added yet; that says nothing about its inspections.
 
 **For a month with too few inspections for a percentage**
 
@@ -204,7 +204,7 @@ Example dates: routine inspection Sept. 22, 2026; follow-up Oct. 13, 2026.
 | Priority; follow-up found a priority item | One priority violation was found Sept. 22. A follow-up inspection Oct. 13 found a priority violation. |
 | No priority, re-inspection required; follow-up found nothing | No priority violations. A follow-up inspection Oct. 13 found nothing outstanding. |
 
-Streak label, shown at the threshold: "3 routine inspections in a row with no priority violations"
+Streak label, shown at the threshold: "Three routine inspections in a row with no priority violations"
 
 ## 3. History lines
 
@@ -237,11 +237,11 @@ Source: `web/src/wording.js` `violationTags`. Each restates a label in the count
 Source: `web/src/glossary.js`. Drafted from the FDA Food Code, which the Wisconsin Food Code adopts. 
 **Not yet checked against the Wisconsin text.** Confirm temperatures and times in particular.
 
-66 sections. Shown under the county's title, labelled "What this rule covers".
+66 sections. Shown under the county's title, labeled "What this rule covers".
 
 | Section | Short name | Note |
 | --- | --- | --- |
-| 2-101.11 | Person in charge | Someone responsible for food safety must be on site whenever the kitchen is operating. |
+| 2-101.11 | Person in charge | Someone responsible for food safety must be present whenever the kitchen is operating. |
 | 2-102.11 | Food safety knowledge | The person in charge must be able to show they know the food safety rules that apply to the operation. |
 | 2-102.12 | Certified food protection manager | At least one employee with management responsibility must hold a food protection manager certification. |
 | 2-103.11 | Duties of the person in charge | The person in charge must make sure staff follow the rules on handwashing, temperatures, cleaning and illness. |

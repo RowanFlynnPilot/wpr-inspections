@@ -3,7 +3,7 @@ import { GLANCE_TOP_RULES, GLANCE_TREND_MONTHS } from './config.js'
 import { explainRule } from './glossary.js'
 import RuleIcon from './RuleIcon.jsx'
 import { COVERAGE } from './copy.js'
-import { apMonthYear, isSmallMonth, monthName, shareLabel, typeBreakdown } from './wording.js'
+import { apMonthYear, countWord, isSmallMonth, monthName, shareLabel, typeBreakdown } from './wording.js'
 
 /**
  * The same countywide share, month by month, for the months up to the one
@@ -129,7 +129,7 @@ export default function Glance({ getJson, smallMonth = 0 }) {
               <span style={{ width: `${percent}%` }} />
             </div>
           )}
-          <p className="muted">{total} {total === 1 ? 'inspection' : 'inspections'} that month: {typeBreakdown(summary.inspections_by_type)}.</p>
+          <p className="muted">That month had {countWord(total)} {total === 1 ? 'inspection' : 'inspections'}: {typeBreakdown(summary.inspections_by_type)}.</p>
 
           <Trend trend={trend} month={summary.month} onPick={setMonth} refocus={refocus} smallMonth={smallMonth} />
 
