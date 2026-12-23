@@ -160,7 +160,11 @@ look.
 
 ## Occasional jobs
 
-- **An editor's note on a record:** `editorial/notes.json`, then rebuild.
-  See the README.
-- **A restaurant's reply:** `editorial/replies.json`, then rebuild. See the
-  README. Not offered to restaurants until Shereen approves it.
+- **An editor's note on a record:** `python -m build.add note`, then rebuild.
+- **A restaurant's reply:** `python -m build.add reply`, then rebuild. Confirm
+  the sender by email or phone call first. No criticism of the inspector,
+  nothing abusive or promotional, 200 words at most, light edits only
+  (Shereen, 2026-12-15).
+
+Both commands ask for each field, show what will print and write nothing
+until you type yes. Commit `editorial/` afterwards.

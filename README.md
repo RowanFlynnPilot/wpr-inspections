@@ -58,6 +58,7 @@ scraper/
 build/
   story_notes.py       monthly summary -> reporting notes
   digest.py            what the latest run added, for the newsroom
+  add.py               add a reply or an editor's note without editing JSON
   config.py            editorial defaults: allow-list, streak threshold, Follow Up mode
   status.py            inspection -> status (pure)
   place.py             county address -> mailing-address community (pure)
@@ -222,6 +223,14 @@ words are not repeated.
 
 ### Adding an editor's note to a record
 
+The quick way asks for each field, checks it and writes the file after a yes:
+
+```powershell
+python -m build.add note
+```
+
+Or edit the file by hand:
+
 `editorial/notes.json` holds dated notes in WPR's own words, keyed by
 Facility ID. A note appears on that record under `Note from Wausau Pilot &
 Review` and its date. It never changes the county's record or the status.
@@ -238,6 +247,18 @@ Then rebuild (`python -m build.build_public`). A note for a Facility ID that
 is not in the archive, a bad date, or empty text stops the build.
 
 ### Printing a restaurant's reply beside its record
+
+The quick way lists the restaurant's inspections, asks who sent the reply and
+how that was confirmed, shows the reply as it will print with its word count,
+and writes the file after a yes:
+
+```powershell
+python -m build.add reply
+```
+
+It applies the same checks as the build, so an entry it accepts will not stop
+a build. Every answer can also be given as an option
+(`python -m build.add reply --help`). Or edit the file by hand:
 
 `editorial/replies.json` holds replies from restaurants, keyed by Facility ID.
 A reply appears on that record under `Reply from the restaurant`, with who
