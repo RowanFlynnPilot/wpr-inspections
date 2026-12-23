@@ -118,6 +118,8 @@ Source: `web/src/copy.js`
 
 > Too few inspections are on record for this month for a percentage to be fair, so this is a count.
 
+> Too few inspections are on record for this month to say which rules were cited most often.
+
 > An outlined column is a month with too few inspections for a percentage to be fair.
 
 **With a reply from the restaurant** (the reply itself is the restaurant's words)

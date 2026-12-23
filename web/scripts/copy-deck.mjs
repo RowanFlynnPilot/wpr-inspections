@@ -113,7 +113,7 @@ export function buildDeck() {
     quote(`When a search finds nothing: ${copy.COVERAGE.soFar(38, 'May 2023')} ${copy.COVERAGE.missing} ${copy.COVERAGE.county}.`), '',
     quote(copy.COVERAGE.how(38, 'May 2023').join(' ')), '',
     '**For a month with too few inspections for a percentage**', '',
-    quote(copy.COVERAGE.smallMonth), '', quote(copy.COVERAGE.smallColumns), '',
+    quote(copy.COVERAGE.smallMonth), '', quote(copy.COVERAGE.smallCited), '', quote(copy.COVERAGE.smallColumns), '',
     '**With a reply from the restaurant** (the reply itself is the restaurant\'s words)', '',
     quote(`${copy.REPLY.label} · received [date]`), '', quote('[name, role], about the [date] inspection'), '',
     quote(copy.REPLY.note), '', quote(`On a story card: ${copy.REPLY.card}`), '',

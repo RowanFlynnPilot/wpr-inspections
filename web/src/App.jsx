@@ -438,7 +438,7 @@ function Detail({ facility, threshold }) {
 
       <div className="status">
         <div className="status-label">
-          {status ? `Most recent routine inspection · ${apDate(status.date)}` : 'Most recent routine inspection'}
+          {status ? `Most recent routine inspection · ${apDate(status.date)}` : 'Routine inspection'}
         </div>
         {status && ageOf(status.date) && <div className="status-age">Inspected {ageOf(status.date)}</div>}
         <p className="status-sentence">{statusSentence(status)}</p>

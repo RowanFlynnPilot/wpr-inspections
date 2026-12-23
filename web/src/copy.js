@@ -39,6 +39,7 @@ export const COVERAGE = {
   county: "The county's own site lists every licensed restaurant",
   how: (count, since) => ['What is here so far.', `The lookup holds ${count === 1 ? 'one restaurant' : `${countWord(count)} restaurants`}${since ? `, with inspections back to ${since}` : ''}. It is being filled in month by month and does not yet list every restaurant in the county. A restaurant that is missing has not been added yet; that says nothing about its inspections.`],
   smallMonth: 'Too few inspections are on record for this month for a percentage to be fair, so this is a count.',
+  smallCited: 'Too few inspections are on record for this month to say which rules were cited most often.',
   smallColumns: 'An outlined column is a month with too few inspections for a percentage to be fair.',
 }
 

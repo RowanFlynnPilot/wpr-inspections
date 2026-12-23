@@ -901,3 +901,18 @@ def test_the_footer_sends_a_concern_to_the_county_and_the_method_says_why_no_sco
     assert concern.locator("a").get_attribute("href") == \
         "https://www.marathoncounty.gov/services/licenses-permits/food-restaurants"
     assert "did not meaningfully predict cleanliness later" in page.locator("details.how").text_content()
+
+
+def test_a_small_month_does_not_list_the_rules_cited_most_often(page, site):
+    _with_meta(page, small_month=10)
+    page.goto(site)
+    page.locator(".glance-small").wait_for()
+    assert page.locator(".cited-small").inner_text() == (
+        "Too few inspections are on record for this month to say which rules were cited most often.")
+    assert page.locator("ol.cited").count() == 0
+
+
+def test_a_record_with_no_routine_inspection_is_not_labelled_most_recent(page, site):
+    page.goto(site + "#DEMO-JUNIP8")
+    page.wait_for_selector(".head h2")
+    assert page.locator(".detail .status-label").first.inner_text().upper() == "ROUTINE INSPECTION"

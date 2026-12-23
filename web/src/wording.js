@@ -59,6 +59,17 @@ export function typeBreakdown(byType) {
   return parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
 }
 
+/** 'That month had 17 inspections: one follow-up and 16 routine.' One kind is said once. */
+export function monthLine(total, byType) {
+  const kinds = Object.entries(byType).filter(([, n]) => n > 0)
+  if (kinds.length === 1) {
+    const kind = typeLabel(kinds[0][0]).toLowerCase()
+    const noun = kind === 'pre-inspection' ? kind : `${kind} inspection`
+    return `That month had ${countWord(total)} ${noun}${total === 1 ? '' : 's'}.`
+  }
+  return `That month had ${countWord(total)} ${total === 1 ? 'inspection' : 'inspections'}: ${typeBreakdown(byType)}.`
+}
+
 export function countWord(n, capital = false) {
   const word = n < 10 ? WORDS[n] : String(n)
   return capital ? word[0].toUpperCase() + word.slice(1) : word

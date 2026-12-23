@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ageOf, apDate, historySummary, isSmallMonth, isStale, shareLabel, statusSentence, streakLabel, violationTags } from './wording.js'
+import { ageOf, apDate, historySummary, isSmallMonth, isStale, monthLine, shareLabel, statusSentence, streakLabel, violationTags } from './wording.js'
 
 const base = {
   date: '2026-09-22', priority: 0, priority_foundation: 0, core: 0, priority_corrected: 0,
@@ -200,5 +200,15 @@ describe('isStale', () => {
     expect(isStale({ last_added: null, stale_after_days: 45 }, today)).toBe(false)
     expect(isStale({ last_added: '2020-01-01' }, today)).toBe(false)
     expect(isStale(null, today)).toBe(false)
+  })
+})
+
+describe('monthLine', () => {
+  it('lists the kinds of visit, and says a single kind once', () => {
+    expect(monthLine(17, { 'Follow Up': 1, 'Pre-inspection': 1, Routine: 15 }))
+      .toBe('That month had 17 inspections: one follow-up, one pre-inspection and 15 routine.')
+    expect(monthLine(2, { Routine: 2 })).toBe('That month had two routine inspections.')
+    expect(monthLine(1, { 'Follow Up': 1 })).toBe('That month had one follow-up inspection.')
+    expect(monthLine(1, { 'Pre-inspection': 1 })).toBe('That month had one pre-inspection.')
   })
 })

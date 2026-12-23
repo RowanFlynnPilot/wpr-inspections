@@ -45,7 +45,7 @@ export default function Card({ id, getJson }) {
       </div>
       <div className="status">
         <div className="status-label">
-          {status ? `Most recent routine inspection · ${apDate(status.date)}` : 'Most recent routine inspection'}
+          {status ? `Most recent routine inspection · ${apDate(status.date)}` : 'Routine inspection'}
         </div>
         <p className="status-sentence">{statusSentence(status)}</p>
         {status && status.clean_streak >= meta.streak_threshold && (
