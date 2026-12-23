@@ -24,6 +24,18 @@ export function monthName(month) {
   return `${FULL_MONTHS[number - 1]} ${year}`
 }
 
+/** True when a month has inspections, but too few for a percentage to be fair. */
+export function isSmallMonth(inspections, smallMonth) {
+  return inspections > 0 && inspections < (smallMonth || 0)
+}
+
+/** A month's share as "72%", or as "2 of 5" when the month is small. */
+export function shareLabel(share, inspections, smallMonth) {
+  return isSmallMonth(inspections, smallMonth)
+    ? `${Math.round(share * inspections)} of ${inspections}`
+    : `${Math.round(share * 100)}%`
+}
+
 /** '2026-09-22' -> 'Sept. 2026', for tight spaces such as the timeline. */
 export function apMonthYear(iso) {
   const [year, month] = iso.split('-').map(Number)

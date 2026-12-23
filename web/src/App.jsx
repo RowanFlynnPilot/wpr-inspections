@@ -7,7 +7,7 @@ import {
   SHOW_RULE_EXPLAINERS, SHOW_STATUS_IN_RESULTS, SHOW_TIMELINE, SOURCE_URL, WPR_URL,
 } from './config.js'
 import {
-  BROWSE, CAUTION, CORE_NOTE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NO_MATCH, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
+  BROWSE, CAUTION, CORE_NOTE, COVERAGE, DEK, EMPTY, FOOTER, GUIDE, HISTORY_NOTE, HOW_IT_WORKS, NO_MATCH, NOTE_LABEL, OWNER_NOTE, PLACE_FILTER,
   PRINT_FOOT, REPLY, SEARCH_HINT, UNKNOWN_RECORD,
 } from './copy.js'
 import Glance from './Glance.jsx'
@@ -20,7 +20,7 @@ import {
 } from './search.js'
 import { getJson, usePostHeight } from './shared.js'
 import {
-  ageOf, apDate, categoryLabel, historySummary, statusSentence, streakLabel, typeLabel, violationTags,
+  ageOf, apDate, categoryLabel, historySummary, monthName, statusSentence, streakLabel, typeLabel, violationTags,
 } from './wording.js'
 
 const BASE_TITLE = document.title
@@ -29,6 +29,15 @@ const BASE_TITLE = document.title
 const howItWorks = SHOW_OWNER_REPLIES
   ? [...HOW_IT_WORKS.slice(0, -1), REPLY.how, HOW_IT_WORKS[HOW_IT_WORKS.length - 1]]
   : HOW_IT_WORKS
+
+/** While the archive is partial: how many restaurants, and how far back. Else null. */
+function coverageOf(meta) {
+  if (!meta || meta.complete !== false) return null
+  return {
+    count: meta.facility_count,
+    since: meta.earliest_inspection ? monthName(meta.earliest_inspection.slice(0, 7)) : '',
+  }
+}
 
 const idFromHash =() => decodeURIComponent(window.location.hash.slice(1))
 
@@ -155,6 +164,11 @@ export default function App() {
   const elsewhere = index && matches.length === 0 && query.trim() && (place || letter)
     ? filterFacilities(index, query, '', '').length : 0
   const shown = matches.slice(0, limit)
+  const coverage = coverageOf(meta)
+  // "What is here so far" goes right after "What is included".
+  const how = coverage
+    ? [...howItWorks.slice(0, 2), COVERAGE.how(coverage.count, coverage.since), ...howItWorks.slice(2)]
+    : howItWorks
   const hasBrowse = (SHOW_PLACE_FILTER && places.length > 1) || (SHOW_LETTER_BAR && letters.length > 1)
   const more = Math.min(MAX_RESULTS, matches.length - shown.length)
   return (
@@ -235,6 +249,12 @@ export default function App() {
               {index && matches.length === 0 && elsewhere === 0 && (
                 <p className="notice">{NO_MATCH.body}{query.trim() && <span className="notice-scope"> {NO_MATCH.scope}</span>}</p>
               )}
+              {index && matches.length === 0 && elsewhere === 0 && coverage && query.trim() && (
+                <p className="notice coverage-miss">
+                  {COVERAGE.soFar(coverage.count, coverage.since)} {COVERAGE.missing}{' '}
+                  <a href={SOURCE_URL} target="_blank" rel="noopener">{COVERAGE.county}</a>.
+                </p>
+              )}
               {index && matches.length === 0 && elsewhere === 0 && suggestions.length > 0 && (
                 <div className="suggest">
                   <span>Did you mean</span>
@@ -249,6 +269,9 @@ export default function App() {
                 <button type="button" className="toggle" onClick={() => { setQuery(''); setLetter(''); setPlace(''); inputRef.current.focus() }}>
                   Clear the search
                 </button>
+              )}
+              {coverage && index && matches.length > 0 && more <= 0 && !query.trim() && (
+                <p className="coverage">{COVERAGE.soFar(coverage.count, coverage.since)}</p>
               )}
               {more > 0 && (
                 <>
@@ -266,7 +289,7 @@ export default function App() {
               <button type="button" className="back" onClick={() => pick('')}>Back to search</button>
             )}
             {!picked && <EmptyDetail unknown={Boolean(index && pickedId)} />}
-            {!picked && SHOW_GLANCE && <Glance getJson={getJson} />}
+            {!picked && SHOW_GLANCE && <Glance getJson={getJson} smallMonth={meta ? meta.small_month : 0} />}
             {picked && !detail && !detailFailed && (
               <div className="record-skeleton" role="status">
                 <span className="sr-only">Loading the record for {picked.name}…</span>
@@ -292,10 +315,10 @@ export default function App() {
         <details className="how">
           <summary>How this lookup works</summary>
           <ul>
-            {howItWorks.map(([lead, text], n) => (
+            {how.map(([lead, text], n) => (
               <li key={lead}>
                 <strong>{lead}</strong> {text}
-                {n === howItWorks.length - 1 && <> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</>}
+                {n === how.length - 1 && <> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</>}
               </li>
             ))}
           </ul>

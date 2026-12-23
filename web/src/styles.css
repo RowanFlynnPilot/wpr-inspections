@@ -229,6 +229,13 @@ footer a { overflow-wrap: anywhere; }
 .trend-now { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
 .trend-plot button:hover .trend-bar span { background: var(--ink); }
 .trend-plot button[aria-pressed='true'] .trend-bar span { background: var(--teal-dark); }
+/* A month too small for a fair percentage: outlined, not filled. */
+.trend-plot button.is-small .trend-bar span { background: transparent; border: 1.5px solid var(--bar); border-bottom: 0; }
+.trend-plot button.is-small:hover .trend-bar span { background: transparent; border-color: var(--ink); }
+.trend-plot button.is-small[aria-pressed='true'] .trend-bar span { background: transparent; border-color: var(--teal-dark); }
+.glance-small { margin: 0; }
+.coverage { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 4px 2px 0; }
+.coverage-miss a { color: inherit; }
 .trend-axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .cited { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .cited-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
@@ -497,6 +504,9 @@ body:has(.graphic) { background: var(--cream); }
 .graphic-col-bar { flex: 1; width: 100%; display: flex; align-items: flex-end; border-bottom: 2px solid var(--slate); }
 .graphic-col-bar span { display: block; width: 100%; min-height: 3px; border-radius: 6px 6px 0 0; background: var(--line); }
 .graphic-col.is-current .graphic-col-bar span { background: var(--teal-dark); }
+.graphic-col.is-small .graphic-col-bar span { background: transparent; border: 3px solid var(--line); border-bottom: 0; }
+.graphic-col.is-small.is-current .graphic-col-bar span { border-color: var(--teal-dark); }
+.graphic-number.is-count { font-size: 150px; }
 .graphic-col-month { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
 .graphic-col-n { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 /* ---- Refinements after the design review ---- */

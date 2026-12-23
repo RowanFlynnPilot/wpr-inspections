@@ -172,7 +172,15 @@ def test_build_writes_files_and_swaps_whole(tmp_path):
     count = build(FIXTURES / "demo_archive", out, "2026-11-30", demo=True)
     assert count == 8
     assert json.loads((out / "meta.json").read_text("utf-8")) == {
-        "updated": "2026-11-30", "demo": True, "facility_count": 8, "streak_threshold": 3}
+        "updated": "2026-11-30", "demo": True, "facility_count": 8, "streak_threshold": 3,
+        # The lookup says it is partial, and how far back it goes.
+        "complete": False, "earliest_inspection": "2024-08-21",
+        # Invented data keeps the ordinary display; a real build gets the minimum.
+        "small_month": 0}
+    from build.config import SMALL_MONTH
+    build(FIXTURES / "demo_archive", tmp_path / "real", "2026-11-30", demo=False,
+          notes_path=FIXTURES / "demo_notes.json", replies_path=FIXTURES / "demo_replies.json")
+    assert json.loads((tmp_path / "real" / "meta.json").read_text("utf-8"))["small_month"] == SMALL_MONTH == 10
     assert len(json.loads((out / "index.json").read_text("utf-8"))["facilities"]) == 8
     assert len(list((out / "facility").glob("*.json"))) == 8
     assert not (out / "facility" / "STALE-000001.json").exists()
@@ -269,6 +277,14 @@ def test_story_notes_say_when_a_named_restaurant_has_replied(demo_archive):
     # A reply for a restaurant the summary does not name adds nothing.
     other = {"DEMO-NOBODY": replies["DEMO-HALVO2"]}
     assert story_notes(summary, replies=other) == story_notes(summary)
+
+
+def test_story_notes_warn_off_a_percentage_for_a_small_month(demo_archive):
+    from build.story_notes import story_notes
+    small = build_month(demo_archive, "2026-11")
+    assert "Only 5 inspections are archived for this month. Use the counts, not the percentage" in story_notes(small)
+    assert "Only " not in story_notes(dict(small, inspections=10))
+    assert "Only " not in story_notes(build_month({}, "2020-01"))
 
 
 def test_story_notes_for_a_quiet_month(demo_archive):

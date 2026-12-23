@@ -31,6 +31,16 @@ export const EMPTY = {
   body: 'Search by name, then select a restaurant to see its most recent inspection and its history.',
 }
 
+// While the archive holds only part of the county's list (meta.complete is false).
+export const COVERAGE = {
+  soFar: (count, since) => `This lookup holds ${count === 1 ? 'one restaurant' : `${count} restaurants`} so far${since ? `, with inspections back to ${since}` : ''}. It does not yet list every restaurant in Marathon County, and more are added each month.`,
+  missing: 'A restaurant that is not here has not been added yet. That says nothing about its inspections.',
+  county: "The county's own site lists every licensed restaurant",
+  how: (count, since) => ['What is here so far.', `${count === 1 ? 'One restaurant' : `${count} restaurants`}${since ? `, with inspections back to ${since}` : ''}. The lookup is being filled in month by month and does not yet list every restaurant in the county. A restaurant that is missing has not been added yet; that says nothing about its inspections.`],
+  smallMonth: 'Too few inspections are on record for this month for a percentage to be fair, so this is a count.',
+  smallColumns: 'An outlined column is a month with too few inspections for a percentage to be fair.',
+}
+
 // Shown when a search finds nothing. The second line says what the lookup leaves out.
 export const NO_MATCH = {
   body: 'No restaurant matches that search. Check the spelling, or try one word of the name.',
@@ -123,6 +133,7 @@ export const SEARCH_UNIT = {
 export const GRAPHIC = {
   kicker: 'Marathon County restaurant inspections',
   claim: 'of inspections recorded no priority violation',
+  claimCount: 'inspections recorded no priority violation',
   cited: 'Rules inspectors cited most often',
   noneCited: 'No priority violations were recorded this month.',
   chartTitle: 'Share of inspections with no priority violation, by month',

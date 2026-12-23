@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ageOf, apDate, historySummary, statusSentence, streakLabel, violationTags } from './wording.js'
+import { ageOf, apDate, historySummary, isSmallMonth, shareLabel, statusSentence, streakLabel, violationTags } from './wording.js'
 
 const base = {
   date: '2026-09-22', priority: 0, priority_foundation: 0, core: 0, priority_corrected: 0,
@@ -170,5 +170,20 @@ describe('ageOf', () => {
     ['2027-01-01', ''],
   ])('%s -> %s', (iso, words) => {
     expect(ageOf(iso, today)).toBe(words)
+  })
+})
+
+describe('a month too small for a percentage', () => {
+  it('is small only when it has inspections, and fewer than the minimum', () => {
+    expect(isSmallMonth(5, 10)).toBe(true)
+    expect(isSmallMonth(10, 10)).toBe(false)
+    expect(isSmallMonth(0, 10)).toBe(false)
+    expect(isSmallMonth(5, 0)).toBe(false)
+    expect(isSmallMonth(5, undefined)).toBe(false)
+  })
+  it('is said as a count, and an ordinary month as a percentage', () => {
+    expect(shareLabel(0.4, 5, 10)).toBe('2 of 5')
+    expect(shareLabel(0.72, 25, 10)).toBe('72%')
+    expect(shareLabel(0.4, 5, 0)).toBe('40%')
   })
 })

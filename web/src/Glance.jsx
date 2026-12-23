@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { GLANCE_TOP_RULES, GLANCE_TREND_MONTHS } from './config.js'
 import { explainRule } from './glossary.js'
 import RuleIcon from './RuleIcon.jsx'
-import { apMonthYear, monthName, typeBreakdown } from './wording.js'
+import { COVERAGE } from './copy.js'
+import { apMonthYear, isSmallMonth, monthName, shareLabel, typeBreakdown } from './wording.js'
 
 /**
  * The same countywide share, month by month, for the months up to the one
  * shown. One column per month; choosing a column shows that month.
  */
-function Trend({ trend, month, onPick, refocus }) {
+function Trend({ trend, month, onPick, refocus, smallMonth }) {
   const plot = useRef(null)
   // After an arrow key chose a month the panel is redrawn: put focus back on the chosen column.
   useEffect(() => {
@@ -33,12 +34,16 @@ function Trend({ trend, month, onPick, refocus }) {
     refocus.current = true
     onPick(shown[to].month)
   }
+  // "72% of 25" in an ordinary month, "2 of 5" in a small one.
+  const said = (t) => (isSmallMonth(t.inspections, smallMonth)
+    ? shareLabel(t.no_priority_share, t.inspections, smallMonth)
+    : `${Math.round(t.no_priority_share * 100)}% of ${t.inspections}`)
   return (
     <div className="trend">
       <h3>Month by month</h3>
       {current && (
         <div className="trend-now" aria-hidden="true">
-          {monthName(current.month)}: {Math.round(current.no_priority_share * 100)}% of {current.inspections} {current.inspections === 1 ? 'inspection' : 'inspections'}
+          {monthName(current.month)}: {said(current)} {current.inspections === 1 ? 'inspection' : 'inspections'}
         </div>
       )}
       <div className="trend-plot" ref={plot} role="group" onKeyDown={onKey}
@@ -47,8 +52,9 @@ function Trend({ trend, month, onPick, refocus }) {
           const percent = Math.round(t.no_priority_share * 100)
           return (
             <button type="button" key={t.month} aria-pressed={t.month === month} tabIndex={t.month === month ? 0 : -1}
-              onClick={() => onPick(t.month)} title={`${monthName(t.month)}: ${percent}% of ${t.inspections}`}>
-              <span className="sr-only">{monthName(t.month)}: {percent}% of {t.inspections} {t.inspections === 1 ? 'inspection' : 'inspections'}</span>
+              className={isSmallMonth(t.inspections, smallMonth) ? 'is-small' : undefined}
+              onClick={() => onPick(t.month)} title={`${monthName(t.month)}: ${said(t)}`}>
+              <span className="sr-only">{monthName(t.month)}: {said(t)} {t.inspections === 1 ? 'inspection' : 'inspections'}</span>
               <span className="trend-bar" aria-hidden="true"><span style={{ height: `${percent}%` }} /></span>
             </button>
           )
@@ -58,7 +64,7 @@ function Trend({ trend, month, onPick, refocus }) {
         <span>{apMonthYear(`${shown[0].month}-01`)}</span>
         <span>{apMonthYear(`${shown[shown.length - 1].month}-01`)}</span>
       </div>
-      <p className="muted">Each column is the share of that month's inspections with no priority violation. A full-height column is 100%. Months with few inspections swing more, and months with none are left out.</p>
+      <p className="muted">Each column is the share of that month's inspections with no priority violation. A full-height column is 100%. Months with few inspections swing more, and months with none are left out.{shown.some((t) => isSmallMonth(t.inspections, smallMonth)) && <> {COVERAGE.smallColumns}</>}</p>
     </div>
   )
 }
@@ -67,7 +73,7 @@ function Trend({ trend, month, onPick, refocus }) {
  * The county's month in context, from the monthly summary. It shows totals
  * and which rules were cited most. It never names or counts a restaurant.
  */
-export default function Glance({ getJson }) {
+export default function Glance({ getJson, smallMonth = 0 }) {
   const [months, setMonths] = useState(null)
   const [trend, setTrend] = useState([])
   const [month, setMonth] = useState(null)
@@ -93,6 +99,7 @@ export default function Glance({ getJson }) {
   const total = summary.inspections
   const clear = summary.no_priority_count
   const percent = total ? Math.round(summary.no_priority_share * 100) : 0
+  const small = isSmallMonth(total, smallMonth)
   const cited = summary.priority_codes.slice(0, GLANCE_TOP_RULES)
   const most = cited.length ? cited[0].count : 1
 
@@ -111,18 +118,20 @@ export default function Glance({ getJson }) {
       {total === 0 ? <p className="muted">No inspections on record for this month.</p> : (
         <div key={summary.month} className="glance-body">
           <div className="glance-figure">
-            <span className="glance-number">{percent}%</span>
+            <span className="glance-number">{small ? `${clear} of ${total}` : `${percent}%`}</span>
             <span className="glance-claim">
-              of inspections recorded <strong>no priority violation</strong>
-              <span className="glance-of"> {clear} of {total}</span>
+              {small ? (total === 1 ? 'inspection' : 'inspections') : 'of inspections'} recorded <strong>no priority violation</strong>
+              {!small && <span className="glance-of"> {clear} of {total}</span>}
             </span>
           </div>
-          <div className="meter" role="img" aria-label={`${clear} of ${total} ${total === 1 ? 'inspection' : 'inspections'} recorded no priority violation`}>
-            <span style={{ width: `${percent}%` }} />
-          </div>
+          {small ? <p className="muted glance-small">{COVERAGE.smallMonth}</p> : (
+            <div className="meter" role="img" aria-label={`${clear} of ${total} ${total === 1 ? 'inspection' : 'inspections'} recorded no priority violation`}>
+              <span style={{ width: `${percent}%` }} />
+            </div>
+          )}
           <p className="muted">{total} {total === 1 ? 'inspection' : 'inspections'} that month: {typeBreakdown(summary.inspections_by_type)}.</p>
 
-          <Trend trend={trend} month={summary.month} onPick={setMonth} refocus={refocus} />
+          <Trend trend={trend} month={summary.month} onPick={setMonth} refocus={refocus} smallMonth={smallMonth} />
 
           <h3>Rules inspectors cited most often</h3>
           {cited.length === 0 ? <p className="muted">No priority violations were recorded this month.</p> : (

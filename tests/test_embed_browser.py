@@ -100,7 +100,7 @@ def test_search_narrows_without_reordering(page):
     page.fill("#q", "wausau")
     assert names(page) == ["Juniper Street Bakery", "Larkspur Cafe", "Riverbend Noodle House"]
     page.fill("#q", "zzz")
-    notice = page.locator(".results .notice").inner_text()
+    notice = page.locator(".results .notice").first.inner_text()
     assert notice.startswith("No restaurant matches")
     assert "Food trucks" in notice and "not in this lookup" in notice   # says what is left out
     assert "Food trucks, festival stands" in page.locator("body").text_content().split("What is included.")[1][:200]
@@ -197,7 +197,7 @@ def test_letter_bar_narrows_and_combines_with_search(page):
     page.fill("#q", "marathon")
     assert names(page) == []
     # The letter is what hides the match, so the page says so and offers the way out.
-    assert "No restaurant matches that search under L." in page.locator(".results .notice").inner_text()
+    assert "No restaurant matches that search under L." in page.locator(".results .notice").first.inner_text()
     page.get_by_role("button", name="Search all of Marathon County").click()
     assert bar.locator("[aria-pressed=true]").count() == 0
     assert len(names(page)) >= 1
@@ -567,7 +567,7 @@ def test_a_town_filter_that_hides_a_match_says_so_and_offers_the_county(page, si
     page.goto(site + "?place=Athens")
     page.wait_for_selector(".result")
     page.get_by_label("Search by restaurant name").fill("larkspur")
-    notice = page.locator(".results .notice")
+    notice = page.locator(".results .notice").first
     assert "No restaurant matches that search in Athens." in notice.inner_text()
     assert "One restaurant matches when all of Marathon County is searched." in notice.inner_text()
     assert "Check the spelling" not in page.locator(".results").inner_text()
@@ -717,3 +717,86 @@ def test_a_page_loaded_off_screen_shows_its_record_without_animating(browser, si
     assert set(hidden.evaluate(names)) == {"none"}
     assert hidden.locator(".status-sentence").first.evaluate("el => getComputedStyle(el).opacity") == "1"
     context.close()
+
+
+# ------------------------------------------------------- a lookup still filling in
+
+def _with_meta(page, **changes):
+    """Serve meta.json with some values changed, as a real build would write them."""
+    def handle(route):
+        body = json.loads((DIST / "data" / "meta.json").read_text("utf-8"))
+        body.update(changes)
+        route.fulfill(json=body)
+    page.route("**/data/meta.json", handle)
+
+
+def test_a_partial_lookup_says_what_it_holds_and_that_missing_is_not_a_finding(page, site):
+    page.goto(site)
+    page.locator(".result").first.wait_for()
+    line = page.locator(".coverage")
+    assert line.inner_text() == ("This lookup holds 8 restaurants so far, with inspections back to August 2024. "
+                                 "It does not yet list every restaurant in Marathon County, and more are added each month.")
+    last = page.locator(".result").last
+    assert line.bounding_box()["y"] > last.bounding_box()["y"]
+
+    page.fill("#q", "zzzz not here")
+    miss = page.locator(".coverage-miss")
+    miss.wait_for()
+    text = miss.inner_text()
+    assert "holds 8 restaurants so far" in text
+    assert "has not been added yet. That says nothing about its inspections." in text
+    assert "healthspace.com" in miss.locator("a").get_attribute("href")
+    assert page.locator(".coverage").count() == 0          # said once, not twice
+
+    page.fill("#q", "")
+    page.locator("details.how summary").click()
+    how = page.locator("details.how").inner_text()
+    assert "What is here so far. 8 restaurants, with inspections back to August 2024." in how
+    assert how.index("What is included.") < how.index("What is here so far.") < how.index("Whose words these are.")
+
+
+def test_a_complete_lookup_says_none_of_it(page, site):
+    _with_meta(page, complete=True)
+    page.goto(site)
+    page.locator(".result").first.wait_for()
+    assert page.locator(".coverage").count() == 0
+    page.fill("#q", "zzzz not here")
+    page.locator(".notice").first.wait_for()
+    assert page.locator(".coverage-miss").count() == 0
+    page.fill("#q", "")
+    page.locator("details.how summary").click()
+    assert "What is here so far" not in page.locator("details.how").inner_text()
+
+
+def test_a_small_month_is_shown_as_a_count_not_a_percentage(page, site):
+    _with_meta(page, small_month=10)
+    page.goto(site)
+    figure = page.locator(".glance-number")
+    figure.wait_for()
+    assert figure.inner_text() == "2 of 5"
+    body = page.locator(".glance-body").inner_text()
+    assert "inspections recorded no priority violation" in body
+    assert "Too few inspections are on record for this month for a percentage to be fair" in body
+    assert "%" not in page.locator(".glance-figure").inner_text()
+    assert page.locator(".glance .meter").count() == 0
+    assert page.locator(".trend-now").inner_text() == "November 2026: 2 of 5 inspections"
+    columns = page.locator(".trend-plot button")
+    assert columns.count() == page.locator(".trend-plot button.is-small").count() > 0
+    assert "%" not in " ".join(columns.all_inner_texts())
+    assert "An outlined column is a month with too few inspections" in page.locator(".trend").inner_text()
+
+    page.goto(site + "?graphic=social&month=2026-11")
+    page.wait_for_selector(".graphic[data-ready]")
+    assert page.locator(".graphic-number").inner_text() == "2 of 5"
+    assert "%" not in page.locator(".graphic-figure").inner_text()
+    page.goto(site + "?graphic=chart&month=2026-11")
+    page.wait_for_selector(".graphic[data-ready]")
+    assert "%" not in " ".join(page.locator(".graphic-col-value").all_inner_texts())
+
+
+def test_the_demo_keeps_the_ordinary_percentage(page, site):
+    page.goto(site)
+    figure = page.locator(".glance-number")
+    figure.wait_for()
+    assert figure.inner_text() == "40%"
+    assert page.locator(".trend-plot button.is-small").count() == 0

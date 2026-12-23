@@ -90,6 +90,8 @@ Source: `web/src/copy.js`
 
 > [share] of inspections recorded no priority violation
 
+> [count] of [count] inspections recorded no priority violation
+
 > Rules inspectors cited most often
 
 > No priority violations were recorded this month.
@@ -99,6 +101,20 @@ Source: `web/src/copy.js`
 > Months with few inspections swing more. Months with none are left out.
 
 > Source: Marathon County Health Department inspection reports
+
+**While the lookup holds only part of the county's list**
+
+> Under the list: This lookup holds 38 restaurants so far, with inspections back to May 2023. It does not yet list every restaurant in Marathon County, and more are added each month.
+
+> When a search finds nothing: This lookup holds 38 restaurants so far, with inspections back to May 2023. It does not yet list every restaurant in Marathon County, and more are added each month. A restaurant that is not here has not been added yet. That says nothing about its inspections. The county's own site lists every licensed restaurant.
+
+> What is here so far. 38 restaurants, with inspections back to May 2023. The lookup is being filled in month by month and does not yet list every restaurant in the county. A restaurant that is missing has not been added yet; that says nothing about its inspections.
+
+**For a month with too few inspections for a percentage**
+
+> Too few inspections are on record for this month for a percentage to be fair, so this is a count.
+
+> An outlined column is a month with too few inspections for a percentage to be fair.
 
 **With a reply from the restaurant** (the reply itself is the restaurant's words)
 

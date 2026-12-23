@@ -4,7 +4,7 @@ import wordmarkUrl from './assets/wpr-wordmark.png'
 import { GRAPHIC } from './copy.js'
 import { explainRule } from './glossary.js'
 import RuleIcon from './RuleIcon.jsx'
-import { apMonthYear, monthName } from './wording.js'
+import { apMonthYear, isSmallMonth, monthName, shareLabel } from './wording.js'
 
 const TREND_MONTHS = 12
 
@@ -24,14 +24,14 @@ export default function Graphic({ kind, month, getJson }) {
     Promise.all([getJson('month/index.json'), getJson('meta.json')])
       .then(async ([index, meta]) => {
         const chosen = month || index.months[index.months.length - 1]
-        setData({ summary: await getJson(`month/${chosen}.json`), trend: index.trend || [], demo: Boolean(meta.demo) })
+        setData({ summary: await getJson(`month/${chosen}.json`), trend: index.trend || [], demo: Boolean(meta.demo), smallMonth: meta.small_month || 0 })
       })
       .catch(() => setFailed(true))
   }, [])
 
   if (failed) return <p className="notice" role="alert">No monthly summary for {month || 'the latest month'}.</p>
   if (!data) return null
-  const { summary, trend, demo } = data
+  const { summary, trend, demo, smallMonth } = data
   const percent = summary.inspections ? Math.round(summary.no_priority_share * 100) : 0
 
   return (
@@ -43,8 +43,8 @@ export default function Graphic({ kind, month, getJson }) {
       </div>
 
       {kind === 'chart'
-        ? <ChartBody summary={summary} trend={trend} />
-        : <SocialBody summary={summary} percent={percent} />}
+        ? <ChartBody summary={summary} trend={trend} smallMonth={smallMonth} />
+        : <SocialBody summary={summary} percent={percent} small={isSmallMonth(summary.inspections, smallMonth)} />}
 
       <div className="graphic-foot">
         <span>{GRAPHIC.source}</span>
@@ -55,16 +55,20 @@ export default function Graphic({ kind, month, getJson }) {
   )
 }
 
-function SocialBody({ summary, percent }) {
+function SocialBody({ summary, percent, small }) {
   const cited = summary.priority_codes.slice(0, 3)
   return (
     <div className="graphic-social-body">
       <div className="graphic-figure">
-        <div className="graphic-number">{percent}%</div>
-        <div className="graphic-claim">{GRAPHIC.claim}</div>
-        <div className="graphic-of">
-          {summary.no_priority_count} of {summary.inspections} {summary.inspections === 1 ? 'inspection' : 'inspections'}
+        <div className={`graphic-number${small ? ' is-count' : ''}`}>
+          {small ? `${summary.no_priority_count} of ${summary.inspections}` : `${percent}%`}
         </div>
+        <div className="graphic-claim">{small ? GRAPHIC.claimCount : GRAPHIC.claim}</div>
+        {!small && (
+          <div className="graphic-of">
+            {summary.no_priority_count} of {summary.inspections} {summary.inspections === 1 ? 'inspection' : 'inspections'}
+          </div>
+        )}
       </div>
       <div className="graphic-cited">
         <div className="graphic-label">{cited.length ? GRAPHIC.cited : GRAPHIC.noneCited}</div>
@@ -83,7 +87,7 @@ function SocialBody({ summary, percent }) {
   )
 }
 
-function ChartBody({ summary, trend }) {
+function ChartBody({ summary, trend, smallMonth }) {
   const upTo = trend.findIndex((t) => t.month === summary.month)
   const shown = trend.slice(Math.max(0, upTo - TREND_MONTHS + 1), upTo + 1).filter((t) => t.inspections > 0)
   return (
@@ -93,8 +97,8 @@ function ChartBody({ summary, trend }) {
         {shown.map((t) => {
           const p = Math.round(t.no_priority_share * 100)
           return (
-            <div className={`graphic-col${t.month === summary.month ? ' is-current' : ''}`} key={t.month}>
-              <span className="graphic-col-value">{p}%</span>
+            <div className={`graphic-col${t.month === summary.month ? ' is-current' : ''}${isSmallMonth(t.inspections, smallMonth) ? ' is-small' : ''}`} key={t.month}>
+              <span className="graphic-col-value">{shareLabel(t.no_priority_share, t.inspections, smallMonth)}</span>
               <span className="graphic-col-bar"><span style={{ height: `${p}%` }} /></span>
               <span className="graphic-col-month">{apMonthYear(`${t.month}-01`)}</span>
               <span className="graphic-col-n">{t.inspections} {t.inspections === 1 ? 'visit' : 'visits'}</span>

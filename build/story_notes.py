@@ -18,6 +18,7 @@ from pathlib import Path
 
 from build.build_month import build_month, previous_month
 from build.build_public import DEFAULT_ARCHIVE, DEFAULT_REPLIES
+from build.config import SMALL_MONTH
 from build.replies import load_replies
 from scraper.archive import load_all
 
@@ -74,6 +75,10 @@ def story_notes(summary, previous=None, replies=None):
               "report before publishing.", ""]
 
     lines += ["## The month", "", f"- {totals_line(summary)}"]
+    if 0 < summary["inspections"] < SMALL_MONTH:
+        lines.append(f"- Only {summary['inspections']} inspections are archived for this month. "
+                     f"Use the counts, not the percentage: a share of so few says little "
+                     f"about the county.")
     if previous and previous["inspections"]:
         lines.append(f"- {month_name(previous['month'])}, for comparison: {totals_line(previous)}")
     lines.append("")

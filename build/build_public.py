@@ -15,7 +15,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from build.config import ALLOWED_FACILITY_TYPES, STREAK_THRESHOLD
+from build.config import ALLOWED_FACILITY_TYPES, LOOKUP_COMPLETE, SMALL_MONTH, STREAK_THRESHOLD
 from build.notes import DEFAULT_NOTES, load_notes
 from build.replies import DEFAULT_REPLIES, load_replies
 from build.place import place_of
@@ -105,6 +105,10 @@ def build(archive_dir, out_dir, updated, demo=False, notes_path=DEFAULT_NOTES,
         "updated": updated,
         "demo": demo,
         "facility_count": len(index),
+        "complete": LOOKUP_COMPLETE,
+        "earliest_inspection": min(
+            (i["date"] for row in index for i in archived[row["id"]]["inspections"]), default=None),
+        "small_month": 0 if demo else SMALL_MONTH,
         "streak_threshold": STREAK_THRESHOLD,
     })
     # Monthly summaries live beside the public data; carry them across the swap.
